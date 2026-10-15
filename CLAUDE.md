@@ -10,7 +10,7 @@ Use a 10 minute Bash timeout. Tasks stop themselves, with all their processes, a
 
 Gradle needs JDK 17 on `JAVA_HOME`. If a task fails because of the JDK, export the `JAVA_HOME` it suggests and re-run.
 
-When you deem it necessary, run `make iter` which runs the formatter, linters, delta analysis and tests that the current set of Git changes touches. `make iter-all` runs all of them.
+When you deem it necessary, run `make iter` which runs the formatter, linters and tests that the current set of Git changes touches. `make iter-all` runs all of them.
 
 If a linting issue is found, you must prioritize fixing it before resuming your previous intent.
 

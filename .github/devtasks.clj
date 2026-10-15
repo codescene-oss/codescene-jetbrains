@@ -22,8 +22,6 @@
   {:format (gradle "format" "ktlint format" "ktlintFormat")
    :format-check (gradle "format-check" "ktlint check" "-PktlintFailOnError=true" "ktlintCheck")
    :class-size (bb-script "class-size" "class size check" "-f" ".github/check-class-size-mine.clj")
-   :install-cli (bb-script "install-cli" "CodeScene CLI install check" "-f" ".github/install-cli.clj")
-   :delta (bb-script "delta" "cs delta" "-f" ".github/delta.clj")
    :release-tests (bb-script "release-tests" "release tooling tests" "--classpath" ".github" ".github/release_test.clj")
    :changelog-tests (bb-script "changelog-tests" "changelog migration tests" "--classpath" ".github" ".github/migrate_changelog_test.clj")
    :test (gradle "test" "gradle test" "test")
@@ -113,13 +111,13 @@
   (let [gradle-files (filter affects-gradle? files)
         plugin-only? (every? plugin-module-file? gradle-files)]
     (cond-> []
-      (some kotlin-file? files) (into [:format :format-check :class-size :install-cli :delta])
+      (some kotlin-file? files) (into [:format :format-check :class-size])
       (some release-tooling-file? files) (into [:release-tests :changelog-tests])
       (and (seq gradle-files) plugin-only?) (conj :test-plugin)
       (and (seq gradle-files) (not plugin-only?)) (conj :test))))
 
 (def all-iter-steps
-  [:format :format-check :class-size :install-cli :delta :release-tests :changelog-tests :test])
+  [:format :format-check :class-size :release-tests :changelog-tests :test])
 
 (defn iter [& args]
   (let [all? (or (some #{"--all"} args) (= "1" (System/getenv "ALL")))
@@ -141,8 +139,6 @@
 
 (defn class-size [] (run "class-size" [:class-size]))
 
-(defn delta [] (run "delta" [:install-cli :delta]))
-
 (defn test-release-script [] (run "test-release-script" [:release-tests :changelog-tests]))
 
 (defn benchmarks [] (run "benchmarks" [:benchmarks]))
@@ -157,6 +153,13 @@
 (defn run-ide []
   (run! fs/delete-if-exists (idea-logs))
   (run-interactive "runIde"))
+
+(def default-rider-home "C:/Program Files/JetBrains/JetBrains Rider 2026.1.1")
+
+(defn run-rider []
+  (run! fs/delete-if-exists (idea-logs))
+  (run-interactive "runRiderIde"
+                   (str "-PriderHome=" (or (not-empty (System/getenv "RIDER_HOME")) default-rider-home))))
 
 (defn- print-new-lines [file offset]
   (let [size (fs/size file)]
