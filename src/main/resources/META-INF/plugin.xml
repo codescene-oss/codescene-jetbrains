@@ -18,6 +18,22 @@
                 icon="AllIcons.General.GearPlain"
                 description="Open the settings dialog"
                 class="com.codescene.jetbrains.platform.actions.ShowSettingsAction"/>
+        <action
+                id="CodeScene.SignIn"
+                text="CodeScene: Sign in"
+                class="com.codescene.jetbrains.platform.auth.SignInAction"/>
+        <action
+                id="CodeScene.SignOut"
+                text="CodeScene: Sign out"
+                class="com.codescene.jetbrains.platform.auth.SignOutAction"/>
+        <action
+                id="CodeScene.OpenAccount"
+                text="CodeScene: Open CodeScene account"
+                class="com.codescene.jetbrains.platform.auth.OpenAccountAction"/>
+        <action
+                id="CodeScene.Reauthorize"
+                text="CodeScene: Re-authorize"
+                class="com.codescene.jetbrains.platform.auth.ReauthorizeAction"/>
 
     </actions>
 

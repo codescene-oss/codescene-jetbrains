@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.platform.webview.util
 
+import com.codescene.jetbrains.core.auth.monitorMessage
 import com.codescene.jetbrains.core.flag.RuntimeFlags
 import com.codescene.jetbrains.core.git.pathFileName
 import com.codescene.jetbrains.core.mapper.CodeHealthMonitorMapper
@@ -9,6 +10,7 @@ import com.codescene.jetbrains.core.util.resolveFeatureFlags
 import com.codescene.jetbrains.core.util.resolveFunctionToRefactor
 import com.codescene.jetbrains.core.util.toAutoRefactorConfig
 import com.codescene.jetbrains.platform.api.CachedReviewService
+import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.delta.PlatformDeltaCacheService
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.icons.CodeSceneIcons.CODESCENE_TW
@@ -47,7 +49,7 @@ fun updateMonitor(project: Project) {
     }
 }
 
-private fun updateMonitorImpl(project: Project) {
+internal fun updateMonitorImpl(project: Project) {
     Log.info("Updating monitor for project '${project.name}'...")
     val startTime = System.currentTimeMillis()
 
@@ -68,6 +70,7 @@ private fun updateMonitorImpl(project: Project) {
     deltaResults.forEach { (path, _) -> Log.info("deltaResult path=$path", "UpdateMonitor") }
 
     val settings = services.settingsProvider.currentState()
+    val featureFlags = resolveFeatureFlags()
     val update =
         codeHealthMonitorMapper.buildUpdate(
             deltaResults = deltaResults,
@@ -82,7 +85,7 @@ private fun updateMonitorImpl(project: Project) {
                 resolveFunctionToRefactor(candidates, fn)
             },
             autoRefactorConfig = toAutoRefactorConfig(settings),
-            featureFlags = resolveFeatureFlags(),
+            featureFlags = featureFlags,
             devmode = RuntimeFlags.isDevMode,
         )
 
@@ -94,7 +97,9 @@ private fun updateMonitorImpl(project: Project) {
             hasNotification = update.hasNotification,
         ),
     )
-    CwfMessageHandler.getInstance(project).postMessage(View.HOME, update.message)
+    val snapshot = ProjectAuthService.getInstance(project).snapshot()
+    val message = monitorMessage(snapshot, update.message, RuntimeFlags.isDevMode, featureFlags)
+    CwfMessageHandler.getInstance(project).postMessage(View.HOME, message)
     markCodeHealthMonitorStateForUiTests(project, runningPaths.size, deltaResults.size)
 
     val elapsedTime = System.currentTimeMillis() - startTime

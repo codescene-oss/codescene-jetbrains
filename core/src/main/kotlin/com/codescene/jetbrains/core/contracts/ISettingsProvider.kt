@@ -17,4 +17,6 @@ interface ISettingsProvider {
     fun updateAceStatus(status: AceStatus)
 
     fun updateAceAcknowledged(acknowledged: Boolean)
+
+    fun updateSignInNudgeDismissed(dismissed: Boolean)
 }

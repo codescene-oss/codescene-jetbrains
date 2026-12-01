@@ -13,6 +13,7 @@ class JsonRpcException(
     val rpcCode: Int?,
     message: String,
     cause: Throwable? = null,
+    val dataCode: String? = null,
 ) : RuntimeException(message, cause)
 
 class JsonRpcConnection(
@@ -150,7 +151,15 @@ class JsonRpcConnection(
         val error = node.get("error")?.takeUnless { it.isNull }
         if (error != null) {
             val code = error.get("code")?.takeIf { it.isNumber }?.asInt()
-            future.completeExceptionally(JsonRpcException(code, error.get("message")?.asText() ?: "JSON-RPC error"))
+            val dataCode = error.get("data")?.get("code")?.takeIf { it.isTextual }?.asText()
+            future.completeExceptionally(
+                JsonRpcException(
+                    code,
+                    error.get("message")?.asText() ?: "JSON-RPC error",
+                    null,
+                    dataCode,
+                ),
+            )
             return
         }
         future.complete(node.get("result") ?: RpcJson.mapper.nullNode())

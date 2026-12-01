@@ -168,4 +168,45 @@ class SettingsStateManagerTest {
         verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
         verify(exactly = 1) { second.onSettingsChanged(any(), any(), any()) }
     }
+
+    @Test
+    fun `new manager has default sign-in fields`() {
+        val fresh = SettingsStateManager()
+        val s = fresh.getState()
+        assertFalse(s.signInEnabled)
+        assertEquals("", s.signInServerUrl)
+        assertFalse(s.signInNudgeDismissed)
+    }
+
+    @Test
+    fun `updateSignInNudgeDismissed updates state and notifies listeners`() {
+        assertFalse(manager.getState().signInNudgeDismissed)
+
+        manager.updateSignInNudgeDismissed(true)
+
+        assertTrue(manager.getState().signInNudgeDismissed)
+        verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
+
+        manager.updateSignInNudgeDismissed(false)
+
+        assertFalse(manager.getState().signInNudgeDismissed)
+        verify(exactly = 2) { listener.onSettingsChanged(any(), any(), any()) }
+    }
+
+    @Test
+    fun `loadState keeps new sign-in fields`() {
+        val withSignIn =
+            CodeSceneGlobalSettings(
+                signInEnabled = true,
+                signInServerUrl = "https://example.com",
+                signInNudgeDismissed = true,
+            )
+
+        manager.loadState(withSignIn)
+
+        val loaded = manager.getState()
+        assertTrue(loaded.signInEnabled)
+        assertEquals("https://example.com", loaded.signInServerUrl)
+        assertTrue(loaded.signInNudgeDismissed)
+    }
 }
