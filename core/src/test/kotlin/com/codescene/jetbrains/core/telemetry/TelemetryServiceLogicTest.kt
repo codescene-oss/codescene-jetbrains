@@ -104,6 +104,44 @@ class TelemetryServiceLogicTest {
     fun `buildSettingsVisibilityTelemetryData stores visible flag`() {
         assertEquals(mapOf("visible" to true), buildSettingsVisibilityTelemetryData(true))
     }
+
+    @Test
+    fun `default userId is empty string`() {
+        val request =
+            TelemetryRequest(
+                editorType = "JetBrains",
+                eventName = "open",
+                data = mapOf("key" to "value"),
+                ideInfo = "idea",
+                editorVersion = "2023.3.8",
+                pluginVersion = "1.0.0",
+                deviceId = "device",
+            )
+
+        assertEquals("", request.userId)
+    }
+
+    @Test
+    fun `explicit userId reaches TelemetryEventData`() {
+        val result =
+            resolveTelemetryEventData(
+                consentGiven = true,
+                noticeDisplayed = true,
+                request =
+                    TelemetryRequest(
+                        editorType = "JetBrains",
+                        eventName = "open",
+                        data = mapOf("key" to "value"),
+                        ideInfo = "idea",
+                        editorVersion = "2023.3.8",
+                        pluginVersion = "1.0.0",
+                        deviceId = "device",
+                        userId = "user-123",
+                    ),
+            )
+
+        assertEquals("user-123", result?.userId)
+    }
 }
 
 @RunWith(Parameterized::class)

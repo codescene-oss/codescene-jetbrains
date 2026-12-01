@@ -1,6 +1,7 @@
 package com.codescene.jetbrains.core.handler
 
 import com.codescene.jetbrains.core.models.message.AceAcknowledgedPayload
+import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.RequestAndPresentRefactoring
@@ -33,6 +34,8 @@ interface ICwfActionHandler {
     fun handleOpenDocs(docsForFunction: OpenDocsForFunction)
 
     fun handleRequestAndPresentRefactoring(request: RequestAndPresentRefactoring)
+
+    fun handleAuthMessage(message: AuthMessage)
 
     fun handleUnsupportedMessage(messageType: String)
 }

@@ -31,5 +31,15 @@ object TelemetryEvents {
     const val ACE_DIFF_SHOWN = "refactor/diff_shown"
     const val ACE_COPY_CODE = "refactor/copy_code"
 
+    const val AUTH_SIGN_IN_STARTED = "auth/sign-in-started"
+    const val AUTH_SIGN_IN_COMPLETED = "auth/sign-in-completed"
+    const val AUTH_SIGN_IN_CANCELLED = "auth/sign-in-cancelled"
+    const val AUTH_SIGN_IN_FAILED = "auth/sign-in-failed"
+    const val AUTH_REAUTHORIZE_STARTED = "auth/reauthorize-started"
+    const val AUTH_REAUTHORIZE_FAILED = "auth/reauthorize-failed"
+    const val AUTH_SIGN_OUT = "auth/sign-out"
+    const val AUTH_PAT_SET = "auth/pat-set"
+    const val AUTH_PAT_REMOVED = "auth/pat-removed"
+
     const val STATS = "stats"
 }
