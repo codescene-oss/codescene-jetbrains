@@ -78,6 +78,13 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
         stateManager.updateAceAcknowledged(acknowledged)
     }
 
+    override fun updateSignInNudgeDismissed(dismissed: Boolean) {
+        stateManager.updateSignInNudgeDismissed(dismissed)
+        ApplicationManager.getApplication().invokeLater {
+            ApplicationManager.getApplication().saveSettings()
+        }
+    }
+
     fun addSettingsChangeListener(listener: ISettingsChangeListener) {
         stateManager.addSettingsChangeListener(listener)
     }

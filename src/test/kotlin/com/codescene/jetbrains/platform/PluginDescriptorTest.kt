@@ -113,6 +113,36 @@ class PluginDescriptorTest {
         )
     }
 
+    @Test
+    fun `descriptor registers the auth actions with their texts`() {
+        val root = loadPluginDescriptor()
+        val expected =
+            mapOf(
+                "CodeScene.SignIn" to Pair("CodeScene: Sign in", "SignInAction"),
+                "CodeScene.SignOut" to Pair("CodeScene: Sign out", "SignOutAction"),
+                "CodeScene.OpenAccount" to Pair("CodeScene: Open CodeScene account", "OpenAccountAction"),
+                "CodeScene.Reauthorize" to Pair("CodeScene: Re-authorize", "ReauthorizeAction"),
+            )
+        val actions = root.getElementsByTagName("action")
+        val byId = (0 until actions.length).map { actions.item(it) as Element }.associateBy { it.getAttribute("id") }
+
+        expected.forEach { (id, textAndClass) ->
+            val action = byId[id] ?: error("action $id not registered")
+            assertEquals(textAndClass.first, action.getAttribute("text"))
+            assertEquals("com.codescene.jetbrains.platform.auth.${textAndClass.second}", action.getAttribute("class"))
+        }
+        assertTrue("ShowSettingsAction should still be registered", byId.containsKey("ShowSettingsAction"))
+    }
+
+    @Test
+    fun `descriptor registers no new notification group`() {
+        val extensionsElement = loadPluginDescriptor().getElementsByTagName("extensions").item(0) as Element
+        val groups = extensionsElement.getElementsByTagName("notificationGroup")
+        val ids = (0 until groups.length).map { (groups.item(it) as Element).getAttribute("id") }.toSet()
+
+        assertEquals(setOf("CodeScene", "CodeScene Information", "CodeScene Error"), ids)
+    }
+
     private fun loadPluginDescriptor(): Element {
         val descriptor =
             javaClass.classLoader.getResourceAsStream("META-INF/plugin.xml")

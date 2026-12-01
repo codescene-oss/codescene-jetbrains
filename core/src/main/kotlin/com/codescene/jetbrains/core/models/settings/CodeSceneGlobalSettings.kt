@@ -32,6 +32,9 @@ data class CodeSceneGlobalSettings(
     // TODO delete this after the integration with core is complete.
     val codeHealthMonitorEnabled: Boolean = true,
     var monitorTreeSortOption: MonitorTreeSortOptions = MonitorTreeSortOptions.SCORE_ASCENDING,
+    var signInEnabled: Boolean = false,
+    var signInServerUrl: String = "",
+    var signInNudgeDismissed: Boolean = false,
     var version: Int? = null,
 ) {
     companion object {

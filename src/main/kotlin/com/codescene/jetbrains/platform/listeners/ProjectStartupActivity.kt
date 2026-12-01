@@ -5,6 +5,8 @@ import com.codescene.jetbrains.core.util.SettingsChangeAction
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.core.util.resolveSettingsChangeActions
 import com.codescene.jetbrains.platform.api.AceService
+import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
+import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.editor.UIRefreshService
 import com.codescene.jetbrains.platform.editor.codeVision.CodeSceneCodeVisionProvider
 import com.codescene.jetbrains.platform.review.WorkspaceReviewService
@@ -61,6 +63,9 @@ class ProjectStartupActivity : ProjectActivity {
         WorkspaceReviewService.getInstance(project).startWatching()
 
         registerCodeSceneToolWindowTelemetry(project, disposable)
+
+        CodeSceneAuthService.getInstance()
+        ProjectAuthService.getInstance(project)
 
         runAcePreflightOutsideUnitTests()
     }

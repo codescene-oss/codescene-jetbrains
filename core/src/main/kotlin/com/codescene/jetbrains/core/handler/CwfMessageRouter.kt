@@ -3,6 +3,7 @@ package com.codescene.jetbrains.core.handler
 import com.codescene.jetbrains.core.flag.AceAvailability
 import com.codescene.jetbrains.core.models.CwfMessage
 import com.codescene.jetbrains.core.models.message.AceAcknowledgedPayload
+import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.CopyCodePayload
 import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
@@ -30,6 +31,14 @@ fun routeCwfMessage(
     if (!aceEnabled && message.messageType in aceOnlyMessageTypes) {
         handler.handleUnsupportedMessage(message.messageType)
         return true
+    }
+    val authMessage = decodeAuthMessage(message, json)
+    if (authMessage != null) {
+        handler.handleAuthMessage(authMessage)
+        return true
+    }
+    if (message.messageType in AuthMessages.entries.map { it.value }) {
+        return false
     }
     return routeSupportedCwfMessage(message, handler, json)
 }
