@@ -25,16 +25,19 @@ class ContractOutboundTest {
     private val bundle = ContractBundle.default
     private val jackson = ContractBundle.mapper
 
-    private fun request(data: Map<String, Any>) =
-        TelemetryRequest(
-            editorType = TELEMETRY_EDITOR_TYPE,
-            eventName = "open-settings",
-            data = data,
-            ideInfo = "intellij_idea",
-            editorVersion = "2023.3.8",
-            pluginVersion = "1.2.3",
-            deviceId = "device-1",
-        )
+    private fun request(
+        data: Map<String, Any>,
+        userId: String = "",
+    ) = TelemetryRequest(
+        editorType = TELEMETRY_EDITOR_TYPE,
+        eventName = "open-settings",
+        data = data,
+        ideInfo = "intellij_idea",
+        editorVersion = "2023.3.8",
+        pluginVersion = "1.2.3",
+        deviceId = "device-1",
+        userId = userId,
+    )
 
     private fun runtime(internal: Boolean) =
         TelemetryRuntimeInfo(
@@ -47,8 +50,10 @@ class ContractOutboundTest {
     private fun telemetryEvent(
         data: Map<String, Any>,
         internal: Boolean,
+        userId: String = "",
     ): TelemetryEvent {
-        val eventData = resolveTelemetryEventData(consentGiven = true, noticeDisplayed = true, request = request(data))
+        val eventData =
+            resolveTelemetryEventData(consentGiven = true, noticeDisplayed = true, request = request(data, userId))
         return buildTelemetryEvent(requireNotNull(eventData), runtime(internal))
     }
 
@@ -129,5 +134,21 @@ class ContractOutboundTest {
             assertNull("session-id should be absent", wire.get("session-id"))
             assertNull("repository-paths should be absent", wire.get("repository-paths"))
         }
+    }
+
+    @Test
+    fun `telemetry event with non-empty user-id validates`() {
+        val wire = serialized(telemetryEvent(emptyMap(), internal = false, userId = "user-123"))
+
+        assertContract(wire)
+        assertEquals("user-123", wire.get("user-id").asText())
+    }
+
+    @Test
+    fun `telemetry event with user-id omits session-id and repository-paths`() {
+        val wire = serialized(telemetryEvent(emptyMap(), internal = false, userId = "user-123"))
+
+        assertNull("session-id should be absent", wire.get("session-id"))
+        assertNull("repository-paths should be absent", wire.get("repository-paths"))
     }
 }

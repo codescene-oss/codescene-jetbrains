@@ -23,11 +23,12 @@ fun buildTelemetryEventData(
     pluginVersion: String,
     deviceId: String,
     isDevMode: Boolean = false,
+    userId: String = "",
 ): TelemetryEventData {
     val extendedName = "$editorType/$eventName"
     return TelemetryEventData(
         eventName = extendedName,
-        userId = "",
+        userId = userId,
         editorType = editorType,
         ideInfo = ideInfo,
         editorVersion = editorVersion,

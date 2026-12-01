@@ -33,4 +33,8 @@ class InMemorySettingsProvider(
     override fun updateAceAcknowledged(acknowledged: Boolean) {
         settings = settings.copy(aceAcknowledged = acknowledged)
     }
+
+    override fun updateSignInNudgeDismissed(dismissed: Boolean) {
+        settings = settings.copy(signInNudgeDismissed = dismissed)
+    }
 }
