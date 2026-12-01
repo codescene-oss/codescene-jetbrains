@@ -16,8 +16,8 @@ internal fun stubbedAuthClient(bundle: ContractBundle = ContractBundle.default):
     return mockk(relaxed = true) {
         every { configure(any(), any()) } answers { done("auth-status", "signed-in") }
         every { status() } answers { done("auth-status", "signed-in") }
-        every { login() } answers { done("auth-status", "signing-in") }
-        every { reauthorize() } answers { done("auth-status", "signing-in") }
+        every { login() } answers { done("login-pending", "full") }
+        every { reauthorize() } answers { done("login-pending", "full") }
         every { logout() } answers { done("auth-status", "signed-out") }
         every { cancelLogin(any()) } answers { done("auth-status", "signed-out") }
         every { selectAccount(any()) } answers { done("auth-status", "signed-in") }

@@ -163,12 +163,8 @@ class ProjectAuthActionsBrowserTest {
 
             val reauthorizeResult =
                 RpcJson.objectNode().apply {
-                    put("state", "signing-in")
-                    put("reauthorize-needed", true)
-                    putObject("login").apply {
-                        put("login-id", "reauth-1")
-                        put("authorize-url", "https://example.com/reauthorize")
-                    }
+                    put("login-id", "reauth-1")
+                    put("authorize-url", "https://example.com/reauthorize")
                 }
 
             val client = stubbedAuthClient(bundle)

@@ -92,11 +92,11 @@ class ProjectAuthActions(
             val result = client.login().await()
 
             if (capturedEpoch != app.currentLoginEpoch()) {
-                loginId(result)?.let { cancelLoginQuietly(it) }
+                pendingLoginId(result)?.let { cancelLoginQuietly(it) }
                 return
             }
 
-            openIfOpenable(authorizeUrl(result))
+            openIfOpenable(pendingAuthorizeUrl(result))
         } catch (e: Exception) {
             val code = authErrorCode(e)
             host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, mapOf("error-code" to (code ?: "unknown")))
@@ -218,8 +218,8 @@ class ProjectAuthActions(
 
         try {
             val result = client.reauthorize().await()
-            reauthorizeLoginId = loginId(result)
-            openIfOpenable(authorizeUrl(result))
+            reauthorizeLoginId = pendingLoginId(result)
+            openIfOpenable(pendingAuthorizeUrl(result))
         } catch (e: Exception) {
             val code = authErrorCode(e)
             host.logUsage(

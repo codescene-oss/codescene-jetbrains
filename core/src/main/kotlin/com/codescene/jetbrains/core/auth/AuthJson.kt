@@ -47,6 +47,13 @@ fun authorizeUrl(status: JsonNode?): String? {
     return RpcJson.text(login, "authorizeUrl", "authorize-url")
 }
 
+fun pendingLoginId(pending: JsonNode?): String? = pending?.let { RpcJson.text(it, "loginId", "login-id") }
+
+fun pendingAuthorizeUrl(pending: JsonNode?): String? =
+    pending?.let {
+        RpcJson.text(it, "authorizeUrl", "authorize-url")
+    }
+
 fun patUrl(status: JsonNode?): String? {
     if (status == null) return null
     val server = RpcJson.field(status, "server") ?: return null
@@ -62,15 +69,12 @@ fun errorCode(status: JsonNode?): String? {
 
 fun accountDataKey(status: JsonNode?): String? {
     if (status == null || !isSignedIn(status)) return null
-    val parts =
-        listOf(
-            nestedText(status, "server", "url"),
-            credentialSource(status),
-            nestedText(status, "user", "id"),
-            nestedText(status, "account", "id"),
-        )
-    if (parts.any { it == null }) return null
-    return parts.joinToString("|")
+    return listOf(
+        nestedText(status, "server", "url"),
+        credentialSource(status),
+        nestedText(status, "user", "id"),
+        nestedText(status, "account", "id"),
+    ).joinToString("|") { it.orEmpty() }
 }
 
 private fun nestedText(

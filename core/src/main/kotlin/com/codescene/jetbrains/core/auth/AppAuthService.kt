@@ -174,9 +174,7 @@ class AppAuthService(
         if (!accountDataLoader.load(newKey, force = force)) return
         registeredProjects.forEach { project ->
             warnOnFailure("loadLinkFor failed") {
-                if (project.repo() != null && newKey != null) {
-                    scope.launch { project.loadLinkFor(newKey) }
-                }
+                if (project.repo() != null && newKey != null) project.loadLinkFor(newKey)
             }
         }
         publishState()

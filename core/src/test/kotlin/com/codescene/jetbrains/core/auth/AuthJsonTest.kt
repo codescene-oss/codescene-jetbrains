@@ -195,6 +195,12 @@ class AuthJsonTest {
     }
 
     @Test
+    fun `accountDataKey for a signed-in status without an account keeps empty parts`() {
+        val key = accountDataKey(fixture("auth-status", "signed-in-setting-token-onprem"))
+        assertEquals("https://onprem.example.invalid|setting-token|17|", key)
+    }
+
+    @Test
     fun `accountDataKey for not signed-in fixture`() {
         assertNull(accountDataKey(fixture("auth-status", "signed-out")))
         assertNull(accountDataKey(fixture("auth-status", "signing-in")))
