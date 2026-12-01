@@ -24,15 +24,7 @@ enum class EditorMessages(val value: String) {
     GOTO_FUNCTION_LOCATION("goto-function-location"),
 }
 
-enum class UnsupportedMessages(val value: String) {
-    SHOW_LOGOUTPUT("showLogoutput"),
-    COMMIT_BASELINE("commitBaseline"),
-    OPEN_CODE_HEALTH_VIEW("open-code-health-view"),
-    CLOSE_ONBOARDING("close-onboarding"),
-    SHOW_ONBOARDING("show-onboarding"),
-    OPEN_HOME("open-home"),
-    STOP_ANALYSIS("stop-analysis"),
-    START_ANALYSIS("start-analysis"),
+enum class AuthMessages(val value: String) {
     OPEN_AUTH("open-auth"),
     AUTH_CLOSE("auth-close"),
     AUTH_SKIP_PROJECT("auth-skip-project"),
@@ -48,6 +40,17 @@ enum class UnsupportedMessages(val value: String) {
     AUTH_OPEN_SERVER_SETTING("auth-open-server-setting"),
     AUTH_OPEN_PAT_PAGE("auth-open-pat-page"),
     AUTH_REAUTHORIZE("auth-reauthorize"),
+}
+
+enum class UnsupportedMessages(val value: String) {
+    SHOW_LOGOUTPUT("showLogoutput"),
+    COMMIT_BASELINE("commitBaseline"),
+    OPEN_CODE_HEALTH_VIEW("open-code-health-view"),
+    CLOSE_ONBOARDING("close-onboarding"),
+    SHOW_ONBOARDING("show-onboarding"),
+    OPEN_HOME("open-home"),
+    STOP_ANALYSIS("stop-analysis"),
+    START_ANALYSIS("start-analysis"),
     GOAL_WORK_SESSION_START("goal-work-session-start"),
     FIX_GOAL("fix-goal"),
 }

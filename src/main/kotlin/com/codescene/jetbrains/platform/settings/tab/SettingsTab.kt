@@ -46,6 +46,14 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
                         .also { aceAuthTokenField = it.component }
                 }
 
+                row(UiLabelsBundle.message("signInServerUrl")) {
+                    textField()
+                        .align(Align.FILL)
+                        .resizableColumn()
+                        .comment(UiLabelsBundle.message("signInServerUrlComment"))
+                        .bindText(settings::signInServerUrl)
+                }
+
                 row(UiLabelsBundle.message("serverUrl")) {
                     textField()
                         .align(Align.FILL)
@@ -68,6 +76,14 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
                 row {
                     checkBox(UiLabelsBundle.message("telemetryCheckbox"))
                         .bindSelected(settings::telemetryConsentGiven)
+                }
+            }
+
+            groupRowsRange(UiLabelsBundle.message("experimental")) {
+                row {
+                    checkBox(UiLabelsBundle.message("browserSignIn"))
+                        .bindSelected(settings::signInEnabled)
+                        .comment(UiLabelsBundle.message("browserSignInComment"))
                 }
             }
         }

@@ -57,6 +57,12 @@ class SettingsStateManager {
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
+    fun updateSignInNudgeDismissed(dismissed: Boolean) {
+        val oldState = extensionSettingsState.copy()
+        extensionSettingsState.signInNudgeDismissed = dismissed
+        notifyListeners(oldState, extensionSettingsState.copy())
+    }
+
     fun addSettingsChangeListener(listener: ISettingsChangeListener) {
         listeners += listener
     }

@@ -62,6 +62,26 @@ internal object WebviewPayloads {
             ),
         )
 
+    fun homeMessage(
+        deltas: List<Delta> = emptyList(),
+        repoRoots: List<String> = emptyList(),
+        featureFlags: List<String> = emptyList(),
+    ): String =
+        monitorMapper.toMessage(
+            deltaResults = deltas.mapIndexed { index, d -> "file$index.js" to DeltaCacheItem("head", "current", d) },
+            monitorAnalysis =
+                buildMonitorAnalysis(
+                    runningPaths = emptyList(),
+                    progress = ReviewProgressNotice(0, 0, emptyList()),
+                    candidatePaths = emptyList(),
+                    scope = MonitorPathScope(repoRoots, false),
+                ),
+            functionToRefactorResolver = { _, _, _ -> null },
+            autoRefactorConfig = toAutoRefactorConfig(CodeSceneGlobalSettings(), true),
+            featureFlags = featureFlags,
+            devmode = false,
+        )
+
     fun docsPayload(
         docsData: DocsData,
         devmode: Boolean = RuntimeFlags.isDevMode,

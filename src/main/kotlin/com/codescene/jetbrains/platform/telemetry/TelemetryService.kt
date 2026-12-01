@@ -12,6 +12,7 @@ import com.codescene.jetbrains.core.telemetry.buildUnhandledErrorPayload
 import com.codescene.jetbrains.core.telemetry.normalizeIdeName
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.util.TelemetryEvents
+import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
@@ -57,6 +58,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
                                 editorVersion = getEditorVersion(),
                                 pluginVersion = getPluginVersion(),
                                 deviceId = CodeSceneApplicationServiceProvider.getInstance().deviceIdStore.get(),
+                                userId = CodeSceneAuthService.getInstance().telemetryUserId(),
                             ),
                     ) ?: return@launch
 
