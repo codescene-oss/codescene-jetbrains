@@ -1,13 +1,12 @@
 package com.codescene.jetbrains.platform.webview
 
+import com.codescene.jetbrains.core.auth.injectIntoContext
 import com.codescene.jetbrains.core.flag.RuntimeFlags
-import com.codescene.jetbrains.core.models.CwfData
 import com.codescene.jetbrains.core.models.View
 import com.codescene.jetbrains.core.models.message.EditorMessages
-import com.codescene.jetbrains.core.models.view.AceAcknowledgeData
-import com.codescene.jetbrains.core.models.view.AceData
-import com.codescene.jetbrains.core.models.view.DocsData
 import com.codescene.jetbrains.core.models.view.HomeData
+import com.codescene.jetbrains.core.webview.encodeInitialContext
+import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.webview.util.JsEmbedEscapes
 import com.codescene.jetbrains.platform.webview.util.StyleHelper
 import com.intellij.ide.ui.LafManager
@@ -18,8 +17,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.ui.jcef.JBCefBrowser
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.builtins.serializer
 
 @Service(Service.Level.PROJECT)
 class WebViewInitializer(
@@ -122,54 +120,24 @@ class WebViewInitializer(
         browsers.values.forEach { it.cefBrowser.executeJavaScript(js, null, 0) }
     }
 
-    private fun getInitialContext(
+    internal fun getInitialContext(
         view: View,
         initialData: Any? = null,
     ): String {
         val isPro = true // TODO: resolve with auth
-
-        return when (view) {
-            View.HOME -> encodeCwfDataOrEmpty<HomeData>(HomeData(), view, isPro)
-
-            View.DOCS -> encodeCwfDataOrEmpty<DocsData>(initialData, view, isPro)
-
-            View.ACE -> encodeCwfDataOrEmpty<AceData>(initialData, view, isPro)
-
-            View.ACE_ACKNOWLEDGE -> encodeCwfDataOrEmpty<AceAcknowledgeData>(initialData, view, isPro)
-        }
-    }
-
-    private inline fun <reified T : Any> encodeCwfDataOrEmpty(
-        initialData: Any?,
-        view: View,
-        isPro: Boolean,
-    ): String {
         val isDevMode = RuntimeFlags.isDevMode
 
-        val json =
-            Json {
-                encodeDefaults = true
-                prettyPrint = true
+        val data =
+            when (view) {
+                View.HOME -> HomeData()
+                View.DOCS -> initialData
+                View.ACE -> initialData
+                View.ACE_ACKNOWLEDGE -> initialData
             }
 
-        val typed = initialData as? T ?: return "{}"
-        val data = buildCwfData(typed, view, isPro, isDevMode)
-
-        return json.encodeToString<CwfData<T>>(data)
+        val context = encodeInitialContext(data, Unit.serializer(), view, isPro, isDevMode)
+        return injectIntoContext(context, ProjectAuthService.getInstance(project).snapshot())
     }
-
-    private fun <T> buildCwfData(
-        data: T,
-        view: View,
-        isPro: Boolean,
-        isDevMode: Boolean,
-    ): CwfData<T> =
-        CwfData(
-            view = view.value,
-            pro = isPro,
-            devmode = isDevMode,
-            data = data,
-        )
 
     private fun buildBootstrapScript(): String =
         """

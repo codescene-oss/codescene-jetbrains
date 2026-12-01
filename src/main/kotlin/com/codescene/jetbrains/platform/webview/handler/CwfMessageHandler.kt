@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.platform.webview.handler
 
+import com.codescene.jetbrains.core.auth.postMessageScript
 import com.codescene.jetbrains.core.handler.ICwfActionHandler
 import com.codescene.jetbrains.core.handler.isUrlAllowed
 import com.codescene.jetbrains.core.handler.routeCwfMessage
@@ -10,10 +11,12 @@ import com.codescene.jetbrains.core.models.CwfMessage
 import com.codescene.jetbrains.core.models.DocsEntryPoint
 import com.codescene.jetbrains.core.models.View
 import com.codescene.jetbrains.core.models.message.AceAcknowledgedPayload
+import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.RequestAndPresentRefactoring
 import com.codescene.jetbrains.core.util.TelemetryEvents
+import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.util.AceEntryOrchestrator
@@ -21,7 +24,6 @@ import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.isCwfLocalFilePathAllowedForProject
 import com.codescene.jetbrains.platform.webview.CwfWebviewLifecycle
 import com.codescene.jetbrains.platform.webview.WebViewInitializer
-import com.codescene.jetbrains.platform.webview.util.JsEmbedEscapes
 import com.codescene.jetbrains.platform.webview.util.aceAcknowledgeRefreshMessage
 import com.codescene.jetbrains.platform.webview.util.docsRefreshMessage
 import com.codescene.jetbrains.platform.webview.util.markCwfInitializedForUiTests
@@ -126,12 +128,8 @@ class CwfMessageHandler(
             Log.warn("postMessageDirect browser null view=${view.value}", serviceName)
             return
         }
-        val messageLiteral = JsEmbedEscapes.toJsStringLiteral(message)
-        registeredBrowser.cefBrowser.executeJavaScript(
-            "window.postMessage(JSON.parse($messageLiteral));",
-            null,
-            0,
-        )
+        val script = postMessageScript(message, ProjectAuthService.getInstance(project).snapshot())
+        registeredBrowser.cefBrowser.executeJavaScript(script, null, 0)
     }
 
     override fun handleRetry() = aceHandler.handleRetry()
@@ -157,7 +155,7 @@ class CwfMessageHandler(
         val lifecycle = CwfWebviewLifecycle.getInstance(project)
         val webViews = WebViewInitializer.getInstance(project)
         when (payload) {
-            View.HOME.value -> {
+            View.HOME.value, "auth" -> {
                 lifecycle.setInitialized(View.HOME, true)
                 lifecycle.takePendingHome()
                 updateMonitor(project)
@@ -213,6 +211,10 @@ class CwfMessageHandler(
                 docsData.fileData,
             )
         openDocs(docsData, project, DocsEntryPoint.CODE_HEALTH_DETAILS, fnToRefactor)
+    }
+
+    override fun handleAuthMessage(message: AuthMessage) {
+        ProjectAuthService.getInstance(project).handle(message)
     }
 
     override fun handleUnsupportedMessage(messageType: String) {

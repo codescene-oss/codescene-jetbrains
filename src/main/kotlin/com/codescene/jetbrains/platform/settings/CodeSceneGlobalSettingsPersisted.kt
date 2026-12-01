@@ -17,6 +17,9 @@ class CodeSceneGlobalSettingsPersisted {
     var aceTokenConfigured: Boolean = false
     var codeHealthMonitorEnabled: Boolean = true
     var monitorTreeSortOption: MonitorTreeSortOptions = MonitorTreeSortOptions.SCORE_ASCENDING
+    var signInEnabled: Boolean = false
+    var signInServerUrl: String = ""
+    var signInNudgeDismissed: Boolean = false
     var version: Int? = null
 }
 
@@ -32,6 +35,9 @@ fun CodeSceneGlobalSettingsPersisted.toCore(): CodeSceneGlobalSettings =
         aceTokenConfigured = aceTokenConfigured,
         codeHealthMonitorEnabled = codeHealthMonitorEnabled,
         monitorTreeSortOption = monitorTreeSortOption,
+        signInEnabled = signInEnabled,
+        signInServerUrl = signInServerUrl,
+        signInNudgeDismissed = signInNudgeDismissed,
         version = version,
     )
 
@@ -47,5 +53,8 @@ fun CodeSceneGlobalSettings.toPersisted(): CodeSceneGlobalSettingsPersisted =
         persisted.aceTokenConfigured = aceTokenConfigured
         persisted.codeHealthMonitorEnabled = codeHealthMonitorEnabled
         persisted.monitorTreeSortOption = monitorTreeSortOption
+        persisted.signInEnabled = signInEnabled
+        persisted.signInServerUrl = signInServerUrl
+        persisted.signInNudgeDismissed = signInNudgeDismissed
         persisted.version = version
     }

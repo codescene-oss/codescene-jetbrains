@@ -12,6 +12,7 @@ data class TelemetryRequest(
     val editorVersion: String,
     val pluginVersion: String,
     val deviceId: String,
+    val userId: String = "",
 )
 
 private val aceEventNames =
@@ -46,6 +47,7 @@ fun resolveTelemetryEventData(
         editorVersion = request.editorVersion,
         pluginVersion = request.pluginVersion,
         deviceId = request.deviceId,
+        userId = request.userId,
     )
 }
 

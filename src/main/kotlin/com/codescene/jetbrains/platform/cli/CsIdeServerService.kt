@@ -1,8 +1,10 @@
 package com.codescene.jetbrains.platform.cli
 
+import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.CsIdeClient
 import com.codescene.jetbrains.core.cli.CsIdeLaunch
 import com.codescene.jetbrains.core.cli.CsIdeServer
+import com.codescene.jetbrains.core.cli.CsIdeServerMetadata
 import com.codescene.jetbrains.core.cli.CsIdeTransport
 import com.codescene.jetbrains.core.cli.SystemCsIdeProcessFactory
 import com.codescene.jetbrains.core.cli.WatchClient
@@ -28,10 +30,13 @@ class CsIdeServerService : Disposable {
             server::notifyIfRunning,
             CsIdeTransport(server::request),
         )
+    private val authClient = AuthClient(CsIdeTransport(server::request))
 
     fun client(): CsIdeClient = csIdeClient
 
     fun watchClient(): WatchClient = watchClient
+
+    fun authClient(): AuthClient = authClient
 
     fun addSessionStartListener(listener: (Long) -> Unit): AutoCloseable = server.addSessionStartListener(listener)
 
@@ -50,6 +55,12 @@ class CsIdeServerService : Disposable {
         server.addNotificationHandler(handler)
 
     fun addSessionListener(listener: () -> Unit): AutoCloseable = server.addSessionListener(listener)
+
+    fun metadata(): CsIdeServerMetadata? = server.metadata()
+
+    fun restart(): Boolean = server.restart()
+
+    fun ensureSession(): Long = server.ensureSession()
 
     override fun dispose() {
         server.close()
