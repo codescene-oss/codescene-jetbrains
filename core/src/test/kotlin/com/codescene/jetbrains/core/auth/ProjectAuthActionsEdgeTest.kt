@@ -42,6 +42,12 @@ class ProjectAuthActionsEdgeTest {
             }
         }
 
+    private val loginPending: JsonNode =
+        RpcJson.objectNode().apply {
+            put("login-id", "login-1")
+            put("authorize-url", "https://example.com/authorize")
+        }
+
     private class Fixture(
         val app: AppAuthService,
         val state: ProjectAuthState,
@@ -96,7 +102,7 @@ class ProjectAuthActionsEdgeTest {
             fixture.actions.handle(AuthMessage.AuthSignIn)
             advanceUntilIdle()
             fixture.app.bumpLoginEpoch()
-            pending.complete(loginStatus)
+            pending.complete(loginPending)
             advanceUntilIdle()
 
             verify(exactly = 1) { client.cancelLogin("login-1") }

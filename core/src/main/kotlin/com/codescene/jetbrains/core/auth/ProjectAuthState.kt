@@ -22,6 +22,7 @@ class ProjectAuthState(
     private var settlingGen: Long? = null
     private var repoSeq: Long = 0
     private var repoSyncing: Boolean = false
+    private var linkLoading: Boolean = false
     private var syncOnSignIn: Boolean = false
     private var signInBannerHidden: Boolean = false
     private var surface: AuthSurface = AuthSurface.MONITOR
@@ -34,6 +35,7 @@ class ProjectAuthState(
 
         this.repo = repo
         repoSeq++
+        linkLoading = false
         clearLinkFields()
         present()
 
@@ -84,14 +86,15 @@ class ProjectAuthState(
     private fun loadLink(repo: AuthRepoRef?) {
         if (repo == null) return
         val currentSeq = repoSeq
+        linkLoading = true
         app.launchOnScope {
             try {
                 val link = client.getProjectLink(repo.path).await()
-                if (currentSeq == repoSeq) {
-                    linkFields(link)
-                    present()
-                }
+                if (currentSeq == repoSeq) linkFields(link)
             } catch (e: Exception) {
+            } finally {
+                if (currentSeq == repoSeq) linkLoading = false
+                present()
             }
         }
     }
@@ -221,7 +224,7 @@ class ProjectAuthState(
     }
 
     private fun isSyncing(currentFlow: FlowState): Boolean =
-        repoSyncing || app.accountLoading || app.syncing() > 0 || isUnresolvedSignIn(currentFlow)
+        repoSyncing || linkLoading || app.accountLoading || app.syncing() > 0 || isUnresolvedSignIn(currentFlow)
 
     private fun publishIfChanged(snapshot: AuthSnapshot) {
         if (snapshot != lastSnapshot) {

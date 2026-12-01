@@ -83,11 +83,8 @@ class ProjectAuthActionsSignInTest {
         runTest {
             val loginStatus =
                 RpcJson.objectNode().apply {
-                    put("state", "signing-in")
-                    putObject("login").apply {
-                        put("login-id", "login-1")
-                        put("authorize-url", "https://example.com/authorize")
-                    }
+                    put("login-id", "login-1")
+                    put("authorize-url", "https://example.com/authorize")
                 }
 
             val client = stubbedAuthClient(bundle)
@@ -112,20 +109,14 @@ class ProjectAuthActionsSignInTest {
         runTest {
             val loginStatus1 =
                 RpcJson.objectNode().apply {
-                    put("state", "signing-in")
-                    putObject("login").apply {
-                        put("login-id", "login-1")
-                        put("authorize-url", "https://example.com/authorize")
-                    }
+                    put("login-id", "login-1")
+                    put("authorize-url", "https://example.com/authorize")
                 }
 
             val loginStatus2 =
                 RpcJson.objectNode().apply {
-                    put("state", "signing-in")
-                    putObject("login").apply {
-                        put("login-id", "login-2")
-                        put("authorize-url", "https://example.com/authorize2")
-                    }
+                    put("login-id", "login-2")
+                    put("authorize-url", "https://example.com/authorize2")
                 }
 
             val client = stubbedAuthClient(bundle)

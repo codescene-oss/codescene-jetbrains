@@ -74,24 +74,11 @@ class ContractAuthInboundTest {
     }
 
     @Test
-    fun `accountDataKey is non-null exactly for signed-in fixtures with account`() {
-        val signedInWithAccountVariants =
-            listOf(
-                "signed-in",
-                "signed-in-reauthorize-needed",
-                "signed-in-with-error",
-            )
-        val withoutAccountDataKeyVariants =
-            variants("auth-status").filterNot { it in signedInWithAccountVariants }
-
-        signedInWithAccountVariants.forEach { variant ->
+    fun `accountDataKey is non-null exactly for signed-in fixtures`() {
+        variants("auth-status").forEach { variant ->
             val status = fixture("auth-status", variant)
-            assertNotNull("Should have key for $variant", accountDataKey(status))
-        }
-
-        withoutAccountDataKeyVariants.forEach { variant ->
-            val status = fixture("auth-status", variant)
-            assertNull("Should not have key for $variant", accountDataKey(status))
+            val signedIn = status.get("state").asText() == "signed-in"
+            assertEquals("key presence for $variant", signedIn, accountDataKey(status) != null)
         }
     }
 
