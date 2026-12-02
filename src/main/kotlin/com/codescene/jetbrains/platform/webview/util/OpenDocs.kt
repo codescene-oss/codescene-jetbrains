@@ -176,7 +176,4 @@ private fun sendTelemetry(
         TelemetryEvents.OPEN_DOCS_PANEL,
         buildOpenDocsTelemetryData(docsData, entryPoint),
     )
-    if (entryPoint == DocsEntryPoint.CODE_HEALTH_DETAILS) {
-        telemetry.logUsage(TelemetryEvents.OPEN_CODE_HEALTH_DOCS)
-    }
 }
