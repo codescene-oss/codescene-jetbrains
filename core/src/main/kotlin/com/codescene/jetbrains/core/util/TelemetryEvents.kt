@@ -12,8 +12,6 @@ object TelemetryEvents {
 
     const val MONITOR_VISIBILITY = "code_health_monitor/visibility"
 
-    const val DETAILS_VISIBILITY = "code_health_details/visibility"
-
     const val ACE_INFO_PRESENTED = "ace_info/presented"
     const val ACE_INFO_ACKNOWLEDGED = "ace_info/acknowledged"
     const val ACE_REFACTOR_REQUESTED = "refactor/requested"

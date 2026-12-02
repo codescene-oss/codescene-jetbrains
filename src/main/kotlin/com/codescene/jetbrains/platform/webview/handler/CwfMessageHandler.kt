@@ -172,10 +172,6 @@ class CwfMessageHandler(
             }
             View.DOCS.value -> {
                 lifecycle.setInitialized(View.DOCS, true)
-                services.telemetryService.logUsage(
-                    TelemetryEvents.DETAILS_VISIBILITY,
-                    mapOf("visible" to true),
-                )
                 val stalePending = lifecycle.takePendingDocs()
                 val browser = webViews.getBrowser(View.DOCS)
                 val message = docsRefreshMessage(project) ?: stalePending
