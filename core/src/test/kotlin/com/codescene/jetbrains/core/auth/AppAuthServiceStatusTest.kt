@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -247,5 +248,54 @@ class AppAuthServiceStatusTest {
             advanceUntilIdle()
 
             assertEquals("user-123", service.telemetryUserId())
+        }
+
+    private fun activeSignedOutService(testScope: TestScope): AppAuthService {
+        val client = mockk<AuthClient>()
+        coEvery { client.configure(any(), any()) } returns
+            CompletableFuture.completedFuture(createStatus("signed-out"))
+
+        val host =
+            mockk<AuthHost> {
+                every { readSettings() } returns
+                    AuthSettingsSnapshot(
+                        signInEnabled = true,
+                        serverUrl = "",
+                        accessToken = "",
+                    )
+                every { capabilities() } returns setOf("auth-v1")
+                every { logger } returns mockk(relaxed = true)
+                every { logUsage(any(), any()) } returns Unit
+            }
+
+        val service = createTestService(client, host, testScope)
+        service.onSessionStarted(1)
+        testScope.advanceUntilIdle()
+        return service
+    }
+
+    @Test
+    fun `signingInReachedSince follows signing-in statuses of this attempt`() =
+        runTest {
+            val service = activeSignedOutService(this)
+
+            assertFalse(service.signingInReachedSince(service.currentLoginEpoch()))
+
+            service.onNotification("cs-ide/authStatusChanged", createStatus("signing-in"))
+            advanceUntilIdle()
+
+            assertTrue(service.signingInReachedSince(service.currentLoginEpoch()))
+        }
+
+    @Test
+    fun `signingInReachedSince ignores signing-in from an earlier attempt`() =
+        runTest {
+            val service = activeSignedOutService(this)
+
+            service.onNotification("cs-ide/authStatusChanged", createStatus("signing-in"))
+            advanceUntilIdle()
+            service.bumpLoginEpoch()
+
+            assertFalse(service.signingInReachedSince(service.currentLoginEpoch()))
         }
 }
