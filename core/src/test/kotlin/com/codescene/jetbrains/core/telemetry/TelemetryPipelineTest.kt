@@ -84,6 +84,19 @@ class TelemetryPipelineTest {
     }
 
     @Test
+    fun `the hold bound starts when cs-ide starts, not when the pipeline is created`() {
+        val shortBound = TelemetryPipeline(scope, ports, mockk(relaxed = true), holdBoundMs = 50)
+        shortBound.log("a", emptyMap())
+        Thread.sleep(200)
+        assertEquals(emptyList<String>(), sentNames())
+
+        shortBound.serverStarted()
+        awaitSent(2)
+
+        assertEquals(listOf(TelemetryEvents.SESSION_STARTED, "a"), sentNames())
+    }
+
+    @Test
     fun `endSession releases held events and sends session end last`() {
         pipeline.log("a", emptyMap())
 

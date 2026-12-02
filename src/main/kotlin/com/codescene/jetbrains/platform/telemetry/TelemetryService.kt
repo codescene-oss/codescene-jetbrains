@@ -34,6 +34,12 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val pipeline = TelemetryPipeline(scope, PlatformTelemetryPorts(), log)
+    private val serverStart: AutoCloseable =
+        CsIdeServerService.getInstance().let { server ->
+            server.addSessionStartListener { pipeline.serverStarted() }.also {
+                if (server.liveSession() != 0L) pipeline.serverStarted()
+            }
+        }
 
     companion object {
         private const val SESSION_END_TIMEOUT_MS = 3000L
@@ -66,6 +72,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     fun endSession(timeoutMs: Long = SESSION_END_TIMEOUT_MS) = pipeline.endSession(timeoutMs)
 
     override fun dispose() {
+        serverStart.close()
         scope.cancel()
     }
 

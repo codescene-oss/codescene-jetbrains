@@ -22,15 +22,21 @@ class TelemetryRoutingGate<T>(
     private var closed = false
     private var boundJob: Job? = null
 
+    /** Holds events. With [armBound] false, the time bound only starts at [armBound]. */
     @Synchronized
-    fun hold(): Int {
+    fun hold(armBound: Boolean = true): Int {
         if (closed) return generation
         generation++
-        if (!held) {
-            held = true
-            boundJob = timerScope.launch { releaseAfter(boundMs) }
-        }
+        held = true
+        if (armBound) armBound()
         return generation
+    }
+
+    /** Starts the time bound of the current hold, unless it is already running. */
+    @Synchronized
+    fun armBound() {
+        if (!held || boundJob != null) return
+        boundJob = timerScope.launch { releaseAfter(boundMs) }
     }
 
     @Synchronized
