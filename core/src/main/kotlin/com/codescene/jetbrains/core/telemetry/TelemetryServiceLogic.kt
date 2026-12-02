@@ -11,7 +11,6 @@ data class TelemetryRequest(
     val ideInfo: String,
     val editorVersion: String,
     val pluginVersion: String,
-    val deviceId: String,
     val userId: String = "",
     val sessionId: String? = null,
 )
@@ -47,7 +46,6 @@ fun resolveTelemetryEventData(
         ideInfo = request.ideInfo,
         editorVersion = request.editorVersion,
         pluginVersion = request.pluginVersion,
-        deviceId = request.deviceId,
         userId = request.userId,
         sessionId = request.sessionId,
     )
@@ -72,7 +70,7 @@ fun buildTelemetryEvent(
     val telemetryEvent =
         TelemetryEvent(
             eventData.eventName,
-            eventData.userId,
+            eventData.userId.ifBlank { null },
             eventData.editorType,
             eventData.pluginVersion,
             eventData.isDevMode || runtime.internal,
@@ -81,7 +79,6 @@ fun buildTelemetryEvent(
         )
 
     telemetryEvent.setAdditionalProperty("ide-product", eventData.ideInfo)
-    telemetryEvent.setAdditionalProperty("device-id", eventData.deviceId)
     telemetryEvent.setAdditionalProperty("event-time", runtime.eventTime)
     telemetryEvent.setAdditionalProperty("process-platform", runtime.processPlatform)
     telemetryEvent.setAdditionalProperty("process-arch", runtime.processArch)

@@ -35,7 +35,6 @@ class TelemetryWireNameTest {
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
         val event =
@@ -68,7 +67,6 @@ class TelemetryWireNameTest {
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
         val jetbrainsEvent =
@@ -94,7 +92,6 @@ class TelemetryWireNameTest {
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
         val productEvent =
@@ -183,7 +180,6 @@ class TelemetryWireNameTest {
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
         val event =
