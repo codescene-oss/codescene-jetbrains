@@ -2,7 +2,6 @@ package com.codescene.jetbrains.platform.listeners
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.util.SettingsChangeAction
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.core.util.resolveSettingsChangeActions
 import com.codescene.jetbrains.platform.api.AceService
 import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
@@ -33,22 +32,7 @@ import kotlinx.coroutines.launch
 class ProjectStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
         CodeScenePluginLifetime.getInstance()
-        try {
-            runStartup(project)
-        } catch (e: Exception) {
-            if (e is ProcessCanceledException) {
-                throw e
-            }
-            val errorMessage = e.message?.takeIf { it.isNotBlank() } ?: e::class.java.name.ifBlank { e.toString() }
-            try {
-                TelemetryService.getInstance().logUsage(
-                    TelemetryEvents.ON_ACTIVATE_EXTENSION_ERROR,
-                    mapOf("errorMessage" to errorMessage),
-                )
-            } catch (_: Exception) {
-            }
-            throw e
-        }
+        runStartup(project)
     }
 
     private suspend fun runStartup(project: Project) {

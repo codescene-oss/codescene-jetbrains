@@ -1,9 +1,6 @@
 package com.codescene.jetbrains.core.util
 
 object TelemetryEvents {
-    const val ON_ACTIVATE_EXTENSION = "on_activate_extension"
-    const val ON_ACTIVATE_EXTENSION_ERROR = "on_activate_extension_error"
-
     const val SESSION_STARTED = "session/started"
     const val SESSION_ENDED = "session/ended"
 
