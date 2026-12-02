@@ -115,11 +115,11 @@ class ContractOutboundTest {
     }
 
     @Test
-    fun `free-form data keys pass through while the declared envelope stays valid`() {
+    fun `free-form camelCase keys reach the wire in kebab-case`() {
         val wire = serialized(telemetryEvent(mapOf("traceId" to "abc", "skipCache" to false), internal = false))
 
-        bundle.assertValid("telemetry-event.json", "TelemetryEvent", wire)
-        assertEquals("abc", wire.get("traceId").asText())
+        assertContract(wire)
+        assertEquals("abc", wire.get("trace-id").asText())
         val declared = listOf("event-name", "user-id", "editor-type", "extension-version", "internal")
         declared.forEach { assertNotNull(it, wire.get(it)) }
     }
