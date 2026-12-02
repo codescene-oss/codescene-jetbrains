@@ -44,6 +44,7 @@ class TelemetryPipeline(
     private val scope: CoroutineScope,
     private val ports: TelemetryPorts,
     private val log: ILogger,
+    holdBoundMs: Long = TELEMETRY_HOLD_BOUND_MS,
 ) {
     private val session = TelemetrySession()
     private val gate =
@@ -51,8 +52,12 @@ class TelemetryPipeline(
             timerScope = scope,
             send = { item -> scope.launch { deliver(item) } },
             isFirst = { it.name == TelemetryEvents.SESSION_STARTED },
+            boundMs = holdBoundMs,
         )
-    private val authGeneration = gate.hold()
+
+    // The bound starts with cs-ide: cs-ide can take longer than the bound to start, and an event it receives
+    // before its sign-in is restored never reaches the CodeScene event store.
+    private val authGeneration = gate.hold(armBound = false)
 
     fun log(
         eventName: String,
@@ -69,6 +74,8 @@ class TelemetryPipeline(
     }
 
     fun authResolved() = gate.ready(authGeneration)
+
+    fun serverStarted() = gate.armBound()
 
     fun endSession(timeoutMs: Long) {
         val admitted = log(TelemetryEvents.SESSION_ENDED, emptyMap())

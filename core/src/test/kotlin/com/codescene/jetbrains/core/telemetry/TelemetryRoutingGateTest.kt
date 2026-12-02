@@ -74,6 +74,53 @@ class TelemetryRoutingGateTest {
         }
 
     @Test
+    fun `an unarmed hold is not released by time until its bound is armed`() =
+        runTest {
+            val gate = gate()
+            gate.hold(armBound = false)
+            gate.submit("a")
+
+            advanceTimeBy(60_000)
+            runCurrent()
+            assertEquals(emptyList<String>(), sent)
+
+            gate.armBound()
+            advanceTimeBy(14_999)
+            runCurrent()
+            assertEquals(emptyList<String>(), sent)
+
+            advanceTimeBy(2)
+            runCurrent()
+            assertEquals(listOf("a"), sent)
+        }
+
+    @Test
+    fun `arming an already running bound does not restart it`() =
+        runTest {
+            val gate = gate()
+            gate.hold()
+            gate.submit("a")
+
+            advanceTimeBy(10_000)
+            gate.armBound()
+            advanceTimeBy(5_001)
+            runCurrent()
+
+            assertEquals(listOf("a"), sent)
+        }
+
+    @Test
+    fun `arming without a hold does nothing`() =
+        runTest {
+            val gate = gate()
+            gate.armBound()
+
+            gate.submit("a")
+
+            assertEquals(listOf("a"), sent)
+        }
+
+    @Test
     fun `sends session start first`() =
         runTest {
             val gate = gate()
