@@ -131,6 +131,27 @@ class TelemetryServiceLogicTest {
 
         assertEquals("user-123", result?.userId)
     }
+
+    @Test
+    fun `default repository paths reach TelemetryEventData`() {
+        val result =
+            resolveTelemetryEventData(
+                consentGiven = true,
+                noticeDisplayed = true,
+                request =
+                    TelemetryRequest(
+                        editorType = "JetBrains",
+                        eventName = "open",
+                        data = emptyMap(),
+                        ideInfo = "idea",
+                        editorVersion = "2023.3.8",
+                        pluginVersion = "1.0.0",
+                        defaultRepositoryPaths = listOf("/repo"),
+                    ),
+            )
+
+        assertEquals(listOf("/repo"), result?.repositoryPaths)
+    }
 }
 
 @RunWith(Parameterized::class)

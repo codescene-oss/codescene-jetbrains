@@ -104,6 +104,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
                             pluginVersion = getPluginVersion(),
                             userId = CodeSceneAuthService.getInstance().telemetryUserId(),
                             sessionId = session.id,
+                            defaultRepositoryPaths = TelemetryRepositoryRoots.ofOpenProjects(),
                         ),
                 ) ?: return
 

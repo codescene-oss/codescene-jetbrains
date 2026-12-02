@@ -14,6 +14,7 @@ data class TelemetryRequest(
     val pluginVersion: String,
     val userId: String = "",
     val sessionId: String? = null,
+    val defaultRepositoryPaths: List<String> = emptyList(),
 )
 
 private val aceEventNames =
@@ -52,6 +53,7 @@ fun resolveTelemetryEventData(
         pluginVersion = request.pluginVersion,
         userId = request.userId,
         sessionId = request.sessionId,
+        defaultRepositoryPaths = request.defaultRepositoryPaths,
     )
 }
 

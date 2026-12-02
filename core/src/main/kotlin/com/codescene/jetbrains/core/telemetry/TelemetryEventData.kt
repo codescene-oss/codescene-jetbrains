@@ -27,6 +27,7 @@ fun buildTelemetryEventData(
     isDevMode: Boolean = false,
     userId: String = "",
     sessionId: String? = null,
+    defaultRepositoryPaths: List<String> = emptyList(),
 ): TelemetryEventData {
     val extendedName = "$editorType/$eventName"
     return TelemetryEventData(
@@ -39,14 +40,13 @@ fun buildTelemetryEventData(
         isDevMode = isDevMode,
         additionalProperties = data - REPOSITORY_PATHS_KEY,
         sessionId = sessionId,
-        repositoryPaths = repositoryPathsIn(data),
+        repositoryPaths = repositoryPathsIn(data).ifEmpty { usablePaths(defaultRepositoryPaths).distinct() },
     )
 }
 
 private fun repositoryPathsIn(data: Map<String, Any>): List<String> =
-    (data[REPOSITORY_PATHS_KEY] as? Iterable<*>)
-        ?.filterIsInstance<String>()
-        ?.filter { it.isNotBlank() }
-        .orEmpty()
+    usablePaths(data[REPOSITORY_PATHS_KEY] as? Iterable<*> ?: emptyList<String>())
+
+private fun usablePaths(paths: Iterable<*>): List<String> = paths.filterIsInstance<String>().filter { it.isNotBlank() }
 
 fun normalizeIdeName(productName: String): String = productName.lowercase().split(" ").joinToString(separator = "_")
