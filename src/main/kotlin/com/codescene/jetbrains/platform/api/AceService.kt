@@ -19,7 +19,6 @@ import com.codescene.jetbrains.core.util.normalizeAbsolutePath
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
-import com.codescene.jetbrains.platform.telemetry.StatsCollectorService
 import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.AceEntryOrchestrator
 import com.codescene.jetbrains.platform.util.Log
@@ -215,12 +214,6 @@ class AceService :
                         ),
                         request.filePath,
                     ),
-                )
-            },
-            onPerformance = { request, elapsedMs ->
-                StatsCollectorService.getInstance().recordAnalysis(
-                    request.filePath.substringAfterLast('/', request.filePath),
-                    elapsedMs.toDouble(),
                 )
             },
         )

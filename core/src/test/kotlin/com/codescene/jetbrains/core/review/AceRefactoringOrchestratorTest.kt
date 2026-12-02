@@ -22,7 +22,6 @@ import org.junit.Test
 class AceRefactoringOrchestratorTest {
     private lateinit var statusChanges: MutableList<AceStatus>
     private lateinit var requestedRequests: MutableList<RefactoringRequest>
-    private lateinit var performanceRecords: MutableList<Pair<RefactoringRequest, Long>>
     private val mockResponse: RefactorResponse = mockk(relaxed = true)
     private val mockOptions: RefactoringOptions = mockk(relaxed = true)
 
@@ -30,7 +29,6 @@ class AceRefactoringOrchestratorTest {
     fun setUp() {
         statusChanges = mutableListOf()
         requestedRequests = mutableListOf()
-        performanceRecords = mutableListOf()
     }
 
     @After
@@ -61,7 +59,6 @@ class AceRefactoringOrchestratorTest {
         getToken = { token },
         onStatusChange = { statusChanges.add(it) },
         onRequested = { requestedRequests.add(it) },
-        onPerformance = { req, ms -> performanceRecords.add(req to ms) },
     )
 
     @Test
@@ -80,15 +77,6 @@ class AceRefactoringOrchestratorTest {
         orchestrator.runRefactor(request, mockOptions)
         assertEquals(1, requestedRequests.size)
         assertEquals(request, requestedRequests[0])
-    }
-
-    @Test
-    fun `runRefactor records performance`() {
-        val orchestrator = createOrchestrator()
-        val request = createRequest()
-        orchestrator.runRefactor(request, mockOptions)
-        assertEquals(1, performanceRecords.size)
-        assertEquals(42L, performanceRecords[0].second)
     }
 
     @Test

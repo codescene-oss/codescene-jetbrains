@@ -42,6 +42,4 @@ object TelemetryEvents {
     const val AUTH_SIGN_OUT = "auth/sign-out"
     const val AUTH_PAT_SET = "auth/pat-set"
     const val AUTH_PAT_REMOVED = "auth/pat-removed"
-
-    const val STATS = "stats"
 }

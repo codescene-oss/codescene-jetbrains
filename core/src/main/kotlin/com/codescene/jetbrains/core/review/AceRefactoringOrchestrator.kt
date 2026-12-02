@@ -20,7 +20,6 @@ class AceRefactoringOrchestrator(
     private val getToken: () -> String,
     private val onStatusChange: (AceStatus) -> Unit,
     private val onRequested: (RefactoringRequest) -> Unit,
-    private val onPerformance: (RefactoringRequest, Long) -> Unit,
 ) {
     fun runRefactor(
         request: RefactoringRequest,
@@ -32,7 +31,6 @@ class AceRefactoringOrchestrator(
             val timedResult = executeRefactor(request, options)
             val result = timedResult.result
             val elapsedMs = timedResult.elapsedMs
-            onPerformance(request, elapsedMs)
             logger.debug("Refactoring ${request.function.name} took ${elapsedMs}ms.", serviceName)
             onStatusChange(resolveActivatedAceStatus(getToken()))
             result?.let { AceRefactoringResult(it, elapsedMs) }
