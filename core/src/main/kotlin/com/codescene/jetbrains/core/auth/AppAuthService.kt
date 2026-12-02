@@ -149,7 +149,7 @@ class AppAuthService(
         if (!active) return
 
         signInOutcome(status, newStatus)?.let { host.logUsage(it.name, it.data) }
-        if (newStatus.get("state")?.asText() == "signing-in") signingInSeenEpoch = loginEpoch
+        if (isSigningIn(newStatus)) signingInSeenEpoch = loginEpoch
 
         val oldKey = accountDataKey
         status = newStatus
@@ -286,11 +286,14 @@ class AppAuthService(
 
     fun bumpLoginEpoch() {
         loginEpoch++
+        if (isSigningIn(status)) signingInSeenEpoch = loginEpoch
     }
 
     fun currentLoginEpoch(): Long = loginEpoch
 
     fun signingInReachedSince(epoch: Long): Boolean = signingInSeenEpoch >= epoch
+
+    private fun isSigningIn(authStatus: JsonNode?): Boolean = authStatus?.get("state")?.asText() == "signing-in"
 
     suspend fun applyExternalStatus(status: JsonNode) {
         applyStatus(status, reloadAccountData = false)
