@@ -1,6 +1,7 @@
 package com.codescene.jetbrains.platform.auth
 
 import com.codescene.jetbrains.core.auth.AppAuthService
+import com.codescene.jetbrains.core.auth.AppAuthState
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
@@ -11,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -29,6 +31,9 @@ class CodeSceneAuthServiceTest {
     private val sessionListener = slot<(Long) -> Unit>()
     private val notificationHandler = slot<(String, JsonNode) -> Unit>()
     private val settingsListener = slot<ISettingsChangeListener>()
+    private val authStateListener = slot<(AppAuthState) -> Unit>()
+    private val authStateRegistration = mockk<AutoCloseable>(relaxed = true)
+    private var authResolvedCalls = 0
     private val scope = CoroutineScope(Job())
     private var factoryScope: CoroutineScope? = null
     private lateinit var service: CodeSceneAuthService
@@ -38,8 +43,9 @@ class CodeSceneAuthServiceTest {
         every { server.addSessionStartListener(capture(sessionListener)) } returns sessionRegistration
         every { server.addNotificationHandler(capture(notificationHandler)) } returns notificationRegistration
         every { store.addSettingsChangeListener(capture(settingsListener)) } returns Unit
+        every { core.addListener(capture(authStateListener)) } returns authStateRegistration
         service =
-            CodeSceneAuthService(server, store, scope) { s ->
+            CodeSceneAuthService(server, store, scope, onAuthResolved = { authResolvedCalls++ }) { s ->
                 factoryScope = s
                 core
             }
@@ -78,6 +84,23 @@ class CodeSceneAuthServiceTest {
     }
 
     @Test
+    fun `tells telemetry once the auth state is published`() {
+        assertEquals(0, authResolvedCalls)
+
+        authStateListener.captured(mockk(relaxed = true))
+
+        assertEquals(1, authResolvedCalls)
+    }
+
+    @Test
+    fun `listens for the auth state before starting the core service`() {
+        verifyOrder {
+            core.addListener(any())
+            core.start()
+        }
+    }
+
+    @Test
     fun `telemetryUserId delegates to the core service`() {
         every { core.telemetryUserId() } returns "user-42"
 
@@ -90,6 +113,7 @@ class CodeSceneAuthServiceTest {
 
         verify { sessionRegistration.close() }
         verify { notificationRegistration.close() }
+        verify { authStateRegistration.close() }
         verify { store.removeSettingsChangeListener(settingsListener.captured) }
         assertFalse(scope.isActive)
     }

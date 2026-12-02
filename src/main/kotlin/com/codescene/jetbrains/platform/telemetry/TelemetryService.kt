@@ -6,6 +6,7 @@ import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.review.BaseService
 import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
+import com.codescene.jetbrains.core.telemetry.TelemetryRoutingGate
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
 import com.codescene.jetbrains.core.telemetry.TelemetrySession
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
@@ -39,6 +40,13 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val session = TelemetrySession()
+    private val gate =
+        TelemetryRoutingGate<QueuedTelemetry>(
+            timerScope = scope,
+            send = { item -> scope.launch { send(item.name, item.data, item.settings) } },
+            isFirst = { it.name == TelemetryEvents.SESSION_STARTED },
+        )
+    private val authGeneration = gate.hold()
 
     companion object {
         private const val SESSION_END_TIMEOUT_MS = 3000L
@@ -61,8 +69,12 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         enqueue(TelemetryEvents.SESSION_STARTED, emptyMap())
     }
 
+    fun authResolved() = gate.ready(authGeneration)
+
     fun endSession(timeoutMs: Long = SESSION_END_TIMEOUT_MS) {
-        if (!enqueue(TelemetryEvents.SESSION_ENDED, emptyMap())) return
+        val admitted = enqueue(TelemetryEvents.SESSION_ENDED, emptyMap())
+        gate.close()
+        if (!admitted) return
         val inFlight = scope.coroutineContext[Job]?.children?.toList().orEmpty()
         if (inFlight.isEmpty()) return
         runBlocking { withTimeoutOrNull(timeoutMs) { inFlight.joinAll() } }
@@ -75,10 +87,8 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         return synchronized(session) {
             val admission = session.admit(eventName, CodeSceneGlobalSettingsStore.getInstance().currentState())
             val names = admission.names
-            if (names.isNotEmpty()) {
-                scope.launch {
-                    names.forEach { send(it, if (it == eventName) eventData else emptyMap(), admission.settings) }
-                }
+            names.forEach {
+                gate.submit(QueuedTelemetry(it, if (it == eventName) eventData else emptyMap(), admission.settings))
             }
             names.isNotEmpty()
         }
@@ -144,6 +154,12 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         scope.cancel()
     }
 }
+
+private data class QueuedTelemetry(
+    val name: String,
+    val data: Map<String, Any>,
+    val settings: CodeSceneGlobalSettings,
+)
 
 private fun processPlatform(): String {
     val os = System.getProperty("os.name", "").lowercase()
