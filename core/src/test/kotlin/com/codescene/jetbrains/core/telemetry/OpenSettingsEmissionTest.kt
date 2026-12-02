@@ -14,10 +14,11 @@ class OpenSettingsEmissionTest {
     }
 
     @Test
-    fun `telemetryForOpenSettings is called from both CwfActionLogic and CwfMessageHandler`() {
+    fun `telemetryForOpenSettings is called from all open-settings call sites`() {
         assertEquals(
             listOf(
                 "core/src/main/kotlin/com/codescene/jetbrains/core/handler/CwfActionLogic.kt",
+                "src/main/kotlin/com/codescene/jetbrains/platform/actions/ShowSettingsAction.kt",
                 "src/main/kotlin/com/codescene/jetbrains/platform/webview/handler/CwfMessageHandler.kt",
             ),
             mainSourcesContaining("telemetryForOpenSettings(").sorted(),
