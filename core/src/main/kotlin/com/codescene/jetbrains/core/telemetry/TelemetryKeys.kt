@@ -16,7 +16,6 @@ fun kebabKeys(value: Any?): Any? =
             }
             result
         }
-        is List<*> -> value.map { kebabKeys(it) }
         is Iterable<*> -> value.map { kebabKeys(it) }
         else -> value
     }

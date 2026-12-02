@@ -123,7 +123,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
             }
             log.debug("Telemetry event logged: ${telemetryEvent.eventName}")
         } catch (e: Exception) {
-            log.debug("Error during telemetry event $eventName sending.")
+            log.debug("Error during telemetry event $eventName sending. ${e.message}")
         }
     }
 
