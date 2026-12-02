@@ -11,6 +11,7 @@ class TelemetrySessionAndRepositoryPathsTest {
     private fun eventData(
         data: Map<String, Any>,
         sessionId: String? = null,
+        defaultRepositoryPaths: List<String> = emptyList(),
     ) = buildTelemetryEventData(
         editorType = "jetbrains",
         eventName = "evt",
@@ -19,6 +20,7 @@ class TelemetrySessionAndRepositoryPathsTest {
         editorVersion = "2023.3.8",
         pluginVersion = "1.0.0",
         sessionId = sessionId,
+        defaultRepositoryPaths = defaultRepositoryPaths,
     )
 
     private val runtime =
@@ -40,6 +42,21 @@ class TelemetrySessionAndRepositoryPathsTest {
     @Test
     fun `buildTelemetryEventData keeps only non-blank string repository paths`() {
         val result = eventData(mapOf(REPOSITORY_PATHS_KEY to listOf("/repo", "", 3, " ")))
+
+        assertEquals(listOf("/repo"), result.repositoryPaths)
+    }
+
+    @Test
+    fun `buildTelemetryEventData falls back to the default repository paths`() {
+        val result = eventData(mapOf("k" to "v"), defaultRepositoryPaths = listOf("/a", "", "/b", "/a"))
+
+        assertEquals(listOf("/a", "/b"), result.repositoryPaths)
+    }
+
+    @Test
+    fun `buildTelemetryEventData prefers the caller-supplied repository paths over the defaults`() {
+        val result =
+            eventData(mapOf(REPOSITORY_PATHS_KEY to listOf("/repo")), defaultRepositoryPaths = listOf("/a", "/b"))
 
         assertEquals(listOf("/repo"), result.repositoryPaths)
     }

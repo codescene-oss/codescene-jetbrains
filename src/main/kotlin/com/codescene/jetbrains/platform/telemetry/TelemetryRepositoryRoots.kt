@@ -16,6 +16,13 @@ object TelemetryRepositoryRoots {
         filePath: String?,
     ): Map<String, Any> = withRepositoryPaths(data, forFile(filePath))
 
+    fun ofOpenProjects(): List<String> =
+        try {
+            openRepositoryRoots()
+        } catch (e: Exception) {
+            emptyList()
+        }
+
     private fun openRepositoryRoots(): List<String> =
         ProjectManager.getInstance().openProjects
             .filterNot { it.isDisposed }
