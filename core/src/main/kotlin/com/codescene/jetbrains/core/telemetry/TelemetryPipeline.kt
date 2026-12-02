@@ -87,7 +87,8 @@ class TelemetryPipeline(
         synchronized(session) {
             val admission = session.admit(eventName, ports.settings())
             if (admission.names.isEmpty()) return false
-            // session/started may carry no roots when auth resolves before IntelliJ has detected the git repositories.
+            // Roots are captured at enqueue, so events queued before IntelliJ finishes git detection carry none;
+            // this is usually session/started, which ProjectStartupActivity sends.
             val roots = ports.repositoryRoots()
             admission.names.forEach { name ->
                 val own = name == eventName
