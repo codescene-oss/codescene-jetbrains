@@ -29,7 +29,7 @@ class ProjectAuthActionsSignInFailedTest {
             val app = ProjectAuthActionsTestFixture.activeApp(client, this, bundle) { appUsages.add(it) }
             val state = ProjectAuthActionsTestFixture.createState(app, client)
             val host = mockk<AuthProjectHost>(relaxed = true)
-            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host, bundle)
+            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host)
 
             actions.handle(AuthMessage.AuthSignIn)
             advanceUntilIdle()
@@ -61,7 +61,7 @@ class ProjectAuthActionsSignInFailedTest {
             val app = ProjectAuthActionsTestFixture.activeApp(client, this, bundle) { appUsages.add(it) }
             val state = ProjectAuthActionsTestFixture.createState(app, client)
             val host = mockk<AuthProjectHost>(relaxed = true)
-            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host, bundle)
+            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host)
 
             actions.handle(AuthMessage.AuthSignIn)
             advanceUntilIdle()
@@ -91,7 +91,7 @@ class ProjectAuthActionsSignInFailedTest {
             app.applyExternalStatus(ProjectAuthActionsTestFixture.authStatus("signing-in"))
             val state = ProjectAuthActionsTestFixture.createState(app, client)
             val host = mockk<AuthProjectHost>(relaxed = true)
-            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host, bundle)
+            val actions = ProjectAuthActionsTestFixture.createActions(client, app, state, host)
 
             actions.handle(AuthMessage.AuthSignIn)
             advanceUntilIdle()
