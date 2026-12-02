@@ -18,6 +18,7 @@ import com.codescene.jetbrains.platform.UiLabelsBundle
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.fileeditor.ace.acknowledge.CWF_ACE_ACKNOWLEDGE_DATA_KEY
 import com.codescene.jetbrains.platform.fileeditor.ace.acknowledge.CwfAceAcknowledgeEditorProviderData
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.FileUtils
 import com.codescene.jetbrains.platform.util.getSelectedTextEditor
 import com.codescene.jetbrains.platform.webview.WebViewInitializer
@@ -57,7 +58,7 @@ fun openAceAcknowledgeView(params: OpenAceAcknowledgementParams) {
 
     CodeSceneApplicationServiceProvider.getInstance().telemetryService.logUsage(
         TelemetryEvents.ACE_INFO_PRESENTED,
-        mapOf("source" to params.source.value),
+        TelemetryRepositoryRoots.withFile(mapOf("source" to params.source.value), params.filePath),
     )
 }
 

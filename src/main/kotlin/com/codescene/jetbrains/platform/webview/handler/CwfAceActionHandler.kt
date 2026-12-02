@@ -17,6 +17,8 @@ import com.codescene.jetbrains.platform.UiLabelsBundle
 import com.codescene.jetbrains.platform.api.AceService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
+import com.codescene.jetbrains.platform.fileeditor.ace.CwfAceFileEditorProviderData
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.AceEntryOrchestrator
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.ReplaceCodeSnippetArgs
@@ -129,14 +131,17 @@ class CwfAceActionHandler(
     }
 
     fun handleAcknowledged(payload: AceAcknowledgedPayload?) {
-        services.telemetryService.logUsage(TelemetryEvents.ACE_INFO_ACKNOWLEDGED)
-        services.settingsProvider.updateAceAcknowledged(true)
-
         val ackData = getAceAcknowledgeUserData(project)
         val tabFileData = ackData?.aceAcknowledgeData?.fileData
         val tabFnToRefactor = ackData?.fnToRefactor
         val fromPayload = resolveAcknowledgedRefactorTarget(payload)
         val fileData = tabFileData ?: fromPayload?.first
+
+        services.telemetryService.logUsage(
+            TelemetryEvents.ACE_INFO_ACKNOWLEDGED,
+            TelemetryRepositoryRoots.withFile(emptyMap(), fileData?.fileName),
+        )
+        services.settingsProvider.updateAceAcknowledged(true)
         val fnToRefactor = if (tabFileData != null) tabFnToRefactor else fromPayload?.second
 
         closeWindow(UiLabelsBundle.message("aceAcknowledge"), project)
@@ -188,7 +193,7 @@ class CwfAceActionHandler(
                     clientTraceId = panel?.clientTraceId,
                     skipCache = panel?.skipCache ?: false,
                 )?.let {
-                    services.telemetryService.logUsage(it.eventName, it.data)
+                    services.telemetryService.logUsage(it.eventName, withAceFile(it.data, panel))
                 }
             } else {
                 Log.warn("Unable to show diff for file.", serviceName)
@@ -205,7 +210,7 @@ class CwfAceActionHandler(
                 clientTraceId = panel?.clientTraceId,
                 skipCache = panel?.skipCache ?: false,
             )
-        services.telemetryService.logUsage(applyTelemetry.eventName, applyTelemetry.data)
+        services.telemetryService.logUsage(applyTelemetry.eventName, withAceFile(applyTelemetry.data, panel))
 
         val action = resolveApplyAction(aceData)
         if (action != null) {
@@ -240,7 +245,7 @@ class CwfAceActionHandler(
                     clientTraceId = panel?.clientTraceId,
                     skipCache = panel?.skipCache ?: false,
                 )
-            services.telemetryService.logUsage(event.eventName, event.data)
+            services.telemetryService.logUsage(event.eventName, withAceFile(event.data, panel))
         } else {
             Log.warn("Unable to copy refactored code to clipboard.", serviceName)
         }
@@ -255,8 +260,13 @@ class CwfAceActionHandler(
                 clientTraceId = panel?.clientTraceId,
                 skipCache = panel?.skipCache ?: false,
             )
-        services.telemetryService.logUsage(event.eventName, event.data)
+        services.telemetryService.logUsage(event.eventName, withAceFile(event.data, panel))
 
         closeWindow(UiLabelsBundle.message("ace"), project)
     }
+
+    private fun withAceFile(
+        data: Map<String, Any>,
+        panel: CwfAceFileEditorProviderData?,
+    ): Map<String, Any> = TelemetryRepositoryRoots.withFile(data, panel?.aceData?.fileData?.fileName)
 }

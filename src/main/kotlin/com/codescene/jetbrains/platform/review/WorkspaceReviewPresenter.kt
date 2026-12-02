@@ -14,6 +14,7 @@ import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.editor.UIRefreshService
 import com.codescene.jetbrains.platform.editor.codeVision.CodeSceneCodeVisionProvider
 import com.codescene.jetbrains.platform.progress.ReviewProgressIndicator
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.refreshAceFromDelta
 import com.codescene.jetbrains.platform.util.refreshAceFromReview
@@ -47,6 +48,7 @@ class WorkspaceReviewPresenter(
                 reviewCacheService = serviceProvider.reviewCacheService,
                 logger = Log,
                 serviceName = serviceName,
+                repositoryPaths = TelemetryRepositoryRoots.forFile(event.absolutePath),
             )
             scope.launch {
                 UIRefreshService.getInstance(project).refreshUI(
@@ -78,6 +80,7 @@ class WorkspaceReviewPresenter(
             deltaCacheService = serviceProvider.deltaCacheService,
             logger = Log,
             serviceName = serviceName,
+            repositoryPaths = TelemetryRepositoryRoots.forFile(event.absolutePath),
         )
         if (content != null) {
             scope.launch {

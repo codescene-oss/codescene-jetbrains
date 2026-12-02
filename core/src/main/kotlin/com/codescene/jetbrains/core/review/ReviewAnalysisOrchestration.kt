@@ -5,6 +5,7 @@ import com.codescene.jetbrains.core.contracts.ILogger
 import com.codescene.jetbrains.core.contracts.IReviewCacheService
 import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.core.models.TelemetryInfo
+import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
 import com.codescene.jetbrains.core.util.Constants.REVIEW
 import com.codescene.jetbrains.core.util.TelemetryEvents
 
@@ -19,14 +20,18 @@ fun completeReviewAnalysis(
     reviewCacheService: IReviewCacheService,
     logger: ILogger,
     serviceName: String,
+    repositoryPaths: List<String> = emptyList(),
 ) {
     telemetryService.logUsage(
         TelemetryEvents.ANALYSIS_PERFORMANCE,
-        mutableMapOf(
-            Pair("type", REVIEW),
-            Pair("elapsedMs", elapsedMs),
-            Pair("loc", telemetryInfo.loc),
-            Pair("language", telemetryInfo.language),
+        withRepositoryPaths(
+            mutableMapOf(
+                Pair("type", REVIEW),
+                Pair("elapsedMs", elapsedMs),
+                Pair("loc", telemetryInfo.loc),
+                Pair("language", telemetryInfo.language),
+            ),
+            repositoryPaths,
         ),
     )
     reviewCacheService.put(ReviewCacheEntry(fileContents = code, filePath = path, response = result))

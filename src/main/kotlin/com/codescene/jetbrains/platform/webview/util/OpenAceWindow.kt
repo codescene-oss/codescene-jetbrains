@@ -15,6 +15,7 @@ import com.codescene.jetbrains.platform.UiLabelsBundle
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.fileeditor.ace.CWF_ACE_DATA_KEY
 import com.codescene.jetbrains.platform.fileeditor.ace.CwfAceFileEditorProviderData
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.FileUtils
 import com.codescene.jetbrains.platform.util.getSelectedTextEditor
 import com.codescene.jetbrains.platform.webview.WebViewInitializer
@@ -68,7 +69,7 @@ fun openAceWindow(
 
     if (existingBrowser != null) updateWebView(params, existingBrowser, project) else openFile(params, project)
 
-    params.refactorResponse?.let { sendTelemetry(it, params.clientTraceId, params.skipCache) }
+    params.refactorResponse?.let { sendTelemetry(it, params) }
 }
 
 private fun updateWebView(
@@ -154,9 +155,9 @@ private fun openFile(
 
 private fun sendTelemetry(
     refactoring: RefactorResponse,
-    clientTraceId: String?,
-    skipCache: Boolean,
+    params: AceCwfParams,
 ) {
+    val clientTraceId = params.clientTraceId
     val traceId =
         when {
             !clientTraceId.isNullOrBlank() -> clientTraceId
@@ -164,11 +165,14 @@ private fun sendTelemetry(
         }
     CodeSceneApplicationServiceProvider.getInstance().telemetryService.logUsage(
         TelemetryEvents.ACE_REFACTOR_PRESENTED,
-        mapOf(
-            "confidence" to refactoring.confidence.level,
-            "isCached" to (refactoring.metadata.cached ?: false),
-            "traceId" to traceId,
-            "skipCache" to skipCache,
+        TelemetryRepositoryRoots.withFile(
+            mapOf(
+                "confidence" to refactoring.confidence.level,
+                "isCached" to (refactoring.metadata.cached ?: false),
+                "traceId" to traceId,
+                "skipCache" to params.skipCache,
+            ),
+            params.filePath,
         ),
     )
 }
