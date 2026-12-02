@@ -234,13 +234,11 @@ fun telemetryForShowDiff(
     }
 
 fun telemetryForOpenUrl(url: String): CwfTelemetryEvent =
-    CwfTelemetryEvent(TelemetryEvents.OPEN_LINK, mutableMapOf(Pair("url", sanitizedTelemetryUrl(url))))
+    CwfTelemetryEvent(TelemetryEvents.OPEN_LINK, mutableMapOf(Pair("host", telemetryHost(url))))
 
-private fun sanitizedTelemetryUrl(url: String): String {
+private fun telemetryHost(url: String): String {
     return try {
-        val uri = URI(url)
-        if (uri.scheme.isNullOrBlank() || uri.host.isNullOrBlank()) return ""
-        URI(uri.scheme, null, uri.host, -1, uri.path, null, null).toString()
+        URI(url).host?.lowercase() ?: ""
     } catch (_: URISyntaxException) {
         ""
     }
