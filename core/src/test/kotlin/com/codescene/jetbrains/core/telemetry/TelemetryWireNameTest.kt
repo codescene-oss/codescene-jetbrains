@@ -113,4 +113,12 @@ class TelemetryWireNameTest {
 
         assertNotEquals(jetbrainsWireName, productWireName)
     }
+
+    @Test
+    fun `session lifecycle events get the session wire names cs-ide recognises`() {
+        val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
+
+        assertEquals("ide-jetbrains-session-started", wire(TelemetryEvents.SESSION_STARTED))
+        assertEquals("ide-jetbrains-session-ended", wire(TelemetryEvents.SESSION_ENDED))
+    }
 }

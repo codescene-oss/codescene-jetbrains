@@ -79,5 +79,7 @@
     <applicationListeners>
         <listener class="com.codescene.jetbrains.platform.listeners.CodeSceneDynamicPluginListener"
                   topic="com.intellij.ide.plugins.DynamicPluginListener"/>
+        <listener class="com.codescene.jetbrains.platform.listeners.CodeSceneAppLifecycleListener"
+                  topic="com.intellij.ide.AppLifecycleListener"/>
     </applicationListeners>
 </idea-plugin>

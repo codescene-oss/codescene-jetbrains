@@ -23,4 +23,12 @@ class CodeSceneDynamicPluginListener : DynamicPluginListener {
             }
         }
     }
+
+    override fun beforePluginUnload(
+        pluginDescriptor: IdeaPluginDescriptor,
+        isUpdate: Boolean,
+    ) {
+        if (pluginDescriptor.pluginId.idString != CODESCENE_PLUGIN_ID) return
+        TelemetryService.ifCreated()?.endSession()
+    }
 }

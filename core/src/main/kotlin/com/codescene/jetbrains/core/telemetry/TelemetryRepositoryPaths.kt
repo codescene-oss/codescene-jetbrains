@@ -1,9 +1,16 @@
 package com.codescene.jetbrains.core.telemetry
 
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 class TelemetrySession {
     val id: String = UUID.randomUUID().toString()
+    private val started = AtomicBoolean(false)
+    private val ended = AtomicBoolean(false)
+
+    fun markStarted(): Boolean = started.compareAndSet(false, true)
+
+    fun markEnded(): Boolean = started.get() && ended.compareAndSet(false, true)
 }
 
 fun withRepositoryPaths(

@@ -23,11 +23,16 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
+import com.intellij.openapi.components.serviceIfCreated
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Service
 class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
@@ -35,7 +40,11 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     private val session = TelemetrySession()
 
     companion object {
+        private const val SESSION_END_TIMEOUT_MS = 3000L
+
         fun getInstance(): TelemetryService = service<TelemetryService>()
+
+        fun ifCreated(): TelemetryService? = serviceIfCreated<TelemetryService>()
     }
 
     override fun logUsage(
@@ -87,6 +96,18 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     }
 
     fun logUsage(eventName: String) = logUsage(eventName, emptyMap())
+
+    fun startSession() {
+        if (session.markStarted()) logUsage(TelemetryEvents.SESSION_STARTED)
+    }
+
+    fun endSession(timeoutMs: Long = SESSION_END_TIMEOUT_MS) {
+        if (!session.markEnded()) return
+        logUsage(TelemetryEvents.SESSION_ENDED)
+        val inFlight = scope.coroutineContext[Job]?.children?.toList().orEmpty()
+        if (inFlight.isEmpty()) return
+        runBlocking { withTimeoutOrNull(timeoutMs) { inFlight.joinAll() } }
+    }
 
     override fun logUnhandledError(
         throwable: Throwable,

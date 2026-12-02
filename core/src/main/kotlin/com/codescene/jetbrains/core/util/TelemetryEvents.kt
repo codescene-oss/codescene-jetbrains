@@ -5,6 +5,9 @@ object TelemetryEvents {
     const val ON_ACTIVATE_EXTENSION_ERROR = "on_activate_extension_error"
     const val UNHANDLED_ERROR = "unhandled_error"
 
+    const val SESSION_STARTED = "session/started"
+    const val SESSION_ENDED = "session/ended"
+
     const val OPEN_CODE_HEALTH_DOCS = "open_code_health_docs"
     const val OPEN_DOCS_PANEL = "open_interactive_docs_panel"
 
