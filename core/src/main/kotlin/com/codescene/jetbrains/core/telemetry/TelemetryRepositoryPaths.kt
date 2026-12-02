@@ -1,7 +1,13 @@
 package com.codescene.jetbrains.core.telemetry
 
+import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import java.util.UUID
+
+data class TelemetryAdmission(
+    val names: List<String>,
+    val settings: CodeSceneGlobalSettings,
+)
 
 class TelemetrySession {
     val id: String = UUID.randomUUID().toString()
@@ -19,6 +25,15 @@ class TelemetrySession {
             TelemetryEvents.SESSION_ENDED -> listOfNotNull(endIfNeeded())
             else -> listOfNotNull(startIfNeeded(), eventName)
         }
+    }
+
+    @Synchronized
+    fun admit(
+        eventName: String,
+        settings: CodeSceneGlobalSettings,
+    ): TelemetryAdmission {
+        val snapshot = settings.copy()
+        return TelemetryAdmission(admit(eventName, telemetryAllowed(snapshot)), snapshot)
     }
 
     private fun startIfNeeded(): String? {

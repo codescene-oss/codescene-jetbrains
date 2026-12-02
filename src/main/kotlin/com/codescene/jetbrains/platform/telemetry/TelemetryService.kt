@@ -11,7 +11,6 @@ import com.codescene.jetbrains.core.telemetry.TelemetrySession
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.normalizeIdeName
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
-import com.codescene.jetbrains.core.telemetry.telemetryAllowed
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
@@ -73,11 +72,13 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         eventName: String,
         eventData: Map<String, Any>,
     ): Boolean {
-        val settings = CodeSceneGlobalSettingsStore.getInstance().currentState()
         return synchronized(session) {
-            val names = session.admit(eventName, telemetryAllowed(settings))
+            val admission = session.admit(eventName, CodeSceneGlobalSettingsStore.getInstance().currentState())
+            val names = admission.names
             if (names.isNotEmpty()) {
-                scope.launch { names.forEach { send(it, if (it == eventName) eventData else emptyMap(), settings) } }
+                scope.launch {
+                    names.forEach { send(it, if (it == eventName) eventData else emptyMap(), admission.settings) }
+                }
             }
             names.isNotEmpty()
         }

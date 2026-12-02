@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.core.telemetry
 
+import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.TelemetryEvents.MONITOR_VISIBILITY
 import com.codescene.jetbrains.core.util.TelemetryEvents.OPEN_LINK
 import com.codescene.jetbrains.core.util.TelemetryEvents.SESSION_ENDED
@@ -8,6 +9,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class TelemetrySessionTest {
@@ -79,5 +81,29 @@ class TelemetrySessionTest {
         } finally {
             pool.shutdownNow()
         }
+    }
+
+    @Test
+    fun `admitted events keep the admit-time settings when consent is revoked before sending`() {
+        val live = CodeSceneGlobalSettings(telemetryConsentGiven = true, telemetryNoticeShown = true)
+        val admission = TelemetrySession().admit(OPEN_LINK, live)
+
+        live.telemetryConsentGiven = false
+
+        assertEquals(listOf(SESSION_STARTED, OPEN_LINK), admission.names)
+        val start =
+            resolveTelemetryEventData(
+                consentGiven = admission.settings.telemetryConsentGiven,
+                noticeDisplayed = admission.settings.telemetryNoticeShown,
+                request = TelemetryRequest("jetbrains", SESSION_STARTED, emptyMap(), "idea", "2023.3", "1.0"),
+            )
+        assertNotNull(start)
+    }
+
+    @Test
+    fun `settings that are not allowed admit nothing`() {
+        val settings = CodeSceneGlobalSettings(telemetryConsentGiven = true, telemetryNoticeShown = false)
+
+        assertEquals(emptyList<String>(), TelemetrySession().admit(OPEN_LINK, settings).names)
     }
 }
