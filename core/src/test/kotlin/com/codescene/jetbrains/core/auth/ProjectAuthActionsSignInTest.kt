@@ -3,7 +3,6 @@ package com.codescene.jetbrains.core.auth
 import com.codescene.jetbrains.core.auth.ProjectAuthActionsTestFixture.activeApp
 import com.codescene.jetbrains.core.auth.ProjectAuthActionsTestFixture.createActions
 import com.codescene.jetbrains.core.auth.ProjectAuthActionsTestFixture.createState
-import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.contract.ContractBundle
 import com.codescene.jetbrains.core.models.message.AuthMessage
