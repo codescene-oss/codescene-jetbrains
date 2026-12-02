@@ -29,7 +29,6 @@ object TelemetryVocabulary {
         "code_health_monitor/file_removed",
         "code_health_details/visibility",
         "review_or_delta_timeout",
-        "analysis/performance",
         "auth/sign-in-started",
         "auth/sign-in-completed",
         "auth/sign-in-cancelled",
