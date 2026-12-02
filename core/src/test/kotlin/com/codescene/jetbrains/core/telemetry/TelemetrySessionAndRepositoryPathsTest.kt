@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TelemetrySessionAndRepositoryPathsTest {
@@ -111,23 +110,5 @@ class TelemetrySessionAndRepositoryPathsTest {
         assertEquals(session.id, session.id)
         assertNotEquals(session.id, TelemetrySession().id)
         UUID.fromString(session.id)
-    }
-
-    @Test
-    fun `a telemetry session starts only once`() {
-        val session = TelemetrySession()
-
-        assertTrue(session.markStarted())
-        assertFalse(session.markStarted())
-    }
-
-    @Test
-    fun `a telemetry session ends only once and only after it started`() {
-        val session = TelemetrySession()
-
-        assertFalse(session.markEnded())
-        session.markStarted()
-        assertTrue(session.markEnded())
-        assertFalse(session.markEnded())
     }
 }

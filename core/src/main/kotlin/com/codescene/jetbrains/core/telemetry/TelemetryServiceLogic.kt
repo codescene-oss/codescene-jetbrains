@@ -2,6 +2,7 @@ package com.codescene.jetbrains.core.telemetry
 
 import com.codescene.data.telemetry.TelemetryEvent
 import com.codescene.jetbrains.core.flag.AceAvailability
+import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.TelemetryEvents
 
 data class TelemetryRequest(
@@ -26,6 +27,9 @@ private val aceEventNames =
         TelemetryEvents.ACE_DIFF_SHOWN,
         TelemetryEvents.ACE_COPY_CODE,
     )
+
+fun telemetryAllowed(settings: CodeSceneGlobalSettings): Boolean =
+    settings.telemetryConsentGiven && settings.telemetryNoticeShown
 
 fun resolveTelemetryEventData(
     consentGiven: Boolean,

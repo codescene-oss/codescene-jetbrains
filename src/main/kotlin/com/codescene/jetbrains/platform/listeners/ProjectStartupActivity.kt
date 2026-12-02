@@ -19,7 +19,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.EditorFactory
-import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.Disposer
@@ -36,11 +35,11 @@ class ProjectStartupActivity : ProjectActivity {
     }
 
     private suspend fun runStartup(project: Project) {
-        TelemetryService.getInstance().startSession()
         val disposable = CodeSceneProjectLifetime.getInstance(project)
         val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
 
         logTelemetryStatus(project, settingsStore)
+        TelemetryService.getInstance().startSession()
         setupSettingsChangeListener(project, disposable, settingsStore)
 
         VirtualFileManager.getInstance().addAsyncFileListener(FileChangeListener(project), disposable)
@@ -106,6 +105,7 @@ class ProjectStartupActivity : ProjectActivity {
                                 project.service<StatusBarWidgetsManager>()
                                     .updateWidget(AceStatusBarWidgetFactory::class.java)
                             }
+                        is SettingsChangeAction.StartTelemetrySession -> TelemetryService.getInstance().startSession()
                     }
                 }
             }
