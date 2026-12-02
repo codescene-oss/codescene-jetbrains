@@ -8,6 +8,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
 import java.util.concurrent.Callable
+import kotlinx.coroutines.future.await
 
 class PlatformAuthProjectHost(
     private val project: Project,
@@ -42,5 +43,12 @@ class PlatformAuthProjectHost(
         data: Map<String, Any>,
     ) {
         telemetry().logUsage(name, data)
+    }
+
+    override suspend fun logUsageDelivered(
+        name: String,
+        data: Map<String, Any>,
+    ) {
+        telemetry().logUsageDelivered(name, data).await()
     }
 }

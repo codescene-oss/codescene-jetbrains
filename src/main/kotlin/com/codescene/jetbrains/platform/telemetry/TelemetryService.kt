@@ -24,6 +24,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.components.serviceIfCreated
 import java.time.Instant
+import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,7 +44,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     private val gate =
         TelemetryRoutingGate<QueuedTelemetry>(
             timerScope = scope,
-            send = { item -> scope.launch { send(item.name, item.data, item.settings) } },
+            send = { item -> scope.launch { deliver(item) } },
             isFirst = { it.name == TelemetryEvents.SESSION_STARTED },
         )
     private val authGeneration = gate.hold()
@@ -61,6 +62,15 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         eventData: Map<String, Any>,
     ) {
         enqueue(eventName, eventData)
+    }
+
+    override fun logUsageDelivered(
+        eventName: String,
+        eventData: Map<String, Any>,
+    ): CompletableFuture<Unit> {
+        val delivered = CompletableFuture<Unit>()
+        if (!enqueue(eventName, eventData, delivered)) delivered.complete(Unit)
+        return delivered
     }
 
     fun logUsage(eventName: String) = logUsage(eventName, emptyMap())
@@ -83,14 +93,25 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     private fun enqueue(
         eventName: String,
         eventData: Map<String, Any>,
+        delivered: CompletableFuture<Unit>? = null,
     ): Boolean {
         return synchronized(session) {
             val admission = session.admit(eventName, CodeSceneGlobalSettingsStore.getInstance().currentState())
             val names = admission.names
-            names.forEach {
-                gate.submit(QueuedTelemetry(it, if (it == eventName) eventData else emptyMap(), admission.settings))
+            names.forEach { name ->
+                val own = name == eventName
+                val data = if (own) eventData else emptyMap()
+                gate.submit(QueuedTelemetry(name, data, admission.settings, delivered.takeIf { own }))
             }
             names.isNotEmpty()
+        }
+    }
+
+    private fun deliver(item: QueuedTelemetry) {
+        try {
+            send(item.name, item.data, item.settings)
+        } finally {
+            item.delivered?.complete(Unit)
         }
     }
 
@@ -159,6 +180,7 @@ private data class QueuedTelemetry(
     val name: String,
     val data: Map<String, Any>,
     val settings: CodeSceneGlobalSettings,
+    val delivered: CompletableFuture<Unit>? = null,
 )
 
 private fun processPlatform(): String {
