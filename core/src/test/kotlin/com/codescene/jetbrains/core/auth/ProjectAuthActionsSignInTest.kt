@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,6 +49,7 @@ class ProjectAuthActionsSignInTest {
     private fun activeApp(
         client: AuthClient,
         testScope: TestScope,
+        onUsage: (String) -> Unit = {},
     ): AppAuthService {
         val host =
             mockk<AuthHost> {
@@ -62,7 +64,7 @@ class ProjectAuthActionsSignInTest {
                 coEvery { ensureSession() } returns Unit
                 coEvery { restartServer() } returns Unit
                 every { openExternal(any()) } returns Unit
-                every { logUsage(any(), any()) } returns Unit
+                every { logUsage(any(), any()) } answers { onUsage(firstArg()) }
             }
 
         val app = createApp(client, host, testScope)
@@ -241,6 +243,71 @@ class ProjectAuthActionsSignInTest {
                     TelemetryEvents.AUTH_SIGN_IN_FAILED,
                     mapOf("error-code" to "auth/network"),
                 )
+            }
+        }
+
+    private fun authStatus(
+        state: String,
+        errorCode: String? = null,
+    ): JsonNode =
+        RpcJson.objectNode().apply {
+            put("state", state)
+            if (errorCode != null) putObject("error").put("code", errorCode)
+        }
+
+    @Test
+    fun `login RPC failure after signing-in emits sign-in-failed once`() =
+        runTest {
+            val client = stubbedAuthClient(bundle)
+            val login = CompletableFuture<JsonNode>()
+            every { client.login() } returns login
+
+            val appUsages = mutableListOf<String>()
+            val app = activeApp(client, this) { appUsages.add(it) }
+            val state = createState(app, client)
+            val host = mockk<AuthProjectHost>(relaxed = true)
+            val actions = createActions(client, app, state, host)
+
+            actions.handle(AuthMessage.AuthSignIn)
+            advanceUntilIdle()
+
+            app.applyExternalStatus(authStatus("signing-in"))
+            login.completeExceptionally(
+                com.codescene.jetbrains.core.cli.JsonRpcException(-32803, "x", dataCode = "auth/network"),
+            )
+            app.applyExternalStatus(authStatus("signed-out", "auth/network"))
+            advanceUntilIdle()
+
+            assertEquals(1, appUsages.count { it == TelemetryEvents.AUTH_SIGN_IN_FAILED })
+            verify(exactly = 0) { host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, any()) }
+        }
+
+    @Test
+    fun `login RPC failure without signing-in emits sign-in-failed once`() =
+        runTest {
+            val client = stubbedAuthClient(bundle)
+            val exception =
+                com.codescene.jetbrains.core.cli.JsonRpcException(
+                    rpcCode = -32803,
+                    message = "Auth failed",
+                    dataCode = "auth/network",
+                )
+            every { client.login() } returns CompletableFuture.failedFuture(exception)
+
+            val appUsages = mutableListOf<String>()
+            val app = activeApp(client, this) { appUsages.add(it) }
+            val state = createState(app, client)
+            val host = mockk<AuthProjectHost>(relaxed = true)
+            val actions = createActions(client, app, state, host)
+
+            actions.handle(AuthMessage.AuthSignIn)
+            advanceUntilIdle()
+            app.applyExternalStatus(authStatus("signed-out", "auth/network"))
+            advanceUntilIdle()
+
+            assertEquals(0, appUsages.count { it == TelemetryEvents.AUTH_SIGN_IN_FAILED })
+            verify(exactly = 1) {
+                host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, mapOf("error-code" to "auth/network"))
             }
         }
 

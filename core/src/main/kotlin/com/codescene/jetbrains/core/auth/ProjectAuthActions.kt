@@ -98,8 +98,8 @@ class ProjectAuthActions(
 
             openIfOpenable(pendingAuthorizeUrl(result))
         } catch (e: Exception) {
-            val code = authErrorCode(e)
-            host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, mapOf("error-code" to (code ?: "unknown")))
+            signInRpcFailed(authErrorCode(e), app.signingInReachedSince(capturedEpoch))
+                ?.let { host.logUsage(it.name, it.data) }
             throw e
         }
     }

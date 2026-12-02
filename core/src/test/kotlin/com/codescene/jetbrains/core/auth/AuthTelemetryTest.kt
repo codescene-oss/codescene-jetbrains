@@ -87,6 +87,17 @@ class AuthTelemetryTest {
     }
 
     @Test
+    fun `signInRpcFailed is suppressed once signing-in was reached`() {
+        assertNull(signInRpcFailed("auth/network", true))
+    }
+
+    @Test
+    fun `signInRpcFailed reports the code when signing-in was never reached`() {
+        assertEquals(signInFailed("auth/network"), signInRpcFailed("auth/network", false))
+        assertEquals(signInFailed(null), signInRpcFailed(null, false))
+    }
+
+    @Test
     fun `signInOutcome returns null when previous is null`() {
         val next = authStatus("signed-in", userId = "1234")
 

@@ -24,6 +24,7 @@ class AppAuthService(
     private var syncSupported: Boolean = true
     private var optedIn: Boolean = false
     private var loginEpoch: Long = 0
+    private var signingInSeenEpoch: Long = -1
 
     private var debounceJob: Job? = null
     private var configureSeq: Long = 0
@@ -148,6 +149,7 @@ class AppAuthService(
         if (!active) return
 
         signInOutcome(status, newStatus)?.let { host.logUsage(it.name, it.data) }
+        if (newStatus.get("state")?.asText() == "signing-in") signingInSeenEpoch = loginEpoch
 
         val oldKey = accountDataKey
         status = newStatus
@@ -287,6 +289,8 @@ class AppAuthService(
     }
 
     fun currentLoginEpoch(): Long = loginEpoch
+
+    fun signingInReachedSince(epoch: Long): Boolean = signingInSeenEpoch >= epoch
 
     suspend fun applyExternalStatus(status: JsonNode) {
         applyStatus(status, reloadAccountData = false)
