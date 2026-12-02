@@ -119,31 +119,32 @@ class TelemetryWireNameTest {
         assertEquals("ide-jetbrains-session-ended", wire(TelemetryEvents.SESSION_ENDED))
     }
 
-    private val expectedWireNames = mapOf(
-        "session/started" to "ide-jetbrains-session-started",
-        "session/ended" to "ide-jetbrains-session-ended",
-        "auth/sign-in-started" to "ide-jetbrains-auth-sign-in-started",
-        "auth/sign-in-completed" to "ide-jetbrains-auth-sign-in-completed",
-        "auth/sign-in-cancelled" to "ide-jetbrains-auth-sign-in-cancelled",
-        "auth/sign-in-failed" to "ide-jetbrains-auth-sign-in-failed",
-        "auth/reauthorize-started" to "ide-jetbrains-auth-reauthorize-started",
-        "auth/reauthorize-failed" to "ide-jetbrains-auth-reauthorize-failed",
-        "auth/sign-out" to "ide-jetbrains-auth-sign-out",
-        "auth/pat-set" to "ide-jetbrains-auth-pat-set",
-        "auth/pat-removed" to "ide-jetbrains-auth-pat-removed",
-        "docs/open-interactive-panel" to "ide-jetbrains-docs-open-interactive-panel",
-        "code-health-monitor/open-settings" to "ide-jetbrains-code-health-monitor-open-settings",
-        "code-health-monitor/open-link" to "ide-jetbrains-code-health-monitor-open-link",
-        "code-health-monitor/visibility" to "ide-jetbrains-code-health-monitor-visibility",
-        "ace_info/presented" to "ide-jetbrains-ace-info-presented",
-        "ace_info/acknowledged" to "ide-jetbrains-ace-info-acknowledged",
-        "refactor/requested" to "ide-jetbrains-refactor-requested",
-        "refactor/presented" to "ide-jetbrains-refactor-presented",
-        "refactor/applied" to "ide-jetbrains-refactor-applied",
-        "refactor/rejected" to "ide-jetbrains-refactor-rejected",
-        "refactor/diff_shown" to "ide-jetbrains-refactor-diff-shown",
-        "refactor/copy_code" to "ide-jetbrains-refactor-copy-code",
-    )
+    private val expectedWireNames =
+        mapOf(
+            "session/started" to "ide-jetbrains-session-started",
+            "session/ended" to "ide-jetbrains-session-ended",
+            "auth/sign-in-started" to "ide-jetbrains-auth-sign-in-started",
+            "auth/sign-in-completed" to "ide-jetbrains-auth-sign-in-completed",
+            "auth/sign-in-cancelled" to "ide-jetbrains-auth-sign-in-cancelled",
+            "auth/sign-in-failed" to "ide-jetbrains-auth-sign-in-failed",
+            "auth/reauthorize-started" to "ide-jetbrains-auth-reauthorize-started",
+            "auth/reauthorize-failed" to "ide-jetbrains-auth-reauthorize-failed",
+            "auth/sign-out" to "ide-jetbrains-auth-sign-out",
+            "auth/pat-set" to "ide-jetbrains-auth-pat-set",
+            "auth/pat-removed" to "ide-jetbrains-auth-pat-removed",
+            "docs/open-interactive-panel" to "ide-jetbrains-docs-open-interactive-panel",
+            "code-health-monitor/open-settings" to "ide-jetbrains-code-health-monitor-open-settings",
+            "code-health-monitor/open-link" to "ide-jetbrains-code-health-monitor-open-link",
+            "code-health-monitor/visibility" to "ide-jetbrains-code-health-monitor-visibility",
+            "ace_info/presented" to "ide-jetbrains-ace-info-presented",
+            "ace_info/acknowledged" to "ide-jetbrains-ace-info-acknowledged",
+            "refactor/requested" to "ide-jetbrains-refactor-requested",
+            "refactor/presented" to "ide-jetbrains-refactor-presented",
+            "refactor/applied" to "ide-jetbrains-refactor-applied",
+            "refactor/rejected" to "ide-jetbrains-refactor-rejected",
+            "refactor/diff_shown" to "ide-jetbrains-refactor-diff-shown",
+            "refactor/copy_code" to "ide-jetbrains-refactor-copy-code",
+        )
 
     @Test
     fun `every declared event has its pinned wire name`() {

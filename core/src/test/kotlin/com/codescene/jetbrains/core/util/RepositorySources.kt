@@ -8,10 +8,11 @@ fun repositoryRoot(): File =
 
 fun mainKotlinSources(): List<File> {
     val root = repositoryRoot()
-    val mainDirs = listOf(
-        File(root, "src/main/kotlin"),
-        File(root, "core/src/main/kotlin")
-    )
+    val mainDirs =
+        listOf(
+            File(root, "src/main/kotlin"),
+            File(root, "core/src/main/kotlin"),
+        )
     return mainDirs.flatMap { dir ->
         if (dir.exists()) {
             dir.walk().filter { it.isFile && it.extension == "kt" }.toList()

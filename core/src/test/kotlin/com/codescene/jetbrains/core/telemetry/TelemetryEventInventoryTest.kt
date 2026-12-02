@@ -19,10 +19,19 @@ class TelemetryEventInventoryTest {
 
     @Test
     fun `no main source logs a telemetry event by string literal`() =
-        assertEquals(emptyList<String>(), mainKotlinSources().filter { Regex("""logUsage\(\s*"""").containsMatchIn(it.readText()) }.map { it.name })
+        assertEquals(
+            emptyList<String>(),
+            mainKotlinSources().filter {
+                Regex("""logUsage\(\s*"""").containsMatchIn(it.readText())
+            }.map { it.name },
+        )
 
     @Test
     fun `every declared event is referenced from main sources`() =
-        assertEquals(emptyList<String>(), declared().keys.filter { name ->
-            mainSourcesContaining("TelemetryEvents.$name").none { !it.endsWith("util/TelemetryEvents.kt") } })
+        assertEquals(
+            emptyList<String>(),
+            declared().keys.filter { name ->
+                mainSourcesContaining("TelemetryEvents.$name").none { !it.endsWith("util/TelemetryEvents.kt") }
+            },
+        )
 }

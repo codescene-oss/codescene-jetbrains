@@ -17,8 +17,14 @@ class TelemetryKeysTest {
     @Test
     fun `kebabKeys converts keys at every depth through lists`() =
         assertEquals(
-            mapOf("extra-data" to mapOf("repo-root" to "/r", "retry-counts" to listOf(mapOf("file-name" to "a.ts"), 2))),
-            kebabKeys(mapOf("extraData" to mapOf("repoRoot" to "/r", "retryCounts" to listOf(mapOf("fileName" to "a.ts"), 2)))),
+            mapOf(
+                "extra-data" to mapOf("repo-root" to "/r", "retry-counts" to listOf(mapOf("file-name" to "a.ts"), 2)),
+            ),
+            kebabKeys(
+                mapOf(
+                    "extraData" to mapOf("repoRoot" to "/r", "retryCounts" to listOf(mapOf("fileName" to "a.ts"), 2)),
+                ),
+            ),
         )
 
     @Test
