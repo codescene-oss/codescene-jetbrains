@@ -5,7 +5,6 @@ import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
 import com.codescene.jetbrains.core.telemetry.buildOpenLinkTelemetryData
-import com.codescene.jetbrains.core.telemetry.buildSettingsVisibilityTelemetryData
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
@@ -81,7 +80,7 @@ class ContractOutboundTest {
 
     @Test
     fun `telemetry event with every input present validates and has kebab keys`() {
-        val data = buildOpenLinkTelemetryData("https://codescene.io") + buildSettingsVisibilityTelemetryData(true)
+        val data = buildOpenLinkTelemetryData("https://codescene.io") + mapOf("visible" to true)
 
         val wire = serialized(telemetryEvent(data, internal = true))
 

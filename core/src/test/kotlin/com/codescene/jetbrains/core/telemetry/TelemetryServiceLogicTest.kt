@@ -101,11 +101,6 @@ class TelemetryServiceLogicTest {
     }
 
     @Test
-    fun `buildSettingsVisibilityTelemetryData stores visible flag`() {
-        assertEquals(mapOf("visible" to true), buildSettingsVisibilityTelemetryData(true))
-    }
-
-    @Test
     fun `default userId is empty string`() {
         val request =
             TelemetryRequest(

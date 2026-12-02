@@ -6,7 +6,6 @@ object TelemetryEvents {
 
     const val OPEN_DOCS_PANEL = "open_interactive_docs_panel"
 
-    const val SETTINGS_VISIBILITY = "control_center/visibility"
     const val OPEN_SETTINGS = "control_center/open-settings"
     const val OPEN_LINK = "control_center/open-link"
 
