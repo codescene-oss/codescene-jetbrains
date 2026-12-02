@@ -10,5 +10,5 @@ fun buildOpenDocsTelemetryData(
 ): Map<String, Any> =
     mapOf(
         "source" to entryPoint.value,
-        "category" to (docNameMap[docsData.docType] ?: ""),
+        "category" to (docNameMap[docsData.docType] ?: docsData.docType),
     )
