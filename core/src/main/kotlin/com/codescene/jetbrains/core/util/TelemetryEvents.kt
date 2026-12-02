@@ -4,12 +4,12 @@ object TelemetryEvents {
     const val SESSION_STARTED = "session/started"
     const val SESSION_ENDED = "session/ended"
 
-    const val OPEN_DOCS_PANEL = "open_interactive_docs_panel"
+    const val OPEN_DOCS_PANEL = "docs/open-interactive-panel"
 
-    const val OPEN_SETTINGS = "control_center/open-settings"
-    const val OPEN_LINK = "control_center/open-link"
+    const val OPEN_SETTINGS = "code-health-monitor/open-settings"
+    const val OPEN_LINK = "code-health-monitor/open-link"
 
-    const val MONITOR_VISIBILITY = "code_health_monitor/visibility"
+    const val MONITOR_VISIBILITY = "code-health-monitor/visibility"
 
     const val ACE_INFO_PRESENTED = "ace_info/presented"
     const val ACE_INFO_ACKNOWLEDGED = "ace_info/acknowledged"

@@ -15,10 +15,6 @@ object TelemetryVocabulary {
     val SENDABLE: Set<String> = setOf(
         "session/started",
         "session/ended",
-        "open_interactive_docs_panel",
-        "control_center/open-settings",
-        "control_center/open-link",
-        "code_health_monitor/visibility",
         "auth/sign-in-started",
         "auth/sign-in-completed",
         "auth/sign-in-cancelled",
@@ -27,7 +23,11 @@ object TelemetryVocabulary {
         "auth/reauthorize-failed",
         "auth/sign-out",
         "auth/pat-set",
-        "auth/pat-removed"
+        "auth/pat-removed",
+        "docs/open-interactive-panel",
+        "code-health-monitor/open-settings",
+        "code-health-monitor/open-link",
+        "code-health-monitor/visibility"
     )
 
     val ALL: Set<String> get() = SENDABLE + ACE_GATED
