@@ -30,7 +30,7 @@ class TelemetryWireNameTest {
                 request =
                     TelemetryRequest(
                         editorType = TELEMETRY_EDITOR_TYPE,
-                        eventName = TelemetryEvents.ON_ACTIVATE_EXTENSION,
+                        eventName = TelemetryEvents.SESSION_STARTED,
                         data = emptyMap(),
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
@@ -51,7 +51,7 @@ class TelemetryWireNameTest {
 
         val wireName = wireNameFn.invoke(event.editorType, event.eventName)
 
-        assertEquals("ide-jetbrains-on-activate-extension", wireName)
+        assertEquals("ide-jetbrains-session-started", wireName)
     }
 
     @Test
@@ -63,7 +63,7 @@ class TelemetryWireNameTest {
                 request =
                     TelemetryRequest(
                         editorType = TELEMETRY_EDITOR_TYPE,
-                        eventName = TelemetryEvents.ON_ACTIVATE_EXTENSION,
+                        eventName = TelemetryEvents.SESSION_STARTED,
                         data = emptyMap(),
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
@@ -89,7 +89,7 @@ class TelemetryWireNameTest {
                 request =
                     TelemetryRequest(
                         editorType = "intellij_idea",
-                        eventName = TelemetryEvents.ON_ACTIVATE_EXTENSION,
+                        eventName = TelemetryEvents.SESSION_STARTED,
                         data = emptyMap(),
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
