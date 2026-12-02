@@ -52,6 +52,7 @@ class ProjectStartupActivity : ProjectActivity {
     }
 
     private suspend fun runStartup(project: Project) {
+        TelemetryService.getInstance().startSession()
         val disposable = CodeSceneProjectLifetime.getInstance(project)
         val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
 
