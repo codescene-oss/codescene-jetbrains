@@ -294,8 +294,22 @@ class AppAuthServiceStatusTest {
 
             service.onNotification("cs-ide/authStatusChanged", createStatus("signing-in"))
             advanceUntilIdle()
+            service.onNotification("cs-ide/authStatusChanged", createStatus("signed-out", errorCode = "auth/timeout"))
+            advanceUntilIdle()
             service.bumpLoginEpoch()
 
             assertFalse(service.signingInReachedSince(service.currentLoginEpoch()))
+        }
+
+    @Test
+    fun `signingInReachedSince counts a signing-in status still pending when the attempt starts`() =
+        runTest {
+            val service = activeSignedOutService(this)
+
+            service.onNotification("cs-ide/authStatusChanged", createStatus("signing-in"))
+            advanceUntilIdle()
+            service.bumpLoginEpoch()
+
+            assertTrue(service.signingInReachedSince(service.currentLoginEpoch()))
         }
 }

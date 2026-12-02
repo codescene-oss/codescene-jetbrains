@@ -312,6 +312,34 @@ class ProjectAuthActionsSignInTest {
         }
 
     @Test
+    fun `login RPC failure while reusing a pending login emits sign-in-failed once`() =
+        runTest {
+            val client = stubbedAuthClient(bundle)
+            val exception =
+                com.codescene.jetbrains.core.cli.JsonRpcException(
+                    rpcCode = -32803,
+                    message = "Auth failed",
+                    dataCode = "auth/network",
+                )
+            every { client.login() } returns CompletableFuture.failedFuture(exception)
+
+            val appUsages = mutableListOf<String>()
+            val app = activeApp(client, this) { appUsages.add(it) }
+            app.applyExternalStatus(authStatus("signing-in"))
+            val state = createState(app, client)
+            val host = mockk<AuthProjectHost>(relaxed = true)
+            val actions = createActions(client, app, state, host)
+
+            actions.handle(AuthMessage.AuthSignIn)
+            advanceUntilIdle()
+            app.applyExternalStatus(authStatus("signed-out", "auth/network"))
+            advanceUntilIdle()
+
+            assertEquals(1, appUsages.count { it == TelemetryEvents.AUTH_SIGN_IN_FAILED })
+            verify(exactly = 0) { host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, any()) }
+        }
+
+    @Test
     fun `openBrowserAgain reopens URL`() =
         runTest {
             val status =
