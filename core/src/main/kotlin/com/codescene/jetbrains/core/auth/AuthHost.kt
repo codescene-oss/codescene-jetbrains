@@ -32,4 +32,9 @@ interface AuthProjectHost {
         name: String,
         data: Map<String, Any>,
     )
+
+    suspend fun logUsageDelivered(
+        name: String,
+        data: Map<String, Any>,
+    )
 }
