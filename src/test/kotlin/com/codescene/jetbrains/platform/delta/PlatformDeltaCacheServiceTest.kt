@@ -3,8 +3,6 @@ package com.codescene.jetbrains.platform.delta
 import com.codescene.data.delta.Delta
 import com.codescene.jetbrains.core.delta.DeltaCacheEntry
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
-import com.codescene.jetbrains.platform.telemetry.CodeHealthMonitorTelemetryState
-import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
 import com.intellij.openapi.project.Project
 import io.mockk.Runs
@@ -22,6 +20,7 @@ import org.junit.Test
 class PlatformDeltaCacheServiceTest {
     private lateinit var project: Project
     private lateinit var service: PlatformDeltaCacheService
+    private lateinit var provider: CodeSceneProjectServiceProvider
 
     @Before
     fun setup() {
@@ -29,15 +28,9 @@ class PlatformDeltaCacheServiceTest {
         mockkStatic("com.codescene.jetbrains.platform.webview.util.UpdateMonitorKt")
         every { updateMonitor(any()) } just Runs
 
+        provider = mockk(relaxed = true)
         mockkObject(CodeSceneProjectServiceProvider.Companion)
-        every { CodeSceneProjectServiceProvider.getInstance(project) } returns mockk(relaxed = true)
-        mockkObject(CodeHealthMonitorTelemetryState.Companion)
-        every { CodeHealthMonitorTelemetryState.getInstance(project) } returns
-            mockk(relaxed = true) {
-                every { toolWindowVisible } returns true
-            }
-        mockkObject(TelemetryRepositoryRoots)
-        every { TelemetryRepositoryRoots.forFile(any()) } returns emptyList()
+        every { CodeSceneProjectServiceProvider.getInstance(project) } returns provider
 
         service = PlatformDeltaCacheService(project)
     }
@@ -85,5 +78,19 @@ class PlatformDeltaCacheServiceTest {
         service.invalidate("/path/test.kt")
 
         verify(exactly = 2) { updateMonitor(project) }
+    }
+
+    @Test
+    fun `put and invalidate log no telemetry`() {
+        val delta =
+            mockk<Delta>(relaxed = true) {
+                every { scoreChange } returns 1.0
+            }
+        val entry = DeltaCacheEntry("/path/test.kt", "old", "new", delta)
+
+        service.put(entry)
+        service.invalidate("/path/test.kt")
+
+        verify(exactly = 0) { provider.telemetryService.logUsage(any(), any()) }
     }
 }

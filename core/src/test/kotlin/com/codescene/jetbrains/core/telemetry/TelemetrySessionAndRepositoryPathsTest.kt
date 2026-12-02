@@ -5,13 +5,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TelemetrySessionAndRepositoryPathsTest {
     private fun eventData(
         data: Map<String, Any>,
         sessionId: String? = null,
+        defaultRepositoryPaths: List<String> = emptyList(),
     ) = buildTelemetryEventData(
         editorType = "jetbrains",
         eventName = "evt",
@@ -19,8 +19,8 @@ class TelemetrySessionAndRepositoryPathsTest {
         ideInfo = "idea",
         editorVersion = "2023.3.8",
         pluginVersion = "1.0.0",
-        deviceId = "device",
         sessionId = sessionId,
+        defaultRepositoryPaths = defaultRepositoryPaths,
     )
 
     private val runtime =
@@ -42,6 +42,21 @@ class TelemetrySessionAndRepositoryPathsTest {
     @Test
     fun `buildTelemetryEventData keeps only non-blank string repository paths`() {
         val result = eventData(mapOf(REPOSITORY_PATHS_KEY to listOf("/repo", "", 3, " ")))
+
+        assertEquals(listOf("/repo"), result.repositoryPaths)
+    }
+
+    @Test
+    fun `buildTelemetryEventData falls back to the default repository paths`() {
+        val result = eventData(mapOf("k" to "v"), defaultRepositoryPaths = listOf("/a", "", "/b", "/a"))
+
+        assertEquals(listOf("/a", "/b"), result.repositoryPaths)
+    }
+
+    @Test
+    fun `buildTelemetryEventData prefers the caller-supplied repository paths over the defaults`() {
+        val result =
+            eventData(mapOf(REPOSITORY_PATHS_KEY to listOf("/repo")), defaultRepositoryPaths = listOf("/a", "/b"))
 
         assertEquals(listOf("/repo"), result.repositoryPaths)
     }
@@ -112,23 +127,5 @@ class TelemetrySessionAndRepositoryPathsTest {
         assertEquals(session.id, session.id)
         assertNotEquals(session.id, TelemetrySession().id)
         UUID.fromString(session.id)
-    }
-
-    @Test
-    fun `a telemetry session starts only once`() {
-        val session = TelemetrySession()
-
-        assertTrue(session.markStarted())
-        assertFalse(session.markStarted())
-    }
-
-    @Test
-    fun `a telemetry session ends only once and only after it started`() {
-        val session = TelemetrySession()
-
-        assertFalse(session.markEnded())
-        session.markStarted()
-        assertTrue(session.markEnded())
-        assertFalse(session.markEnded())
     }
 }

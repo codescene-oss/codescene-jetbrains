@@ -244,27 +244,16 @@ class CwfActionLogicTest {
     }
 
     @Test
-    fun `telemetryForOpenUrl strips sensitive url parts`() {
-        assertEquals(
-            mapOf("url" to "https://codescene.io/docs/page"),
-            telemetryForOpenUrl("https://codescene.io/docs/page?token=secret#section").data,
-        )
-        assertEquals(
-            mapOf("url" to "https://codescene.io/docs"),
-            telemetryForOpenUrl("https://user:password@codescene.io/docs").data,
-        )
-        assertEquals(
-            mapOf("url" to "https://codescene.io"),
-            telemetryForOpenUrl("https://codescene.io").data,
-        )
-        assertEquals(
-            mapOf("url" to ""),
-            telemetryForOpenUrl("not a url ?token=secret").data,
-        )
-        assertEquals(
-            mapOf("url" to ""),
-            telemetryForOpenUrl("https://[::1").data,
-        )
+    fun `telemetryForOpenUrl sends only the lower-case host`() {
+        mapOf(
+            "https://codescene.io/docs/page?token=secret#section" to "codescene.io",
+            "https://user:password@CodeScene.IO:8443/docs" to "codescene.io",
+            "https://codescene.io" to "codescene.io",
+            "https://[::1]/x" to "[::1]",
+            "mailto:someone@codescene.com" to "",
+            "not a url ?token=secret" to "",
+            "https://[::1" to "",
+        ).forEach { (url, host) -> assertEquals(url, mapOf("host" to host), telemetryForOpenUrl(url).data) }
     }
 
     private fun createCwfGuardRoot(): String {

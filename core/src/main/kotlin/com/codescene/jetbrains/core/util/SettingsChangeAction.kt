@@ -3,6 +3,7 @@ package com.codescene.jetbrains.core.util
 import com.codescene.jetbrains.core.flag.AceAvailability
 import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
+import com.codescene.jetbrains.core.telemetry.telemetryAllowed
 
 sealed class SettingsChangeAction {
     object RefreshCodeVision : SettingsChangeAction()
@@ -12,6 +13,8 @@ sealed class SettingsChangeAction {
     object PublishAceStatusChange : SettingsChangeAction()
 
     object UpdateStatusBarWidget : SettingsChangeAction()
+
+    object StartTelemetrySession : SettingsChangeAction()
 }
 
 fun resolveSettingsChangeActions(
@@ -24,6 +27,10 @@ fun resolveSettingsChangeActions(
 
     if (oldState.enableCodeLenses != newState.enableCodeLenses) {
         actions.add(SettingsChangeAction.RefreshCodeVision)
+    }
+
+    if (!telemetryAllowed(oldState) && telemetryAllowed(newState)) {
+        actions.add(SettingsChangeAction.StartTelemetrySession)
     }
 
     if (!aceEnabled) {

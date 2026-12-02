@@ -2,8 +2,6 @@ package com.codescene.jetbrains.core.review
 
 import com.codescene.jetbrains.core.TestLogger
 import com.codescene.jetbrains.core.contracts.IProgressService
-import com.codescene.jetbrains.core.testdoubles.RecordingTelemetryService
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -21,7 +19,6 @@ import org.junit.Before
 import org.junit.Test
 
 class ReviewOrchestratorTest {
-    private lateinit var telemetry: RecordingTelemetryService
     private lateinit var progressMessages: MutableList<String>
     private lateinit var apiCallCompletePaths: MutableList<String>
     private lateinit var testDispatcher: ExecutorCoroutineDispatcher
@@ -29,7 +26,6 @@ class ReviewOrchestratorTest {
 
     @Before
     fun setUp() {
-        telemetry = RecordingTelemetryService()
         progressMessages = Collections.synchronizedList(mutableListOf())
         apiCallCompletePaths = Collections.synchronizedList(mutableListOf())
         testDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -49,7 +45,6 @@ class ReviewOrchestratorTest {
         codeReviewer = CodeReviewer(scope, TestLogger, defaultDebounceDelayMs = debounceDelayMs),
         scope = scope,
         logger = TestLogger,
-        telemetryService = telemetry,
         progressService =
             object : IProgressService {
                 override suspend fun <T> runWithProgress(
@@ -141,43 +136,6 @@ class ReviewOrchestratorTest {
 
         assertTrue(done.await(30, TimeUnit.SECONDS))
         assertTrue(scheduled.get())
-    }
-
-    @Test
-    fun `reviewFile logs timeout telemetry on timeout`() {
-        val orchestrator = createOrchestrator()
-        val done = CountDownLatch(1)
-
-        orchestrator.reviewFile(
-            filePath = "a.kt",
-            fileName = "a.kt",
-            serviceName = "Test",
-            isCodeReview = true,
-            timeout = 50,
-            performAction = { delay(500) },
-            onFinished = { done.countDown() },
-        )
-
-        assertTrue(done.await(30, TimeUnit.SECONDS))
-        assertTrue(telemetry.events.any { it.name == TelemetryEvents.REVIEW_OR_DELTA_TIMEOUT })
-    }
-
-    @Test
-    fun `reviewFile does not log timeout telemetry on regular failure`() {
-        val orchestrator = createOrchestrator()
-        val done = CountDownLatch(1)
-
-        orchestrator.reviewFile(
-            filePath = "a.kt",
-            fileName = "a.kt",
-            serviceName = "Test",
-            isCodeReview = true,
-            performAction = { error("boom") },
-            onFinished = { done.countDown() },
-        )
-
-        assertTrue(done.await(30, TimeUnit.SECONDS))
-        assertFalse(telemetry.events.any { it.name == TelemetryEvents.REVIEW_OR_DELTA_TIMEOUT })
     }
 
     @Test

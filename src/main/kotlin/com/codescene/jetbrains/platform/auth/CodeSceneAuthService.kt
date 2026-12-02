@@ -21,6 +21,7 @@ class CodeSceneAuthService internal constructor(
     private val server: CsIdeServerService,
     private val settingsStore: CodeSceneGlobalSettingsStore,
     private val scope: CoroutineScope,
+    onAuthResolved: () -> Unit = { TelemetryService.ifCreated()?.authResolved() },
     coreFactory: (CoroutineScope) -> AppAuthService,
 ) : Disposable {
     private val core: AppAuthService = coreFactory(scope)
@@ -35,7 +36,7 @@ class CodeSceneAuthService internal constructor(
     private constructor(
         server: CsIdeServerService,
         settingsStore: CodeSceneGlobalSettingsStore,
-    ) : this(server, settingsStore, newAuthScope(), { scope ->
+    ) : this(server, settingsStore, newAuthScope(), coreFactory = { scope ->
         AppAuthService(
             server.authClient(),
             PlatformAuthHost(
@@ -55,6 +56,7 @@ class CodeSceneAuthService internal constructor(
             listOf(
                 server.addSessionStartListener { session -> core.onSessionStarted(session) },
                 server.addNotificationHandler { method, params -> core.onNotification(method, params) },
+                core.addListener { onAuthResolved() },
                 AutoCloseable { settingsStore.removeSettingsChangeListener(settingsListener) },
             )
         core.start()

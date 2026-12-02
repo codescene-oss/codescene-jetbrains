@@ -1,11 +1,10 @@
 package com.codescene.jetbrains.core.contract
 
 import com.codescene.data.telemetry.TelemetryEvent
+import com.codescene.jetbrains.core.handler.telemetryForOpenUrl
 import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
-import com.codescene.jetbrains.core.telemetry.buildOpenLinkTelemetryData
-import com.codescene.jetbrains.core.telemetry.buildSettingsVisibilityTelemetryData
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
@@ -37,7 +36,6 @@ class ContractOutboundTest {
         ideInfo = "intellij_idea",
         editorVersion = "2023.3.8",
         pluginVersion = "1.2.3",
-        deviceId = "device-1",
         userId = userId,
         sessionId = sessionId,
     )
@@ -81,7 +79,7 @@ class ContractOutboundTest {
 
     @Test
     fun `telemetry event with every input present validates and has kebab keys`() {
-        val data = buildOpenLinkTelemetryData("https://codescene.io") + buildSettingsVisibilityTelemetryData(true)
+        val data = telemetryForOpenUrl("https://codescene.io").data + mapOf("visible" to true)
 
         val wire = serialized(telemetryEvent(data, internal = true))
 
@@ -91,8 +89,9 @@ class ContractOutboundTest {
         assertEquals("intellij_idea", wire.get("ide-product").asText())
         assertEquals("1.2.3", wire.get("extension-version").asText())
         assertTrue(wire.get("internal").isBoolean && wire.get("internal").asBoolean())
-        assertEquals("device-1", wire.get("device-id").asText())
-        assertEquals("https://codescene.io", wire.get("url").asText())
+        assertNull("device-id must not be sent", wire.get("device-id"))
+        assertEquals("codescene.io", wire.get("host").asText())
+        assertNull(wire.get("url"))
         assertTrue(wire.get("visible").asBoolean())
     }
 
@@ -115,12 +114,12 @@ class ContractOutboundTest {
     }
 
     @Test
-    fun `free-form data keys pass through while the declared envelope stays valid`() {
+    fun `free-form camelCase keys reach the wire in kebab-case`() {
         val wire = serialized(telemetryEvent(mapOf("traceId" to "abc", "skipCache" to false), internal = false))
 
-        bundle.assertValid("telemetry-event.json", "TelemetryEvent", wire)
-        assertEquals("abc", wire.get("traceId").asText())
-        val declared = listOf("event-name", "user-id", "editor-type", "extension-version", "internal")
+        assertContract(wire)
+        assertEquals("abc", wire.get("trace-id").asText())
+        val declared = listOf("event-name", "editor-type", "extension-version", "internal")
         declared.forEach { assertNotNull(it, wire.get(it)) }
     }
 
@@ -178,6 +177,16 @@ class ContractOutboundTest {
 
         assertContract(wire)
         assertEquals("user-123", wire.get("user-id").asText())
+        assertEquals("intellij_idea", wire.get("ide-product").asText())
+    }
+
+    @Test
+    fun `blank user-id is omitted, not sent empty`() {
+        listOf("", "  ").forEach { userId ->
+            val wire = serialized(telemetryEvent(emptyMap(), false, userId = userId))
+
+            assertNull(wire.get("user-id"))
+        }
     }
 
     @Test

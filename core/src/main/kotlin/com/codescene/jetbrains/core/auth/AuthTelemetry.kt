@@ -14,6 +14,11 @@ fun signInFailed(code: String?): AuthTelemetryEvent =
         data = mapOf("error-code" to (code ?: "unknown")),
     )
 
+fun signInRpcFailed(
+    code: String?,
+    signingInReached: Boolean,
+): AuthTelemetryEvent? = if (signingInReached) null else signInFailed(code)
+
 fun reauthorizeFailed(code: String?): AuthTelemetryEvent =
     AuthTelemetryEvent(
         name = TelemetryEvents.AUTH_REAUTHORIZE_FAILED,

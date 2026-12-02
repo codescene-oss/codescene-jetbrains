@@ -19,6 +19,11 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import java.util.concurrent.Callable
 import java.util.concurrent.CompletableFuture
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(DelicateCoroutinesApi::class)
 class PlatformAuthProjectHostTest {
     private val project = mockk<Project>(relaxed = true)
     private val application = mockk<Application>(relaxed = true)
@@ -123,6 +129,19 @@ class PlatformAuthProjectHostTest {
         pending.single().run()
 
         verify { browser.openUrl("https://codescene.io/login") }
+    }
+
+    @Test
+    fun `logUsageDelivered waits for telemetry to deliver the event`() {
+        val delivered = CompletableFuture<Unit>()
+        every { telemetry.logUsageDelivered("auth/sign-out", emptyMap()) } returns delivered
+
+        val waiting = GlobalScope.async(Dispatchers.Unconfined) { host.logUsageDelivered("auth/sign-out", emptyMap()) }
+        assertFalse(waiting.isCompleted)
+
+        delivered.complete(Unit)
+        runBlocking { waiting.await() }
+        assertTrue(waiting.isCompleted)
     }
 
     @Test
