@@ -23,7 +23,6 @@ object TelemetryEvents {
     const val DETAILS_VISIBILITY = "code_health_details/visibility"
 
     const val REVIEW_OR_DELTA_TIMEOUT = "review_or_delta_timeout"
-    const val ANALYSIS_PERFORMANCE = "analysis/performance"
 
     const val ACE_INFO_PRESENTED = "ace_info/presented"
     const val ACE_INFO_ACKNOWLEDGED = "ace_info/acknowledged"

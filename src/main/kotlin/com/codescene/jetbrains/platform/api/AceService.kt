@@ -14,7 +14,6 @@ import com.codescene.jetbrains.core.review.AceRefactoringOrchestrator
 import com.codescene.jetbrains.core.review.AceRefactoringRunCoordinator
 import com.codescene.jetbrains.core.review.BaseService
 import com.codescene.jetbrains.core.review.RefactorableFunctionsOrchestrator
-import com.codescene.jetbrains.core.util.Constants.ACE
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.core.util.normalizeAbsolutePath
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
@@ -219,18 +218,6 @@ class AceService :
                 )
             },
             onPerformance = { request, elapsedMs ->
-                telemetryService.logUsage(
-                    TelemetryEvents.ANALYSIS_PERFORMANCE,
-                    TelemetryRepositoryRoots.withFile(
-                        mutableMapOf(
-                            Pair("type", ACE),
-                            Pair("elapsedMs", elapsedMs),
-                            Pair("loc", request.function.body.lines().size),
-                            Pair("language", request.language ?: ""),
-                        ),
-                        request.filePath,
-                    ),
-                )
                 StatsCollectorService.getInstance().recordAnalysis(
                     request.filePath.substringAfterLast('/', request.filePath),
                     elapsedMs.toDouble(),
