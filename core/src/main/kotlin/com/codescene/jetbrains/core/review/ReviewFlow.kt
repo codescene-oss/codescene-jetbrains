@@ -12,7 +12,6 @@ data class ReviewFailureHandling(
     val progressSuffix: String,
     val logLevel: ReviewLogLevel,
     val logMessage: String,
-    val shouldLogTimeoutTelemetry: Boolean = false,
 )
 
 fun resolveProgressMessage(
@@ -49,6 +48,5 @@ fun resolveReviewFailureHandling(
                 progressSuffix = failureType.value,
                 logLevel = ReviewLogLevel.WARN,
                 logMessage = "Review task timed out for file: $filePath",
-                shouldLogTimeoutTelemetry = true,
             )
     }

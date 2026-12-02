@@ -37,7 +37,6 @@ class CachedReviewService(
             codeReviewer = codeReviewer,
             scope = scope,
             logger = Log,
-            telemetryService = serviceProvider.telemetryService,
             progressService = serviceProvider.progressService,
         )
     }

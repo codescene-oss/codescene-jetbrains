@@ -22,7 +22,6 @@ class ReviewFlowTest {
         val failure = resolveReviewFailureHandling(FailureType.CANCELLED, "file.kt", "/x/file.kt", null)
         assertEquals(ReviewLogLevel.INFO, failure.logLevel)
         assertEquals("Cancelled", failure.progressSuffix)
-        assertEquals(false, failure.shouldLogTimeoutTelemetry)
     }
 
     @Test
@@ -38,6 +37,5 @@ class ReviewFlowTest {
         val failure = resolveReviewFailureHandling(FailureType.TIMED_OUT, "file.kt", "/x/file.kt", null)
         assertEquals(ReviewLogLevel.WARN, failure.logLevel)
         assertEquals("Timed out", failure.progressSuffix)
-        assertEquals(true, failure.shouldLogTimeoutTelemetry)
     }
 }
