@@ -7,10 +7,6 @@ import org.junit.Test
 class RepositoryLinksTest {
     private val masterTree = "${Constants.REPOSITORY_URL}/tree/master/"
 
-    private fun repositoryRoot(): File =
-        generateSequence(File("").absoluteFile) { it.parentFile }
-            .first { File(it, "settings.gradle.kts").isFile && File(it, "core").isDirectory }
-
     private fun assertLinksToRepositoryPath(url: String) {
         assertTrue("$url is not under $masterTree", url.startsWith(masterTree))
         val target = File(repositoryRoot(), url.removePrefix(masterTree))
