@@ -15,7 +15,6 @@ object TelemetryVocabulary {
     val SENDABLE: Set<String> = setOf(
         "on_activate_extension",
         "on_activate_extension_error",
-        "unhandled_error",
         "session/started",
         "session/ended",
         "open_code_health_docs",
