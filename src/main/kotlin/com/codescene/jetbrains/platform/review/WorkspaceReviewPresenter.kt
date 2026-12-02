@@ -8,13 +8,10 @@ import com.codescene.jetbrains.core.cli.WorkspaceReviewSink
 import com.codescene.jetbrains.core.delta.completeDeltaAnalysis
 import com.codescene.jetbrains.core.delta.presentedDeltaContents
 import com.codescene.jetbrains.core.review.completeReviewAnalysis
-import com.codescene.jetbrains.core.telemetry.resolveTelemetryInfo
-import com.codescene.jetbrains.core.util.extractExtension
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.editor.UIRefreshService
 import com.codescene.jetbrains.platform.editor.codeVision.CodeSceneCodeVisionProvider
 import com.codescene.jetbrains.platform.progress.ReviewProgressIndicator
-import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.refreshAceFromDelta
 import com.codescene.jetbrains.platform.util.refreshAceFromReview
@@ -36,19 +33,14 @@ class WorkspaceReviewPresenter(
         val content = event.content
         if (content != null) {
             val fileName = File(event.absolutePath).name
-            val telemetryInfo = resolveTelemetryInfo(content.lines().size, extractExtension(fileName))
             completeReviewAnalysis(
                 path = event.absolutePath,
                 fileName = fileName,
                 code = content,
                 result = event.review,
-                elapsedMs = event.elapsedMs,
-                telemetryInfo = telemetryInfo,
-                telemetryService = serviceProvider.telemetryService,
                 reviewCacheService = serviceProvider.reviewCacheService,
                 logger = Log,
                 serviceName = serviceName,
-                repositoryPaths = TelemetryRepositoryRoots.forFile(event.absolutePath),
             )
             scope.launch {
                 UIRefreshService.getInstance(project).refreshUI(
@@ -68,19 +60,14 @@ class WorkspaceReviewPresenter(
         val delta = event.delta
         val (headContent, currentContent) =
             presentedDeltaContents(event.scoredContent, event.oldGitBlobSha, event.newGitBlobSha)
-        val telemetryInfo = resolveTelemetryInfo(content?.lines()?.size, extractExtension(fileName))
         completeDeltaAnalysis(
             path = event.absolutePath,
             oldCode = headContent,
             currentCode = currentContent,
             delta = delta,
-            telemetryInfo = telemetryInfo,
-            elapsedMs = event.elapsedMs,
-            telemetryService = serviceProvider.telemetryService,
             deltaCacheService = serviceProvider.deltaCacheService,
             logger = Log,
             serviceName = serviceName,
-            repositoryPaths = TelemetryRepositoryRoots.forFile(event.absolutePath),
         )
         if (content != null) {
             scope.launch {

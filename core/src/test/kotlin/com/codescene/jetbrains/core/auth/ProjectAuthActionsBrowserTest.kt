@@ -241,6 +241,6 @@ class ProjectAuthActionsBrowserTest {
             actions.handle(AuthMessage.AuthSignOut)
             advanceUntilIdle()
 
-            verify { host.logUsage(TelemetryEvents.AUTH_SIGN_OUT, emptyMap()) }
+            coVerify { host.logUsageDelivered(TelemetryEvents.AUTH_SIGN_OUT, emptyMap()) }
         }
 }

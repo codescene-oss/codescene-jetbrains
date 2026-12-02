@@ -23,7 +23,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
 
@@ -44,7 +43,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
 
@@ -65,7 +63,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = true,
             )
@@ -91,18 +88,12 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = false,
             )
 
         assertNotNull(result)
         assertEquals("JetBrains/${TelemetryEvents.MONITOR_VISIBILITY}", result?.eventName)
-    }
-
-    @Test
-    fun `buildSettingsVisibilityTelemetryData stores visible flag`() {
-        assertEquals(mapOf("visible" to true), buildSettingsVisibilityTelemetryData(true))
     }
 
     @Test
@@ -115,7 +106,6 @@ class TelemetryServiceLogicTest {
                 ideInfo = "idea",
                 editorVersion = "2023.3.8",
                 pluginVersion = "1.0.0",
-                deviceId = "device",
             )
 
         assertEquals("", request.userId)
@@ -135,12 +125,32 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                         userId = "user-123",
                     ),
             )
 
         assertEquals("user-123", result?.userId)
+    }
+
+    @Test
+    fun `default repository paths reach TelemetryEventData`() {
+        val result =
+            resolveTelemetryEventData(
+                consentGiven = true,
+                noticeDisplayed = true,
+                request =
+                    TelemetryRequest(
+                        editorType = "JetBrains",
+                        eventName = "open",
+                        data = emptyMap(),
+                        ideInfo = "idea",
+                        editorVersion = "2023.3.8",
+                        pluginVersion = "1.0.0",
+                        defaultRepositoryPaths = listOf("/repo"),
+                    ),
+            )
+
+        assertEquals(listOf("/repo"), result?.repositoryPaths)
     }
 }
 
@@ -176,7 +186,6 @@ class TelemetryServiceLogicAceEventsTest(private val eventName: String) {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = false,
             )

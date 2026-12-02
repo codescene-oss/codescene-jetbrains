@@ -1,6 +1,8 @@
 package com.codescene.jetbrains.platform.actions
 
+import com.codescene.jetbrains.core.handler.telemetryForOpenSettings
 import com.codescene.jetbrains.core.util.Constants.CODESCENE
+import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -14,9 +16,12 @@ class ShowSettingsAction : AnAction() {
     }
 
     override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
         ShowSettingsUtil.getInstance().showSettingsDialog(
-            e.project,
+            project,
             CODESCENE,
         )
+        val event = telemetryForOpenSettings()
+        CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(event.eventName, event.data)
     }
 }

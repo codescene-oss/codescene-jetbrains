@@ -2,6 +2,7 @@ package com.codescene.jetbrains.core.telemetry
 
 import com.codescene.data.telemetry.TelemetryEvent
 import com.codescene.jetbrains.core.flag.AceAvailability
+import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.TelemetryEvents
 
 data class TelemetryRequest(
@@ -11,9 +12,9 @@ data class TelemetryRequest(
     val ideInfo: String,
     val editorVersion: String,
     val pluginVersion: String,
-    val deviceId: String,
     val userId: String = "",
     val sessionId: String? = null,
+    val defaultRepositoryPaths: List<String> = emptyList(),
 )
 
 private val aceEventNames =
@@ -27,6 +28,9 @@ private val aceEventNames =
         TelemetryEvents.ACE_DIFF_SHOWN,
         TelemetryEvents.ACE_COPY_CODE,
     )
+
+fun telemetryAllowed(settings: CodeSceneGlobalSettings): Boolean =
+    settings.telemetryConsentGiven && settings.telemetryNoticeShown
 
 fun resolveTelemetryEventData(
     consentGiven: Boolean,
@@ -47,15 +51,11 @@ fun resolveTelemetryEventData(
         ideInfo = request.ideInfo,
         editorVersion = request.editorVersion,
         pluginVersion = request.pluginVersion,
-        deviceId = request.deviceId,
         userId = request.userId,
         sessionId = request.sessionId,
+        defaultRepositoryPaths = request.defaultRepositoryPaths,
     )
 }
-
-fun buildSettingsVisibilityTelemetryData(isVisible: Boolean): Map<String, Any> = mapOf("visible" to isVisible)
-
-fun buildOpenLinkTelemetryData(url: String): Map<String, Any> = mapOf("url" to url)
 
 data class TelemetryRuntimeInfo(
     val eventTime: String,
@@ -76,7 +76,7 @@ fun buildTelemetryEvent(
     val telemetryEvent =
         TelemetryEvent(
             eventData.eventName,
-            eventData.userId,
+            eventData.userId.ifBlank { null },
             eventData.editorType,
             eventData.pluginVersion,
             eventData.isDevMode || runtime.internal,
@@ -85,12 +85,13 @@ fun buildTelemetryEvent(
         )
 
     telemetryEvent.setAdditionalProperty("ide-product", eventData.ideInfo)
-    telemetryEvent.setAdditionalProperty("device-id", eventData.deviceId)
     telemetryEvent.setAdditionalProperty("event-time", runtime.eventTime)
     telemetryEvent.setAdditionalProperty("process-platform", runtime.processPlatform)
     telemetryEvent.setAdditionalProperty("process-arch", runtime.processArch)
     telemetryEvent.setAdditionalProperty("editor-version", eventData.editorVersion)
-    eventData.additionalProperties.forEach { telemetryEvent.setAdditionalProperty(it.key, it.value) }
+    (kebabKeys(eventData.additionalProperties) as Map<*, *>).forEach {
+        telemetryEvent.setAdditionalProperty(it.key as String, it.value)
+    }
 
     return telemetryEvent
 }

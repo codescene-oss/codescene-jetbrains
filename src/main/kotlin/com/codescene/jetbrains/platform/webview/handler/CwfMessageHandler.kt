@@ -15,7 +15,6 @@ import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.RequestAndPresentRefactoring
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
@@ -172,10 +171,6 @@ class CwfMessageHandler(
             }
             View.DOCS.value -> {
                 lifecycle.setInitialized(View.DOCS, true)
-                services.telemetryService.logUsage(
-                    TelemetryEvents.DETAILS_VISIBILITY,
-                    mapOf("visible" to true),
-                )
                 val stalePending = lifecycle.takePendingDocs()
                 val browser = webViews.getBrowser(View.DOCS)
                 val message = docsRefreshMessage(project) ?: stalePending

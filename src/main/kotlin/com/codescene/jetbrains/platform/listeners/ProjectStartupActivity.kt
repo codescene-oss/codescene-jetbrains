@@ -2,7 +2,6 @@ package com.codescene.jetbrains.platform.listeners
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.util.SettingsChangeAction
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.core.util.resolveSettingsChangeActions
 import com.codescene.jetbrains.platform.api.AceService
 import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
@@ -20,7 +19,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.EditorFactory
-import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.Disposer
@@ -33,30 +31,15 @@ import kotlinx.coroutines.launch
 class ProjectStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
         CodeScenePluginLifetime.getInstance()
-        try {
-            runStartup(project)
-        } catch (e: Exception) {
-            if (e is ProcessCanceledException) {
-                throw e
-            }
-            val errorMessage = e.message?.takeIf { it.isNotBlank() } ?: e::class.java.name.ifBlank { e.toString() }
-            try {
-                TelemetryService.getInstance().logUsage(
-                    TelemetryEvents.ON_ACTIVATE_EXTENSION_ERROR,
-                    mapOf("errorMessage" to errorMessage),
-                )
-            } catch (_: Exception) {
-            }
-            throw e
-        }
+        runStartup(project)
     }
 
     private suspend fun runStartup(project: Project) {
-        TelemetryService.getInstance().startSession()
         val disposable = CodeSceneProjectLifetime.getInstance(project)
         val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
 
         logTelemetryStatus(project, settingsStore)
+        TelemetryService.getInstance().startSession()
         setupSettingsChangeListener(project, disposable, settingsStore)
 
         VirtualFileManager.getInstance().addAsyncFileListener(FileChangeListener(project), disposable)
@@ -122,6 +105,7 @@ class ProjectStartupActivity : ProjectActivity {
                                 project.service<StatusBarWidgetsManager>()
                                     .updateWidget(AceStatusBarWidgetFactory::class.java)
                             }
+                        is SettingsChangeAction.StartTelemetrySession -> TelemetryService.getInstance().startSession()
                     }
                 }
             }

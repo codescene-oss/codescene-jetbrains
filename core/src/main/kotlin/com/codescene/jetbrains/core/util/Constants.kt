@@ -30,9 +30,6 @@ object Constants {
 
     const val GENERAL_CODE_HEALTH = "General Code Health"
     const val CODE_HEALTH_MONITOR = "Code Health Monitor"
-    const val REVIEW = "review"
-    const val DELTA = "delta"
-    const val ACE = "ace"
 
     const val ACE_REFACTORING_SUGGESTION = "Refactoring suggestion"
     const val ACE_REFACTORING_RECOMMENDATION = "Refactoring recommendation"

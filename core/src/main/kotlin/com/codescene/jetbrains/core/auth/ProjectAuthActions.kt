@@ -7,7 +7,11 @@ import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withTimeoutOrNull
+
+const val SIGN_OUT_TELEMETRY_TIMEOUT_MS = 2_000L
 
 class ProjectAuthActions(
     private val state: ProjectAuthState,
@@ -98,8 +102,8 @@ class ProjectAuthActions(
 
             openIfOpenable(pendingAuthorizeUrl(result))
         } catch (e: Exception) {
-            val code = authErrorCode(e)
-            host.logUsage(TelemetryEvents.AUTH_SIGN_IN_FAILED, mapOf("error-code" to (code ?: "unknown")))
+            signInRpcFailed(authErrorCode(e), app.signingInReachedSince(capturedEpoch))
+                ?.let { host.logUsage(it.name, it.data) }
             throw e
         }
     }
@@ -122,10 +126,22 @@ class ProjectAuthActions(
     }
 
     private suspend fun signOut() {
-        host.logUsage(TelemetryEvents.AUTH_SIGN_OUT, emptyMap())
+        logSignOutBeforeLogout()
         val result = client.logout().await()
         app.applyExternalStatus(result)
         clearReauthorizeLoginIdIfNotNeeded(result)
+    }
+
+    private suspend fun logSignOutBeforeLogout() {
+        try {
+            withTimeoutOrNull(SIGN_OUT_TELEMETRY_TIMEOUT_MS) {
+                host.logUsageDelivered(TelemetryEvents.AUTH_SIGN_OUT, emptyMap())
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.debug("[auth] sign-out telemetry not delivered: ${e.message}")
+        }
     }
 
     private suspend fun retry() {
