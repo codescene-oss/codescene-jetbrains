@@ -1,16 +1,37 @@
 package com.codescene.jetbrains.core.telemetry
 
+import com.codescene.jetbrains.core.util.TelemetryEvents
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 
 class TelemetrySession {
     val id: String = UUID.randomUUID().toString()
-    private val started = AtomicBoolean(false)
-    private val ended = AtomicBoolean(false)
+    private var started = false
+    private var ended = false
 
-    fun markStarted(): Boolean = started.compareAndSet(false, true)
+    @Synchronized
+    fun admit(
+        eventName: String,
+        allowed: Boolean,
+    ): List<String> {
+        if (!allowed) return emptyList()
+        return when (eventName) {
+            TelemetryEvents.SESSION_STARTED -> listOfNotNull(startIfNeeded())
+            TelemetryEvents.SESSION_ENDED -> listOfNotNull(endIfNeeded())
+            else -> listOfNotNull(startIfNeeded(), eventName)
+        }
+    }
 
-    fun markEnded(): Boolean = started.get() && ended.compareAndSet(false, true)
+    private fun startIfNeeded(): String? {
+        if (started) return null
+        started = true
+        return TelemetryEvents.SESSION_STARTED
+    }
+
+    private fun endIfNeeded(): String? {
+        if (!started || ended) return null
+        ended = true
+        return TelemetryEvents.SESSION_ENDED
+    }
 }
 
 fun withRepositoryPaths(
