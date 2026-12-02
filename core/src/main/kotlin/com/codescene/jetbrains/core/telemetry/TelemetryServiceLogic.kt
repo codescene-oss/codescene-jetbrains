@@ -87,7 +87,9 @@ fun buildTelemetryEvent(
     telemetryEvent.setAdditionalProperty("process-platform", runtime.processPlatform)
     telemetryEvent.setAdditionalProperty("process-arch", runtime.processArch)
     telemetryEvent.setAdditionalProperty("editor-version", eventData.editorVersion)
-    (kebabKeys(eventData.additionalProperties) as Map<*, *>).forEach { telemetryEvent.setAdditionalProperty(it.key as String, it.value) }
+    (kebabKeys(eventData.additionalProperties) as Map<*, *>).forEach {
+        telemetryEvent.setAdditionalProperty(it.key as String, it.value)
+    }
 
     return telemetryEvent
 }

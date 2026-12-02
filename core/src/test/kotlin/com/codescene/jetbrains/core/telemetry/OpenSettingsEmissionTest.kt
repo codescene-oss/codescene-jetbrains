@@ -9,7 +9,7 @@ class OpenSettingsEmissionTest {
     fun `OPEN_SETTINGS is emitted only from CwfActionLogic`() {
         assertEquals(
             listOf("core/src/main/kotlin/com/codescene/jetbrains/core/handler/CwfActionLogic.kt"),
-            mainSourcesContaining("TelemetryEvents.OPEN_SETTINGS")
+            mainSourcesContaining("TelemetryEvents.OPEN_SETTINGS"),
         )
     }
 
@@ -18,9 +18,9 @@ class OpenSettingsEmissionTest {
         assertEquals(
             listOf(
                 "core/src/main/kotlin/com/codescene/jetbrains/core/handler/CwfActionLogic.kt",
-                "src/main/kotlin/com/codescene/jetbrains/platform/webview/handler/CwfMessageHandler.kt"
+                "src/main/kotlin/com/codescene/jetbrains/platform/webview/handler/CwfMessageHandler.kt",
             ),
-            mainSourcesContaining("telemetryForOpenSettings(").sorted()
+            mainSourcesContaining("telemetryForOpenSettings(").sorted(),
         )
     }
 }
