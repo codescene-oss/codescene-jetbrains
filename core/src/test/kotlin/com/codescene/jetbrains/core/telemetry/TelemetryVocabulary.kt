@@ -16,7 +16,6 @@ object TelemetryVocabulary {
         "session/started",
         "session/ended",
         "open_interactive_docs_panel",
-        "control_center/visibility",
         "control_center/open-settings",
         "control_center/open-link",
         "code_health_monitor/visibility",
