@@ -37,8 +37,7 @@ object TelemetryVocabulary {
         "auth/reauthorize-failed",
         "auth/sign-out",
         "auth/pat-set",
-        "auth/pat-removed",
-        "stats"
+        "auth/pat-removed"
     )
 
     val ALL: Set<String> get() = SENDABLE + ACE_GATED
