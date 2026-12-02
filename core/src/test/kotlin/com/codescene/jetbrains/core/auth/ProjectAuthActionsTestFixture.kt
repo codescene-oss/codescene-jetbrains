@@ -20,7 +20,6 @@ internal object ProjectAuthActionsTestFixture {
         app: AppAuthService,
         state: ProjectAuthState,
         host: AuthProjectHost = mockk(relaxed = true),
-        bundle: ContractBundle = ContractBundle.default,
     ): ProjectAuthActions = ProjectAuthActions(state, app, client, host, mockk(relaxed = true))
 
     fun createApp(
