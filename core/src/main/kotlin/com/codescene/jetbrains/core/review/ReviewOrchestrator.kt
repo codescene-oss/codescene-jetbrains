@@ -2,10 +2,8 @@ package com.codescene.jetbrains.core.review
 
 import com.codescene.jetbrains.core.contracts.ILogger
 import com.codescene.jetbrains.core.contracts.IProgressService
-import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.core.models.FailureType
 import com.codescene.jetbrains.core.util.Constants.CODESCENE
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -15,7 +13,6 @@ class ReviewOrchestrator(
     private val codeReviewer: CodeReviewer,
     private val scope: CoroutineScope,
     private val logger: ILogger,
-    private val telemetryService: ITelemetryService,
     private val progressService: IProgressService,
     private val onApiCallComplete: (filePath: String) -> Unit = {},
 ) {
@@ -116,9 +113,6 @@ class ReviewOrchestrator(
             ReviewLogLevel.INFO -> logger.info(failure.logMessage, serviceName)
             ReviewLogLevel.WARN -> logger.warn(failure.logMessage, serviceName)
             ReviewLogLevel.ERROR -> logger.error(failure.logMessage, serviceName)
-        }
-        if (failure.shouldLogTimeoutTelemetry) {
-            telemetryService.logUsage(TelemetryEvents.REVIEW_OR_DELTA_TIMEOUT)
         }
     }
 }
