@@ -16,9 +16,6 @@ object TelemetryEvents {
     const val OPEN_LINK = "control_center/open-link"
 
     const val MONITOR_VISIBILITY = "code_health_monitor/visibility"
-    const val MONITOR_FILE_ADDED = "code_health_monitor/file_added"
-    const val MONITOR_FILE_UPDATED = "code_health_monitor/file_updated"
-    const val MONITOR_FILE_REMOVED = "code_health_monitor/file_removed"
 
     const val DETAILS_VISIBILITY = "code_health_details/visibility"
 
