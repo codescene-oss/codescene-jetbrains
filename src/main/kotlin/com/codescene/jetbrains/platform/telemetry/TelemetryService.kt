@@ -7,9 +7,7 @@ import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
 import com.codescene.jetbrains.core.telemetry.TelemetrySession
-import com.codescene.jetbrains.core.telemetry.UnhandledErrorTelemetry
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
-import com.codescene.jetbrains.core.telemetry.buildUnhandledErrorPayload
 import com.codescene.jetbrains.core.telemetry.normalizeIdeName
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.util.TelemetryEvents
@@ -107,22 +105,6 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         val inFlight = scope.coroutineContext[Job]?.children?.toList().orEmpty()
         if (inFlight.isEmpty()) return
         runBlocking { withTimeoutOrNull(timeoutMs) { inFlight.joinAll() } }
-    }
-
-    override fun logUnhandledError(
-        throwable: Throwable,
-        extraData: Map<String, Any>,
-    ) {
-        val settings = CodeSceneGlobalSettingsStore.getInstance().currentState()
-        if (!settings.telemetryConsentGiven || !settings.telemetryNoticeShown) return
-        if (!UnhandledErrorTelemetry.trySend()) return
-        val payload =
-            buildUnhandledErrorPayload(
-                throwable,
-                openProjectPathPrefixes(),
-                extraData,
-            )
-        logUsage(TelemetryEvents.UNHANDLED_ERROR, payload)
     }
 
     private fun getIdeInfo(): String = normalizeIdeName(ApplicationInfo.getInstance().versionName)
