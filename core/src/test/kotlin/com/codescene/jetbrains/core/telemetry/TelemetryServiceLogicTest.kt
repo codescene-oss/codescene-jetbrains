@@ -23,7 +23,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
 
@@ -44,7 +43,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
             )
 
@@ -65,7 +63,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = true,
             )
@@ -91,7 +88,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = false,
             )
@@ -110,7 +106,6 @@ class TelemetryServiceLogicTest {
                 ideInfo = "idea",
                 editorVersion = "2023.3.8",
                 pluginVersion = "1.0.0",
-                deviceId = "device",
             )
 
         assertEquals("", request.userId)
@@ -130,7 +125,6 @@ class TelemetryServiceLogicTest {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                         userId = "user-123",
                     ),
             )
@@ -171,7 +165,6 @@ class TelemetryServiceLogicAceEventsTest(private val eventName: String) {
                         ideInfo = "idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
-                        deviceId = "device",
                     ),
                 aceEnabled = false,
             )

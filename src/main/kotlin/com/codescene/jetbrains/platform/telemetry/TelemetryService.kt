@@ -66,7 +66,6 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
                                 ideInfo = getIdeInfo(),
                                 editorVersion = getEditorVersion(),
                                 pluginVersion = getPluginVersion(),
-                                deviceId = CodeSceneApplicationServiceProvider.getInstance().deviceIdStore.get(),
                                 userId = CodeSceneAuthService.getInstance().telemetryUserId(),
                                 sessionId = session.id,
                             ),

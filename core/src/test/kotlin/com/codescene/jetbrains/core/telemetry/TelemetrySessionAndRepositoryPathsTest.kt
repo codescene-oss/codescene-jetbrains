@@ -19,7 +19,6 @@ class TelemetrySessionAndRepositoryPathsTest {
         ideInfo = "idea",
         editorVersion = "2023.3.8",
         pluginVersion = "1.0.0",
-        deviceId = "device",
         sessionId = sessionId,
     )
 

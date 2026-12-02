@@ -46,7 +46,6 @@ class TelemetryKeysTest {
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.2.3",
-                        deviceId = "device-1",
                     ),
             )
         val runtime =
