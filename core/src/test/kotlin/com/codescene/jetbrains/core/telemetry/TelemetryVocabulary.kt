@@ -20,7 +20,6 @@ object TelemetryVocabulary {
         "control_center/open-settings",
         "control_center/open-link",
         "code_health_monitor/visibility",
-        "code_health_details/visibility",
         "auth/sign-in-started",
         "auth/sign-in-completed",
         "auth/sign-in-cancelled",
