@@ -4,6 +4,7 @@ import com.codescene.data.delta.Delta
 import com.codescene.jetbrains.core.delta.DeltaCacheEntry
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.telemetry.CodeHealthMonitorTelemetryState
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
 import com.intellij.openapi.project.Project
 import io.mockk.Runs
@@ -35,6 +36,8 @@ class PlatformDeltaCacheServiceTest {
             mockk(relaxed = true) {
                 every { toolWindowVisible } returns true
             }
+        mockkObject(TelemetryRepositoryRoots)
+        every { TelemetryRepositoryRoots.forFile(any()) } returns emptyList()
 
         service = PlatformDeltaCacheService(project)
     }

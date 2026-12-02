@@ -21,6 +21,7 @@ import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.telemetry.StatsCollectorService
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.AceEntryOrchestrator
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.RefactoringParams
@@ -207,21 +208,27 @@ class AceService :
             onRequested = { request ->
                 telemetryService.logUsage(
                     TelemetryEvents.ACE_REFACTOR_REQUESTED,
-                    mapOf(
-                        "source" to request.source.value,
-                        "skipCache" to request.skipCache,
-                        "traceId" to request.traceId,
+                    TelemetryRepositoryRoots.withFile(
+                        mapOf(
+                            "source" to request.source.value,
+                            "skipCache" to request.skipCache,
+                            "traceId" to request.traceId,
+                        ),
+                        request.filePath,
                     ),
                 )
             },
             onPerformance = { request, elapsedMs ->
                 telemetryService.logUsage(
                     TelemetryEvents.ANALYSIS_PERFORMANCE,
-                    mutableMapOf(
-                        Pair("type", ACE),
-                        Pair("elapsedMs", elapsedMs),
-                        Pair("loc", request.function.body.lines().size),
-                        Pair("language", request.language ?: ""),
+                    TelemetryRepositoryRoots.withFile(
+                        mutableMapOf(
+                            Pair("type", ACE),
+                            Pair("elapsedMs", elapsedMs),
+                            Pair("loc", request.function.body.lines().size),
+                            Pair("language", request.language ?: ""),
+                        ),
+                        request.filePath,
                     ),
                 )
                 StatsCollectorService.getInstance().recordAnalysis(

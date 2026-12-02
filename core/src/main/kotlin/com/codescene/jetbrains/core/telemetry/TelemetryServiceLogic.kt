@@ -13,6 +13,7 @@ data class TelemetryRequest(
     val pluginVersion: String,
     val deviceId: String,
     val userId: String = "",
+    val sessionId: String? = null,
 )
 
 private val aceEventNames =
@@ -48,6 +49,7 @@ fun resolveTelemetryEventData(
         pluginVersion = request.pluginVersion,
         deviceId = request.deviceId,
         userId = request.userId,
+        sessionId = request.sessionId,
     )
 }
 
@@ -78,8 +80,8 @@ fun buildTelemetryEvent(
             eventData.editorType,
             eventData.pluginVersion,
             eventData.isDevMode || runtime.internal,
-            null,
-            null,
+            eventData.sessionId,
+            eventData.repositoryPaths.ifEmpty { null },
         )
 
     telemetryEvent.setAdditionalProperty("ide-product", eventData.ideInfo)

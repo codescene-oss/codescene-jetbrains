@@ -6,6 +6,7 @@ import com.codescene.jetbrains.core.review.BaseService
 import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
+import com.codescene.jetbrains.core.telemetry.TelemetrySession
 import com.codescene.jetbrains.core.telemetry.UnhandledErrorTelemetry
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.buildUnhandledErrorPayload
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 @Service
 class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val session = TelemetrySession()
 
     companion object {
         fun getInstance(): TelemetryService = service<TelemetryService>()
@@ -59,6 +61,7 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
                                 pluginVersion = getPluginVersion(),
                                 deviceId = CodeSceneApplicationServiceProvider.getInstance().deviceIdStore.get(),
                                 userId = CodeSceneAuthService.getInstance().telemetryUserId(),
+                                sessionId = session.id,
                             ),
                     ) ?: return@launch
 

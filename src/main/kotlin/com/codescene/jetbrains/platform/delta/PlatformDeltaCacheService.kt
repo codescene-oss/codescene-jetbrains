@@ -11,6 +11,7 @@ import com.codescene.jetbrains.core.telemetry.visibleInCodeHealthMonitor
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.telemetry.CodeHealthMonitorTelemetryState
+import com.codescene.jetbrains.platform.telemetry.TelemetryRepositoryRoots
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
 import com.intellij.openapi.components.Service
@@ -61,7 +62,10 @@ class PlatformDeltaCacheService(
             } else {
                 TelemetryEvents.MONITOR_FILE_ADDED
             }
-        CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(event, payload)
+        CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(
+            event,
+            TelemetryRepositoryRoots.withFile(payload, entry.filePath),
+        )
     }
 
     override fun invalidate(filePath: String) {
@@ -73,7 +77,7 @@ class PlatformDeltaCacheService(
             val visible = CodeHealthMonitorTelemetryState.getInstance(project).toolWindowVisible
             CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(
                 TelemetryEvents.MONITOR_FILE_REMOVED,
-                mapOf("visible" to visible),
+                TelemetryRepositoryRoots.withFile(mapOf("visible" to visible), filePath),
             )
         }
     }

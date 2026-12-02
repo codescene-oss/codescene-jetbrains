@@ -8,6 +8,7 @@ import com.codescene.jetbrains.core.telemetry.buildOpenLinkTelemetryData
 import com.codescene.jetbrains.core.telemetry.buildSettingsVisibilityTelemetryData
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
+import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
 import com.fasterxml.jackson.core.JsonParser
 import com.fasterxml.jackson.databind.JsonNode
 import org.junit.Assert.assertEquals
@@ -28,6 +29,7 @@ class ContractOutboundTest {
     private fun request(
         data: Map<String, Any>,
         userId: String = "",
+        sessionId: String? = null,
     ) = TelemetryRequest(
         editorType = TELEMETRY_EDITOR_TYPE,
         eventName = "open-settings",
@@ -37,6 +39,7 @@ class ContractOutboundTest {
         pluginVersion = "1.2.3",
         deviceId = "device-1",
         userId = userId,
+        sessionId = sessionId,
     )
 
     private fun runtime(internal: Boolean) =
@@ -51,9 +54,14 @@ class ContractOutboundTest {
         data: Map<String, Any>,
         internal: Boolean,
         userId: String = "",
+        sessionId: String? = null,
     ): TelemetryEvent {
         val eventData =
-            resolveTelemetryEventData(consentGiven = true, noticeDisplayed = true, request = request(data, userId))
+            resolveTelemetryEventData(
+                consentGiven = true,
+                noticeDisplayed = true,
+                request = request(data, userId, sessionId),
+            )
         return buildTelemetryEvent(requireNotNull(eventData), runtime(internal))
     }
 
@@ -127,13 +135,41 @@ class ContractOutboundTest {
     }
 
     @Test
-    fun `telemetry event omits session-id and repository-paths`() {
+    fun `telemetry event without a session id or repository paths omits both`() {
         listOf(true, false).forEach { internal ->
             val wire = serialized(telemetryEvent(emptyMap(), internal))
 
+            assertContract(wire)
             assertNull("session-id should be absent", wire.get("session-id"))
             assertNull("repository-paths should be absent", wire.get("repository-paths"))
         }
+    }
+
+    @Test
+    fun `telemetry event with a session id writes session-id and validates`() {
+        val wire = serialized(telemetryEvent(emptyMap(), internal = false, sessionId = "session-123"))
+
+        assertContract(wire)
+        assertEquals("session-123", wire.get("session-id").asText())
+    }
+
+    @Test
+    fun `telemetry event with repository paths writes them once as an array and validates`() {
+        val paths = listOf("C:/git/repo1", "/home/me/repo2")
+        val wire = serialized(telemetryEvent(withRepositoryPaths(emptyMap(), paths), internal = false))
+
+        assertContract(wire)
+        val written = wire.get("repository-paths")
+        assertTrue(written.isArray)
+        assertEquals(paths, written.map { it.asText() })
+    }
+
+    @Test
+    fun `telemetry event with an empty repository path list omits repository-paths`() {
+        val wire = serialized(telemetryEvent(withRepositoryPaths(emptyMap(), emptyList()), internal = false))
+
+        assertContract(wire)
+        assertNull(wire.get("repository-paths"))
     }
 
     @Test
@@ -145,10 +181,19 @@ class ContractOutboundTest {
     }
 
     @Test
-    fun `telemetry event with user-id omits session-id and repository-paths`() {
-        val wire = serialized(telemetryEvent(emptyMap(), internal = false, userId = "user-123"))
+    fun `telemetry event with user-id carries session-id and repository-paths`() {
+        val wire =
+            serialized(
+                telemetryEvent(
+                    withRepositoryPaths(emptyMap(), listOf("/repo")),
+                    internal = false,
+                    userId = "user-123",
+                    sessionId = "session-123",
+                ),
+            )
 
-        assertNull("session-id should be absent", wire.get("session-id"))
-        assertNull("repository-paths should be absent", wire.get("repository-paths"))
+        assertContract(wire)
+        assertEquals("session-123", wire.get("session-id").asText())
+        assertEquals(listOf("/repo"), wire.get("repository-paths").map { it.asText() })
     }
 }

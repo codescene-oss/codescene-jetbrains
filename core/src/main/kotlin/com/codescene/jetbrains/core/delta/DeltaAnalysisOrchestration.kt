@@ -5,6 +5,7 @@ import com.codescene.jetbrains.core.contracts.IDeltaCacheService
 import com.codescene.jetbrains.core.contracts.ILogger
 import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.core.models.TelemetryInfo
+import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
 import com.codescene.jetbrains.core.util.Constants.CODESCENE
 import com.codescene.jetbrains.core.util.Constants.DELTA
 import com.codescene.jetbrains.core.util.TelemetryEvents
@@ -20,14 +21,18 @@ fun completeDeltaAnalysis(
     deltaCacheService: IDeltaCacheService,
     logger: ILogger,
     serviceName: String,
+    repositoryPaths: List<String> = emptyList(),
 ): DeltaAnalysisResult {
     telemetryService.logUsage(
         TelemetryEvents.ANALYSIS_PERFORMANCE,
-        mutableMapOf(
-            Pair("type", DELTA),
-            Pair("elapsedMs", elapsedMs),
-            Pair("loc", telemetryInfo.loc),
-            Pair("language", telemetryInfo.language),
+        withRepositoryPaths(
+            mutableMapOf(
+                Pair("type", DELTA),
+                Pair("elapsedMs", elapsedMs),
+                Pair("loc", telemetryInfo.loc),
+                Pair("language", telemetryInfo.language),
+            ),
+            repositoryPaths,
         ),
     )
 
