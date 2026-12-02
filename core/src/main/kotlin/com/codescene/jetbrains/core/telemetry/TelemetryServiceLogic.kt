@@ -53,8 +53,6 @@ fun resolveTelemetryEventData(
     )
 }
 
-fun buildOpenLinkTelemetryData(url: String): Map<String, Any> = mapOf("url" to url)
-
 data class TelemetryRuntimeInfo(
     val eventTime: String,
     val processPlatform: String,

@@ -1,10 +1,10 @@
 package com.codescene.jetbrains.core.contract
 
 import com.codescene.data.telemetry.TelemetryEvent
+import com.codescene.jetbrains.core.handler.telemetryForOpenUrl
 import com.codescene.jetbrains.core.telemetry.TELEMETRY_EDITOR_TYPE
 import com.codescene.jetbrains.core.telemetry.TelemetryRequest
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
-import com.codescene.jetbrains.core.telemetry.buildOpenLinkTelemetryData
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
@@ -80,7 +80,7 @@ class ContractOutboundTest {
 
     @Test
     fun `telemetry event with every input present validates and has kebab keys`() {
-        val data = buildOpenLinkTelemetryData("https://codescene.io") + mapOf("visible" to true)
+        val data = telemetryForOpenUrl("https://codescene.io").data + mapOf("visible" to true)
 
         val wire = serialized(telemetryEvent(data, internal = true))
 
@@ -91,7 +91,8 @@ class ContractOutboundTest {
         assertEquals("1.2.3", wire.get("extension-version").asText())
         assertTrue(wire.get("internal").isBoolean && wire.get("internal").asBoolean())
         assertEquals("device-1", wire.get("device-id").asText())
-        assertEquals("https://codescene.io", wire.get("url").asText())
+        assertEquals("codescene.io", wire.get("host").asText())
+        assertNull(wire.get("url"))
         assertTrue(wire.get("visible").asBoolean())
     }
 
