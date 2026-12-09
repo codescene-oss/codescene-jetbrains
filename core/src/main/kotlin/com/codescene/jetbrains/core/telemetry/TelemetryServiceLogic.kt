@@ -59,9 +59,13 @@ fun buildTelemetryEvent(
             eventData.eventName,
             eventData.userId.ifBlank { null },
             eventData.editorType,
+            null,
             eventData.pluginVersion,
+            null,
+            null,
             eventData.isDevMode || runtime.internal,
             eventData.sessionId,
+            null,
             eventData.repositoryPaths.ifEmpty { null },
         )
 

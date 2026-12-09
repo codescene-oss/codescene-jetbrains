@@ -43,14 +43,14 @@ class ContractAuthInboundTest {
     }
 
     @Test
-    fun `webviewStatus removes only ace-credential and keeps every required null`() {
+    fun `webviewStatus keeps every field and every required null`() {
         val signedIn = fixture("auth-status", "signed-in")
         val signingIn = fixture("auth-status", "signing-in")
 
         val signedInWebview = webviewStatus(signedIn)
         val signingInWebview = webviewStatus(signingIn)
 
-        assertFalse("ace-credential should be removed", signedInWebview.has("ace-credential"))
+        assertEquals(signedIn, signedInWebview)
         assertTrue("state should be present", signedInWebview.has("state"))
         assertTrue("server should be present", signedInWebview.has("server"))
 

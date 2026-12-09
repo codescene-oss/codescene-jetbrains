@@ -85,9 +85,7 @@ private fun nestedText(
 
 fun webviewStatus(status: JsonNode?): ObjectNode {
     if (status == null || status.isNull) return RpcJson.objectNode()
-    val copy = status.deepCopy<ObjectNode>()
-    copy.remove("ace-credential")
-    return copy
+    return status.deepCopy<ObjectNode>()
 }
 
 fun isOpenableUrl(url: String?): Boolean {
