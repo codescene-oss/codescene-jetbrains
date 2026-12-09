@@ -38,9 +38,9 @@ class SettingsStateManager {
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
-    fun updateAceTokenConfigured(configured: Boolean) {
+    fun updateAuthTokenConfigured(configured: Boolean) {
         val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceTokenConfigured = configured
+        extensionSettingsState.authTokenConfigured = configured
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
@@ -60,19 +60,19 @@ class SettingsStateManager {
 
     fun notifyIfStateChanged(
         oldState: CodeSceneGlobalSettings,
-        aceAuthTokenChanged: Boolean = false,
+        authTokenChanged: Boolean = false,
     ) {
         val newState = extensionSettingsState.copy()
-        if (oldState != newState || aceAuthTokenChanged) {
-            notifyListeners(oldState, newState, aceAuthTokenChanged)
+        if (oldState != newState || authTokenChanged) {
+            notifyListeners(oldState, newState, authTokenChanged)
         }
     }
 
     private fun notifyListeners(
         oldState: CodeSceneGlobalSettings,
         newState: CodeSceneGlobalSettings,
-        aceAuthTokenChanged: Boolean = false,
+        authTokenChanged: Boolean = false,
     ) {
-        listeners.forEach { it.onSettingsChanged(oldState, newState, aceAuthTokenChanged) }
+        listeners.forEach { it.onSettingsChanged(oldState, newState, authTokenChanged) }
     }
 }

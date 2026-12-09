@@ -72,9 +72,9 @@ class AuthSettingsTest {
     }
 
     @Test
-    fun `isAuthSettingsChange detects aceTokenConfigured change`() {
-        val old = CodeSceneGlobalSettings(aceTokenConfigured = false)
-        val new = CodeSceneGlobalSettings(aceTokenConfigured = true)
+    fun `isAuthSettingsChange detects authTokenConfigured change`() {
+        val old = CodeSceneGlobalSettings(authTokenConfigured = false)
+        val new = CodeSceneGlobalSettings(authTokenConfigured = true)
         assertTrue(isAuthSettingsChange(old, new, tokenChanged = false))
     }
 

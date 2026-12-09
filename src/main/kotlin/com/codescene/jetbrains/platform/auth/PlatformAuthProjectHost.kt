@@ -31,8 +31,8 @@ class PlatformAuthProjectHost(
         ApplicationManager.getApplication().executeOnPooledThread(
             Callable {
                 val previous = store.currentState().copy()
-                val previousToken = store.getAceAuthToken()
-                store.setAceAuthToken(token.orEmpty())
+                val previousToken = store.getAuthToken()
+                store.setAuthToken(token.orEmpty())
                 store.notifyIfStateChanged(previous, previousToken)
                 previousToken != token.orEmpty()
             },

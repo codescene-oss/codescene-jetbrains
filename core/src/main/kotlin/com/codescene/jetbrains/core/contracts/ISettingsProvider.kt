@@ -5,9 +5,9 @@ import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 interface ISettingsProvider {
     fun currentState(): CodeSceneGlobalSettings
 
-    fun getAceAuthToken(): String
+    fun getAuthToken(): String
 
-    fun setAceAuthToken(token: String)
+    fun setAuthToken(token: String)
 
     fun updateTelemetryConsent(hasAccepted: Boolean)
 
