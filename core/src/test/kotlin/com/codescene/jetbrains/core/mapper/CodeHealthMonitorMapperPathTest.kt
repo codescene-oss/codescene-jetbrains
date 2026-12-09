@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CodeHealthMonitorMapperPathTest {
-    private val defaultFeatureFlags = listOf("jobs", "ace-status-indicator")
+    private val defaultFeatureFlags = listOf("jobs")
     private val idleAnalysis = MonitorAnalysis(emptyList(), "idle", null, 0)
 
     private fun createDelta(): Delta {
