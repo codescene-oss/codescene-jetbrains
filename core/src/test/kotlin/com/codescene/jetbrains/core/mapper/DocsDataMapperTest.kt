@@ -66,13 +66,6 @@ class DocsDataMapperTest {
     }
 
     @Test
-    fun `toCodeSmellDocsData default autoRefactor is not visible`() {
-        val input = DocsCodeSmellInput("Cat", "fn", 1, 2, 0, 0)
-        val result = toCodeSmellDocsData("a.kt", "type", input)
-        assertEquals(false, result.autoRefactor.visible)
-    }
-
-    @Test
     fun `resolveGeneralDocsData returns docs data for known source`() {
         val result = resolveGeneralDocsData(Constants.GENERAL_CODE_HEALTH)
 

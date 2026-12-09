@@ -26,13 +26,9 @@ class CwfWebviewLifecycle(
         message: String,
     ) = state.offerOutboundMessage(view, message)
 
-    fun drainAceQueue(): List<String> = state.drainAceQueue()
-
     fun takePendingHome(): String? = state.takePendingHome()
 
     fun takePendingDocs(): String? = state.takePendingDocs()
-
-    fun takePendingAck(): String? = state.takePendingAck()
 
     companion object {
         fun getInstance(project: Project): CwfWebviewLifecycle = project.service()

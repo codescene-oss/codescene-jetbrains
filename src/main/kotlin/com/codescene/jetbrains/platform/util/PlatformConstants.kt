@@ -10,8 +10,6 @@ object PlatformConstants {
 
     const val INFO_NOTIFICATION_GROUP = "CodeScene Information"
     const val ERROR_NOTIFICATION_GROUP = "CodeScene Error"
-    const val ACE_NOTIFICATION_GROUP = "CodeScene ACE"
-    const val ACE_STATUS = "CodeScene ACE Status"
 
     val RED = JBColor(Color(224, 82, 92), Color(224, 82, 92))
     val GREEN = JBColor(Color(79, 159, 120), Color(79, 159, 120))
@@ -20,8 +18,6 @@ object PlatformConstants {
 
     val codeSceneWindowFileNames =
         listOf(
-            UiLabelsBundle.message("ace"),
             UiLabelsBundle.message("codeSmellDocs"),
-            UiLabelsBundle.message("aceAcknowledge"),
         )
 }

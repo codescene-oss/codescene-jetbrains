@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.core.settings
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 
 class SettingsStateManager {
@@ -36,18 +35,6 @@ class SettingsStateManager {
     fun updateTelemetryNoticeShown(shown: Boolean) {
         val oldState = extensionSettingsState.copy()
         extensionSettingsState.telemetryNoticeShown = shown
-        notifyListeners(oldState, extensionSettingsState.copy())
-    }
-
-    fun updateAceStatus(status: AceStatus) {
-        val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceStatus = status
-        notifyListeners(oldState, extensionSettingsState.copy())
-    }
-
-    fun updateAceAcknowledged(acknowledged: Boolean) {
-        val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceAcknowledged = acknowledged
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 

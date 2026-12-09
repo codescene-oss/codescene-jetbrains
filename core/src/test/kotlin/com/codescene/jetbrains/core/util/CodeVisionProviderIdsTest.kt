@@ -10,7 +10,6 @@ class CodeVisionProviderIdsTest {
             listOf(
                 "AggregatedSmellCodeVisionProvider",
                 "CodeHealthCodeVisionProvider",
-                "AceCodeVisionProvider",
             ),
             defaultCodeVisionProviderIds,
         )

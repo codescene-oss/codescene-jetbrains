@@ -4,17 +4,14 @@ import com.codescene.jetbrains.core.auth.monitorMessage
 import com.codescene.jetbrains.core.flag.RuntimeFlags
 import com.codescene.jetbrains.core.git.pathFileName
 import com.codescene.jetbrains.core.mapper.CodeHealthMonitorMapper
+import com.codescene.jetbrains.core.mapper.MonitorPathScope
+import com.codescene.jetbrains.core.mapper.buildMonitorAnalysis
 import com.codescene.jetbrains.core.models.View
-import com.codescene.jetbrains.core.util.resolveAceCandidatesForMonitor
 import com.codescene.jetbrains.core.util.resolveFeatureFlags
-import com.codescene.jetbrains.core.util.resolveFunctionToRefactor
-import com.codescene.jetbrains.core.util.toAutoRefactorConfig
 import com.codescene.jetbrains.platform.api.CachedReviewService
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.delta.PlatformDeltaCacheService
-import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.icons.CodeSceneIcons.CODESCENE_TW
-import com.codescene.jetbrains.platform.review.PlatformAceRefactorableFunctionsCacheService
 import com.codescene.jetbrains.platform.review.WorkspaceReviewService
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.UpdateToolWindowIconParams
@@ -53,7 +50,6 @@ internal fun updateMonitorImpl(project: Project) {
     Log.info("Updating monitor for project '${project.name}'...")
     val startTime = System.currentTimeMillis()
 
-    val services = CodeSceneProjectServiceProvider.getInstance(project)
     val deltaResults = PlatformDeltaCacheService.getInstance(project).getAll()
     val runningPaths = CachedReviewService.getInstance(project).activeReviewCalls.toList()
     val progress = WorkspaceReviewService.getInstance(project).reviewProgressSnapshot()
@@ -69,22 +65,17 @@ internal fun updateMonitorImpl(project: Project) {
     runningPaths.forEach { Log.info("activeJob path=$it", "UpdateMonitor") }
     deltaResults.forEach { (path, _) -> Log.info("deltaResult path=$path", "UpdateMonitor") }
 
-    val settings = services.settingsProvider.currentState()
     val featureFlags = resolveFeatureFlags()
     val update =
         codeHealthMonitorMapper.buildUpdate(
             deltaResults = deltaResults,
-            runningPaths = runningPaths,
-            progress = progress,
-            repoRoots = repoRoots,
-            candidatePaths = candidatePaths,
-            windows = SystemInfo.isWindows,
-            functionToRefactorResolver = { filePath, contentSha, fn ->
-                val cache = PlatformAceRefactorableFunctionsCacheService.getInstance(project)
-                val candidates = resolveAceCandidatesForMonitor(cache, filePath, contentSha)
-                resolveFunctionToRefactor(candidates, fn)
-            },
-            autoRefactorConfig = toAutoRefactorConfig(settings),
+            monitorAnalysis =
+                buildMonitorAnalysis(
+                    runningPaths = runningPaths,
+                    progress = progress,
+                    candidatePaths = candidatePaths,
+                    scope = MonitorPathScope(repoRoots = repoRoots, windows = SystemInfo.isWindows),
+                ),
             featureFlags = featureFlags,
             devmode = RuntimeFlags.isDevMode,
         )

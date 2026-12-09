@@ -136,14 +136,6 @@ class TelemetryWireNameTest {
             "code-health-monitor/open-settings" to "ide-jetbrains-code-health-monitor-open-settings",
             "code-health-monitor/open-link" to "ide-jetbrains-code-health-monitor-open-link",
             "code-health-monitor/visibility" to "ide-jetbrains-code-health-monitor-visibility",
-            "ace_info/presented" to "ide-jetbrains-ace-info-presented",
-            "ace_info/acknowledged" to "ide-jetbrains-ace-info-acknowledged",
-            "refactor/requested" to "ide-jetbrains-refactor-requested",
-            "refactor/presented" to "ide-jetbrains-refactor-presented",
-            "refactor/applied" to "ide-jetbrains-refactor-applied",
-            "refactor/rejected" to "ide-jetbrains-refactor-rejected",
-            "refactor/diff_shown" to "ide-jetbrains-refactor-diff-shown",
-            "refactor/copy_code" to "ide-jetbrains-refactor-copy-code",
         )
 
     @Test

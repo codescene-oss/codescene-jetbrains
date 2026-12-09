@@ -3,7 +3,6 @@ package com.codescene.jetbrains.platform.settings.tab
 import com.codescene.jetbrains.core.util.Constants.TELEMETRY_EVENTS_URL
 import com.codescene.jetbrains.core.util.Constants.TELEMETRY_SAMPLES_URL
 import com.codescene.jetbrains.platform.UiLabelsBundle
-import com.codescene.jetbrains.platform.api.AceService
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.BoundConfigurable
@@ -14,15 +13,11 @@ import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
 import javax.swing.JPasswordField
 import kotlin.properties.Delegates
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @Suppress("DialogTitleCapitalization")
 class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
     private val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
     private val settings = settingsStore.currentState()
-    private val scope = CoroutineScope(Dispatchers.IO)
     private var aceAuthToken by Delegates.observable("") { _, _, _ -> }
     private var aceAuthTokenField: JPasswordField? = null
     private var originalAceAuthToken = ""
@@ -112,13 +107,5 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
         settingsStore.setAceAuthToken(aceAuthToken)
         originalAceAuthToken = aceAuthToken
         settingsStore.notifyIfStateChanged(previousState, previousToken)
-        val onlyTelemetryConsentChanged =
-            previousState.copy(telemetryConsentGiven = settings.telemetryConsentGiven) == settings &&
-                previousToken == aceAuthToken
-        if (!onlyTelemetryConsentChanged) {
-            scope.launch {
-                AceService.getInstance().runPreflight(true)
-            }
-        }
     }
 }

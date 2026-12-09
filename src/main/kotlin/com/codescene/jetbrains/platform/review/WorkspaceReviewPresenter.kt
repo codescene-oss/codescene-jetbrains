@@ -13,8 +13,6 @@ import com.codescene.jetbrains.platform.editor.UIRefreshService
 import com.codescene.jetbrains.platform.editor.codeVision.CodeSceneCodeVisionProvider
 import com.codescene.jetbrains.platform.progress.ReviewProgressIndicator
 import com.codescene.jetbrains.platform.util.Log
-import com.codescene.jetbrains.platform.util.refreshAceFromDelta
-import com.codescene.jetbrains.platform.util.refreshAceFromReview
 import com.intellij.openapi.project.Project
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -48,15 +46,11 @@ class WorkspaceReviewPresenter(
                     CodeSceneCodeVisionProvider.getProviders(),
                 )
             }
-            scope.launch {
-                refreshAceFromReview(project, event.absolutePath, fileName, content, event.review)
-            }
         }
     }
 
     override fun presentDelta(event: PresentedDelta) {
         val content = event.scoredContent
-        val fileName = File(event.absolutePath).name
         val delta = event.delta
         val (headContent, currentContent) =
             presentedDeltaContents(event.scoredContent, event.oldGitBlobSha, event.newGitBlobSha)
@@ -75,11 +69,6 @@ class WorkspaceReviewPresenter(
                     event.absolutePath,
                     CodeSceneCodeVisionProvider.getProviders(),
                 )
-            }
-            if (delta != null) {
-                scope.launch {
-                    refreshAceFromDelta(project, event.absolutePath, fileName, content, delta)
-                }
             }
         }
     }

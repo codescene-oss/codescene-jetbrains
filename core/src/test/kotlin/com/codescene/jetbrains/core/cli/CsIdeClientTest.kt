@@ -1,9 +1,7 @@
 package com.codescene.jetbrains.core.cli
 
 import com.codescene.ExtensionAPI.CacheParams
-import com.codescene.ExtensionAPI.CodeParams
 import com.codescene.ExtensionAPI.ReviewParams
-import com.codescene.data.ace.RefactoringOptions
 import com.codescene.data.telemetry.TelemetryEvent
 import com.fasterxml.jackson.databind.JsonNode
 import java.io.PipedInputStream
@@ -104,42 +102,6 @@ class CsIdeClientTest {
         val deltaParams = fixture.lastParams("cs-ide/delta")
         assertEquals("raw-score", deltaParams?.path("old-score")?.asText())
         assertEquals("raw-score", deltaParams?.path("new-score")?.asText())
-    }
-
-    @Test
-    fun `preflight and fnsToRefactor include cached preflight`() {
-        client.preflight(force = true)
-        client.fnsToRefactor(CodeParams("function f() {}", "a.ts"), CacheParams("/cache"), emptyList())
-        val params = fixture.lastParams("cs-ide/fns-to-refactor")
-        assertEquals("a.ts", params?.path("file-name")?.asText())
-        assertEquals("function f() {}", params?.path("file-content")?.asText())
-        assertEquals("/cache", params?.path("cache-path")?.asText())
-        assertTrue(params!!.has("preflight"))
-        assertTrue(params.has("code-smells"))
-    }
-
-    @Test
-    fun `fnsToRefactor delta overload sends delta-result`() {
-        val delta = client.delta("a", "b")!!
-        client.fnsToRefactor(CodeParams("function f() {}", "a.ts"), CacheParams(null), delta)
-        val params = fixture.lastParams("cs-ide/fns-to-refactor")
-        assertTrue(params!!.has("delta-result"))
-    }
-
-    @Test
-    fun `refactor sends fn-to-refactor token and skip-cache`() {
-        val fns = client.fnsToRefactor(CodeParams("function f() {}", "a.ts"), CacheParams(null), emptyList())
-        val options =
-            RefactoringOptions().apply {
-                setToken("token-1")
-                setSkipCache(true)
-            }
-        val response = client.refactor(fns.single(), options)
-        assertNotNull(response)
-        val params = fixture.lastParams("cs-ide/refactor")
-        assertTrue(params!!.has("fn-to-refactor"))
-        assertEquals("token-1", params.path("token").asText())
-        assertTrue(params.path("skip-cache").asBoolean())
     }
 
     @Test

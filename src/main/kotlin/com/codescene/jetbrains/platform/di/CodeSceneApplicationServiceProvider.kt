@@ -1,17 +1,13 @@
 package com.codescene.jetbrains.platform.di
 
-import com.codescene.jetbrains.core.contracts.IAceService
 import com.codescene.jetbrains.core.contracts.IBrowserService
-import com.codescene.jetbrains.core.contracts.IClipboardService
 import com.codescene.jetbrains.core.contracts.IFileSystem
 import com.codescene.jetbrains.core.contracts.ILogger
 import com.codescene.jetbrains.core.contracts.ISettingsProvider
 import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.core.util.DeviceIdStore
-import com.codescene.jetbrains.platform.api.AceService
 import com.codescene.jetbrains.platform.browser.IntelliJBrowserService
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
-import com.codescene.jetbrains.platform.clipboard.IntelliJClipboardService
 import com.codescene.jetbrains.platform.fs.VfsFileSystem
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.codescene.jetbrains.platform.telemetry.TelemetryService
@@ -25,9 +21,7 @@ class CodeSceneApplicationServiceProvider {
     val logger: ILogger get() = Log
     val settingsProvider: ISettingsProvider by lazy { CodeSceneGlobalSettingsStore.getInstance() }
     val telemetryService: ITelemetryService by lazy { TelemetryService.getInstance() }
-    val aceService: IAceService by lazy { AceService.getInstance() }
     val fileSystem: IFileSystem by lazy { service<VfsFileSystem>() }
-    val clipboardService: IClipboardService by lazy { service<IntelliJClipboardService>() }
     val browserService: IBrowserService by lazy { service<IntelliJBrowserService>() }
     val deviceIdStore: DeviceIdStore by lazy {
         DeviceIdStore(
