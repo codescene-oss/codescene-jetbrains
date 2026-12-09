@@ -205,4 +205,26 @@ class ContractOutboundTest {
         assertEquals("session-123", wire.get("session-id").asText())
         assertEquals(listOf("/repo"), wire.get("repository-paths").map { it.asText() })
     }
+
+    @Test
+    fun `editor-version ide-product process-platform and process-arch are declared fields sent once`() {
+        val event = telemetryEvent(emptyMap(), internal = false)
+
+        assertEquals("2023.3.8", event.editorVersion.orElse(null))
+        assertEquals("intellij_idea", event.ideProduct.orElse(null))
+        assertEquals("win32", event.processPlatform.orElse(null))
+        assertEquals("x64", event.processArch.orElse(null))
+        assertFalse(event.additionalProperties.keys.any { it in declaredContextKeys })
+
+        val wire = serialized(event)
+        assertContract(wire)
+        assertEquals("2023.3.8", wire.get("editor-version").asText())
+        assertEquals("intellij_idea", wire.get("ide-product").asText())
+        assertEquals("win32", wire.get("process-platform").asText())
+        assertEquals("x64", wire.get("process-arch").asText())
+    }
+
+    private companion object {
+        val declaredContextKeys = setOf("editor-version", "ide-product", "process-platform", "process-arch")
+    }
 }
