@@ -1,12 +1,8 @@
 package com.codescene.jetbrains.core.telemetry
 
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
 class TelemetryServiceLogicTest {
     @Test
@@ -64,7 +60,6 @@ class TelemetryServiceLogicTest {
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
                     ),
-                aceEnabled = true,
             )
 
         assertEquals("JetBrains/open", result?.eventName)
@@ -72,28 +67,6 @@ class TelemetryServiceLogicTest {
         assertEquals("idea", result?.ideInfo)
         assertEquals("2023.3.8", result?.editorVersion)
         assertEquals("1.0.0", result?.pluginVersion)
-    }
-
-    @Test
-    fun `non-ACE events pass when ACE is unavailable`() {
-        val result =
-            resolveTelemetryEventData(
-                consentGiven = true,
-                noticeDisplayed = true,
-                request =
-                    TelemetryRequest(
-                        editorType = "JetBrains",
-                        eventName = TelemetryEvents.MONITOR_VISIBILITY,
-                        data = mapOf("visible" to true),
-                        ideInfo = "idea",
-                        editorVersion = "2023.3.8",
-                        pluginVersion = "1.0.0",
-                    ),
-                aceEnabled = false,
-            )
-
-        assertNotNull(result)
-        assertEquals("JetBrains/${TelemetryEvents.MONITOR_VISIBILITY}", result?.eventName)
     }
 
     @Test
@@ -151,45 +124,5 @@ class TelemetryServiceLogicTest {
             )
 
         assertEquals(listOf("/repo"), result?.repositoryPaths)
-    }
-}
-
-@RunWith(Parameterized::class)
-class TelemetryServiceLogicAceEventsTest(private val eventName: String) {
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = "{0}")
-        fun data() =
-            listOf(
-                TelemetryEvents.ACE_INFO_PRESENTED,
-                TelemetryEvents.ACE_INFO_ACKNOWLEDGED,
-                TelemetryEvents.ACE_REFACTOR_REQUESTED,
-                TelemetryEvents.ACE_REFACTOR_PRESENTED,
-                TelemetryEvents.ACE_REFACTOR_APPLIED,
-                TelemetryEvents.ACE_REFACTOR_REJECTED,
-                TelemetryEvents.ACE_DIFF_SHOWN,
-                TelemetryEvents.ACE_COPY_CODE,
-            )
-    }
-
-    @Test
-    fun `ACE events are dropped when ACE is unavailable`() {
-        val result =
-            resolveTelemetryEventData(
-                consentGiven = true,
-                noticeDisplayed = true,
-                request =
-                    TelemetryRequest(
-                        editorType = "JetBrains",
-                        eventName = eventName,
-                        data = mapOf("key" to "value"),
-                        ideInfo = "idea",
-                        editorVersion = "2023.3.8",
-                        pluginVersion = "1.0.0",
-                    ),
-                aceEnabled = false,
-            )
-
-        assertNull(result)
     }
 }
