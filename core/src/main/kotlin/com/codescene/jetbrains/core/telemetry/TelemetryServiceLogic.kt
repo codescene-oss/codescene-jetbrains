@@ -1,9 +1,7 @@
 package com.codescene.jetbrains.core.telemetry
 
 import com.codescene.data.telemetry.TelemetryEvent
-import com.codescene.jetbrains.core.flag.AceAvailability
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
-import com.codescene.jetbrains.core.util.TelemetryEvents
 
 data class TelemetryRequest(
     val editorType: String,
@@ -17,18 +15,6 @@ data class TelemetryRequest(
     val defaultRepositoryPaths: List<String> = emptyList(),
 )
 
-private val aceEventNames =
-    setOf(
-        TelemetryEvents.ACE_INFO_PRESENTED,
-        TelemetryEvents.ACE_INFO_ACKNOWLEDGED,
-        TelemetryEvents.ACE_REFACTOR_REQUESTED,
-        TelemetryEvents.ACE_REFACTOR_PRESENTED,
-        TelemetryEvents.ACE_REFACTOR_APPLIED,
-        TelemetryEvents.ACE_REFACTOR_REJECTED,
-        TelemetryEvents.ACE_DIFF_SHOWN,
-        TelemetryEvents.ACE_COPY_CODE,
-    )
-
 fun telemetryAllowed(settings: CodeSceneGlobalSettings): Boolean =
     settings.telemetryConsentGiven && settings.telemetryNoticeShown
 
@@ -36,13 +22,8 @@ fun resolveTelemetryEventData(
     consentGiven: Boolean,
     noticeDisplayed: Boolean,
     request: TelemetryRequest,
-    aceEnabled: Boolean = AceAvailability.ENABLED,
 ): TelemetryEventData? {
     if (!consentGiven || !noticeDisplayed) return null
-
-    if (!aceEnabled && request.eventName in aceEventNames) {
-        return null
-    }
 
     return buildTelemetryEventData(
         editorType = request.editorType,
@@ -78,20 +59,64 @@ fun buildTelemetryEvent(
             eventData.eventName,
             eventData.userId.ifBlank { null },
             eventData.editorType,
+            eventData.editorVersion,
             eventData.pluginVersion,
+            runtime.processPlatform,
+            runtime.processArch,
             eventData.isDevMode || runtime.internal,
             eventData.sessionId,
+            eventData.ideInfo,
             eventData.repositoryPaths.ifEmpty { null },
         )
 
-    telemetryEvent.setAdditionalProperty("ide-product", eventData.ideInfo)
     telemetryEvent.setAdditionalProperty("event-time", runtime.eventTime)
-    telemetryEvent.setAdditionalProperty("process-platform", runtime.processPlatform)
-    telemetryEvent.setAdditionalProperty("process-arch", runtime.processArch)
-    telemetryEvent.setAdditionalProperty("editor-version", eventData.editorVersion)
     (kebabKeys(eventData.additionalProperties) as Map<*, *>).forEach {
         telemetryEvent.setAdditionalProperty(it.key as String, it.value)
     }
 
     return telemetryEvent
+}
+
+private val nodePlatformMarkers =
+    listOf(
+        "windows" to "win32",
+        "mac" to "darwin",
+        "darwin" to "darwin",
+        "linux" to "linux",
+        "freebsd" to "freebsd",
+        "openbsd" to "openbsd",
+        "aix" to "aix",
+        "sunos" to "sunos",
+        "solaris" to "sunos",
+    )
+
+private val nodeArchByJvmArch =
+    mapOf(
+        "amd64" to "x64",
+        "x86_64" to "x64",
+        "x64" to "x64",
+        "aarch64" to "arm64",
+        "arm64" to "arm64",
+        "x86" to "ia32",
+        "i386" to "ia32",
+        "i486" to "ia32",
+        "i586" to "ia32",
+        "i686" to "ia32",
+        "ia32" to "ia32",
+        "arm" to "arm",
+        "arm32" to "arm",
+        "armv7" to "arm",
+        "armv7l" to "arm",
+        "aarch32" to "arm",
+    )
+
+fun nodeProcessPlatform(osName: String): String {
+    val os = osName.lowercase()
+    return nodePlatformMarkers.firstOrNull { (marker, _) -> os.contains(marker) }?.second
+        ?: os.replace(" ", "_").ifEmpty { "unknown" }
+}
+
+fun nodeProcessArch(osArch: String): String {
+    val arch = osArch.lowercase()
+    return nodeArchByJvmArch[arch] ?: arch.ifEmpty { "unknown" }
 }

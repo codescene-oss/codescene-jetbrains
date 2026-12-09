@@ -9,6 +9,8 @@ import com.codescene.jetbrains.core.telemetry.TelemetryPipeline
 import com.codescene.jetbrains.core.telemetry.TelemetryPorts
 import com.codescene.jetbrains.core.telemetry.TelemetryProduct
 import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
+import com.codescene.jetbrains.core.telemetry.nodeProcessArch
+import com.codescene.jetbrains.core.telemetry.nodeProcessPlatform
 import com.codescene.jetbrains.core.telemetry.normalizeIdeName
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
@@ -93,8 +95,8 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
         override fun runtime(): TelemetryRuntimeInfo =
             TelemetryRuntimeInfo(
                 eventTime = Instant.now().toString(),
-                processPlatform = processPlatform(),
-                processArch = processArch(),
+                processPlatform = nodeProcessPlatform(System.getProperty("os.name", "")),
+                processArch = nodeProcessArch(System.getProperty("os.arch", "")),
                 internal = internalTelemetryFlag(),
             )
 
@@ -109,25 +111,6 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
             }
             return "unknown"
         }
-    }
-}
-
-private fun processPlatform(): String {
-    val os = System.getProperty("os.name", "").lowercase()
-    return when {
-        os.contains("mac") -> "darwin"
-        os.contains("win") -> "win32"
-        os.contains("nux") || os.contains("nix") || os.contains("aix") -> "linux"
-        else -> os.replace(" ", "_").ifEmpty { "unknown" }
-    }
-}
-
-private fun processArch(): String {
-    val arch = System.getProperty("os.arch", "").lowercase()
-    return when (arch) {
-        "amd64", "x86_64" -> "x64"
-        "aarch64", "arm64" -> "arm64"
-        else -> arch.ifEmpty { "unknown" }
     }
 }
 

@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.core.models.view
 
 import com.codescene.jetbrains.core.models.shared.AnalysisJob
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
 import com.codescene.jetbrains.core.models.shared.Range
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -16,7 +15,6 @@ data class HomeData( // Code Health Monitor
     val totalCount: Int? = null,
     val remainingCount: Int? = null,
     val fileDeltaData: List<FileDeltaData> = emptyList(),
-    val autoRefactor: AutoRefactorConfig = AutoRefactorConfig(),
 )
 
 @Serializable
@@ -51,22 +49,6 @@ data class ChangeDetail(
 data class FunctionFinding(
     val function: FunctionInfo,
     @SerialName("change-details") val changeDetails: List<ChangeDetail>,
-    @SerialName("refactorable-fn") val functionToRefactor: FunctionToRefactor? = null,
-)
-
-@Serializable
-data class FunctionToRefactor(
-    val body: String,
-    val name: String,
-    @SerialName("file-type") val fileType: String,
-    @SerialName("function-type") val functionType: String? = null,
-    @SerialName("refactoring-targets") val refactoringTargets: List<RefactoringTarget>,
-)
-
-@Serializable
-data class RefactoringTarget(
-    val line: Int,
-    val category: String,
 )
 
 @Serializable

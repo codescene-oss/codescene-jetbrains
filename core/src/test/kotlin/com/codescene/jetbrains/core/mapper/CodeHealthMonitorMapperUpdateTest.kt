@@ -1,12 +1,9 @@
 package com.codescene.jetbrains.core.mapper
 
 import com.codescene.data.delta.Delta
-import com.codescene.data.delta.FunctionFinding as DeltaFunctionFinding
 import com.codescene.jetbrains.core.cli.ReviewProgressNotice
 import com.codescene.jetbrains.core.delta.DeltaCacheItem
 import com.codescene.jetbrains.core.models.CwfMessage
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
-import com.codescene.jetbrains.core.models.view.FunctionToRefactor
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
@@ -17,9 +14,7 @@ import org.junit.Test
 
 class CodeHealthMonitorMapperUpdateTest {
     private val mapper = CodeHealthMonitorMapper()
-    private val autoRefactorConfig = AutoRefactorConfig()
-    private val defaultFeatureFlags = listOf("jobs", "ace-status-indicator")
-    private val noRefactorResolver: (String, String, DeltaFunctionFinding) -> FunctionToRefactor? = { _, _, _ -> null }
+    private val defaultFeatureFlags = listOf("jobs")
     private val repoRoot = "/repo"
 
     private fun createDelta(scoreChange: Double = 0.0): Delta {
@@ -49,8 +44,6 @@ class CodeHealthMonitorMapperUpdateTest {
             mapper.toMessage(
                 deltaResults = emptyList(),
                 monitorAnalysis = monitorAnalysis,
-                functionToRefactorResolver = noRefactorResolver,
-                autoRefactorConfig = autoRefactorConfig,
                 featureFlags = defaultFeatureFlags,
                 devmode = true,
             )
@@ -68,13 +61,13 @@ class CodeHealthMonitorMapperUpdateTest {
         val result =
             mapper.buildUpdate(
                 deltaResults = listOf("file.kt" to createCacheItem(delta)),
-                runningPaths = listOf(mainPath),
-                progress = ReviewProgressNotice(count = 0, done = 0, files = emptyList()),
-                repoRoots = listOf(repoRoot),
-                candidatePaths = listOf(mainPath),
-                windows = false,
-                functionToRefactorResolver = noRefactorResolver,
-                autoRefactorConfig = autoRefactorConfig,
+                monitorAnalysis =
+                    buildMonitorAnalysis(
+                        runningPaths = listOf(mainPath),
+                        progress = ReviewProgressNotice(count = 0, done = 0, files = emptyList()),
+                        candidatePaths = listOf(mainPath),
+                        scope = MonitorPathScope(repoRoots = listOf(repoRoot), windows = false),
+                    ),
                 featureFlags = defaultFeatureFlags,
                 devmode = true,
             )

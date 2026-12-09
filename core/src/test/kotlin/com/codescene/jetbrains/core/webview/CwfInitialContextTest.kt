@@ -2,10 +2,7 @@ package com.codescene.jetbrains.core.webview
 
 import com.codescene.jetbrains.core.models.CwfData
 import com.codescene.jetbrains.core.models.View
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
 import com.codescene.jetbrains.core.models.shared.FileMetaType
-import com.codescene.jetbrains.core.models.view.AceAcknowledgeData
-import com.codescene.jetbrains.core.models.view.AceData
 import com.codescene.jetbrains.core.models.view.DocsData
 import com.codescene.jetbrains.core.models.view.HomeData
 import kotlinx.serialization.json.Json
@@ -106,46 +103,5 @@ class CwfInitialContextTest {
         assertEquals(true, (parsedPro["pro"] as kotlinx.serialization.json.JsonPrimitive).content.toBoolean())
         assertEquals(false, (parsedNotPro["pro"] as kotlinx.serialization.json.JsonPrimitive).content.toBoolean())
         assertEquals(true, (parsedDevmode["devmode"] as kotlinx.serialization.json.JsonPrimitive).content.toBoolean())
-    }
-
-    @Test
-    fun `encodeInitialContext for AceData uses the ace view`() {
-        val aceData =
-            AceData(
-                fileData = FileMetaType(fileName = "Main.kt", fn = null),
-                aceResultData = null,
-                isStale = false,
-                loading = true,
-            )
-        val expected =
-            json.encodeToString(
-                CwfData.serializer(AceData.serializer()),
-                CwfData(view = "ace", pro = false, devmode = true, data = aceData),
-            )
-
-        assertEquals(expected, encodeInitialContext(aceData, AceData.serializer(), View.ACE, false, true))
-    }
-
-    @Test
-    fun `encodeInitialContext for AceAcknowledgeData uses the acknowledge view`() {
-        val ackData = AceAcknowledgeData(fileData = null, autoRefactor = AutoRefactorConfig(activated = true))
-        val expected =
-            json.encodeToString(
-                CwfData.serializer(AceAcknowledgeData.serializer()),
-                CwfData(view = View.ACE_ACKNOWLEDGE.value, pro = true, devmode = false, data = ackData),
-            )
-
-        val result = encodeInitialContext(ackData, AceAcknowledgeData.serializer(), View.ACE_ACKNOWLEDGE, true, false)
-
-        assertEquals(expected, result)
-    }
-
-    @Test
-    fun `encodeInitialContext returns empty object when ace views get the wrong data type`() {
-        assertEquals("{}", encodeInitialContext(HomeData(), AceData.serializer(), View.ACE, true, false))
-        assertEquals(
-            "{}",
-            encodeInitialContext(HomeData(), AceAcknowledgeData.serializer(), View.ACE_ACKNOWLEDGE, true, false),
-        )
     }
 }

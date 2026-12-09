@@ -28,9 +28,6 @@ class IdeServerFixture(
         mapOf(
             "cs-ide/review" to { id, _ -> replyReview(id) },
             "cs-ide/delta" to { id, _ -> reply(id, if (deltaResultNull) null else DELTA) },
-            "cs-ide/preflight" to { id, _ -> reply(id, PREFLIGHT) },
-            "cs-ide/fns-to-refactor" to { id, params -> replyFnsToRefactor(id, params) },
-            "cs-ide/refactor" to { id, _ -> reply(id, REFACTOR_RESPONSE) },
             "cs-ide/telemetry" to { id, _ -> reply(id, mapOf("status" to 202)) },
             "cs-ide/device-id" to { id, _ -> reply(id, mapOf("deviceId" to "device-42")) },
         )
@@ -77,14 +74,6 @@ class IdeServerFixture(
     private fun replyReview(id: JsonNode?) {
         val error = reviewErrorMessage
         if (error != null) replyError(id, error) else reply(id, REVIEW)
-    }
-
-    private fun replyFnsToRefactor(
-        id: JsonNode?,
-        params: JsonNode,
-    ) {
-        val fileName = RpcJson.text(params, "fileName", "file-name")
-        if (fileName.isNullOrBlank()) replyError(id, "Missing file-name") else reply(id, listOf(FN_TO_REFACTOR))
     }
 
     private fun reply(
@@ -139,42 +128,6 @@ class IdeServerFixture(
                 "oldScore" to 10,
                 "newScore" to 9.68,
                 "scoreChange" to -0.32,
-            )
-
-        val PREFLIGHT =
-            mapOf(
-                "version" to 2,
-                "fileTypes" to listOf("ts"),
-                "languageCommon" to mapOf("maxInputLoc" to 100, "codeSmells" to listOf("Complex Method")),
-            )
-
-        val FN_TO_REFACTOR =
-            mapOf(
-                "body" to "function f() {}",
-                "name" to "f",
-                "fileType" to "TypeScript",
-                "functionType" to "Function",
-                "range" to mapOf("startLine" to 1, "startColumn" to 1, "endLine" to 1, "endColumn" to 16),
-                "refactoringTargets" to listOf(mapOf("category" to "Complex Method", "line" to 1)),
-            )
-
-        val REFACTOR_RESPONSE =
-            mapOf(
-                "code" to "function f() {}",
-                "confidence" to
-                    mapOf(
-                        "level" to 1,
-                        "title" to "High confidence",
-                        "recommendedAction" to mapOf("description" to "Apply", "details" to "Safe change"),
-                        "reviewHeader" to "Review",
-                    ),
-                "reasons" to emptyList<Any>(),
-                "refactoringProperties" to
-                    mapOf(
-                        "addedCodeSmells" to emptyList<Any>(),
-                        "removedCodeSmells" to listOf("Complex Method"),
-                    ),
-                "traceId" to "trace-1",
             )
     }
 }

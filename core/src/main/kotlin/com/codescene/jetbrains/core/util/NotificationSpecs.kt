@@ -22,7 +22,7 @@ fun NotificationSpec.toActionSpecs(): List<NotificationActionSpec> =
             labelKey =
                 when (actionId) {
                     NotificationActionId.OPEN_SETTINGS -> "openSettingsButton"
-                    NotificationActionId.DISMISS -> "dismissRefactoringResult"
+                    NotificationActionId.DISMISS -> "dismissButton"
                 },
         )
     }

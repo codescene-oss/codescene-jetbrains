@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.benchmarks
 
 import com.codescene.ExtensionAPI.CacheParams
-import com.codescene.ExtensionAPI.CodeParams
 import com.codescene.ExtensionAPI.ReviewParams
 import com.codescene.data.delta.Delta
 import com.codescene.data.review.Review
@@ -34,9 +33,6 @@ class BenchmarkEnvironment {
             code,
             repoRoot.toString(),
         )
-
-    fun codeParams(suffix: String): CodeParams =
-        CodeParams(BenchmarkInputs.complexKotlinCode, currentReviewPath(suffix))
 
     fun close() {
         tempRoots.asReversed().forEach { root ->

@@ -2,7 +2,6 @@ package com.codescene.jetbrains.platform.settings
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.contracts.ISettingsProvider
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.settings.SettingsStateManager
 import com.codescene.jetbrains.core.util.isAceTokenConfigured
@@ -68,14 +67,6 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
         ApplicationManager.getApplication().invokeLater {
             ApplicationManager.getApplication().saveSettings()
         }
-    }
-
-    override fun updateAceStatus(status: AceStatus) {
-        stateManager.updateAceStatus(status)
-    }
-
-    override fun updateAceAcknowledged(acknowledged: Boolean) {
-        stateManager.updateAceAcknowledged(acknowledged)
     }
 
     override fun updateSignInNudgeDismissed(dismissed: Boolean) {

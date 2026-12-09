@@ -1,6 +1,5 @@
 package com.codescene.jetbrains.platform.di
 
-import com.codescene.jetbrains.core.contracts.IAceRefactorableFunctionsCache
 import com.codescene.jetbrains.core.contracts.IDeltaCacheService
 import com.codescene.jetbrains.core.contracts.IFileSystem
 import com.codescene.jetbrains.core.contracts.IGitService
@@ -11,7 +10,6 @@ import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.platform.delta.PlatformDeltaCacheService
 import com.codescene.jetbrains.platform.git.Git4IdeaGitService
 import com.codescene.jetbrains.platform.progress.IntelliJProgressService
-import com.codescene.jetbrains.platform.review.PlatformAceRefactorableFunctionsCacheService
 import com.codescene.jetbrains.platform.review.PlatformCliCacheService
 import com.codescene.jetbrains.platform.review.PlatformReviewCacheService
 import com.intellij.openapi.components.Service
@@ -35,9 +33,6 @@ class CodeSceneProjectServiceProvider(
     val reviewCacheService: IReviewCacheService by lazy { project.service<PlatformReviewCacheService>() }
     val cliCacheService: PlatformCliCacheService by lazy { project.service<PlatformCliCacheService>() }
     val deltaCacheService: IDeltaCacheService by lazy { project.service<PlatformDeltaCacheService>() }
-    val aceRefactorableFunctionsCache: IAceRefactorableFunctionsCache by lazy {
-        project.service<PlatformAceRefactorableFunctionsCacheService>()
-    }
     val progressService: IProgressService by lazy { project.service<IntelliJProgressService>() }
 
     companion object {

@@ -5,10 +5,6 @@ import com.codescene.jetbrains.core.auth.INACTIVE_SNAPSHOT
 import com.codescene.jetbrains.core.auth.injectIntoContext
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.models.View
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
-import com.codescene.jetbrains.core.models.shared.FileMetaType
-import com.codescene.jetbrains.core.models.view.AceAcknowledgeData
-import com.codescene.jetbrains.core.models.view.AceData
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
@@ -91,22 +87,5 @@ class WebViewInitializerTest {
         every { authService.snapshot() } returns activeSnapshot
 
         assertEquals("{}", WebViewInitializer(project).getInitialContext(View.DOCS))
-    }
-
-    @Test
-    fun `ace views encode their initial data with the matching view name`() {
-        every { authService.snapshot() } returns INACTIVE_SNAPSHOT
-        val fileData = FileMetaType(fileName = "Main.kt", fn = null)
-        val aceData = AceData(fileData = fileData, aceResultData = null, isStale = false, loading = true)
-        val ackData = AceAcknowledgeData(fileData = fileData, autoRefactor = AutoRefactorConfig())
-        val initializer = WebViewInitializer(project)
-
-        val ace = RpcJson.mapper.readTree(initializer.getInitialContext(View.ACE, aceData))
-        val ack = RpcJson.mapper.readTree(initializer.getInitialContext(View.ACE_ACKNOWLEDGE, ackData))
-
-        assertEquals("ace", ace.get("view").asText())
-        assertTrue(ace.get("data").get("loading").asBoolean())
-        assertEquals(View.ACE_ACKNOWLEDGE.value, ack.get("view").asText())
-        assertEquals("Main.kt", ack.get("data").get("fileData").get("fileName").asText())
     }
 }

@@ -61,27 +61,6 @@ class AuthPayloadTest {
     }
 
     @Test
-    fun `ace-credential is absent from webview status`() {
-        val status =
-            RpcJson.objectNode().apply {
-                put("state", "signed-in")
-                put("ace-credential", true)
-            }
-        val snapshot =
-            INACTIVE_SNAPSHOT.copy(
-                active = true,
-                status = status,
-            )
-
-        val payload = authPayload(snapshot)
-
-        assertNotNull(payload)
-        val statusNode = payload!!.get("status")
-        assertFalse("ace-credential should be removed", statusNode.has("ace-credential"))
-        assertTrue("state should be present", statusNode.has("state"))
-    }
-
-    @Test
     fun `repo serialises as path and name`() {
         val status =
             RpcJson.objectNode().apply {

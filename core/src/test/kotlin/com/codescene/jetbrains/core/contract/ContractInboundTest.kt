@@ -1,27 +1,20 @@
 package com.codescene.jetbrains.core.contract
 
-import com.codescene.data.ace.FnToRefactor
 import com.codescene.data.delta.Delta
-import com.codescene.data.delta.FunctionFinding
 import com.codescene.data.review.Review
 import com.codescene.jetbrains.core.delta.DeltaCacheItem
 import com.codescene.jetbrains.core.mapper.CodeHealthMonitorMapper
 import com.codescene.jetbrains.core.mapper.MonitorAnalysis
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
 import com.codescene.jetbrains.core.models.shared.Fn
 import com.codescene.jetbrains.core.models.shared.Range
 import com.codescene.jetbrains.core.models.view.DeltaForFile
-import com.codescene.jetbrains.core.models.view.FunctionToRefactor
 import com.codescene.jetbrains.core.util.resolveCodeHealthDescription
-import com.codescene.jetbrains.core.util.resolveFunctionToRefactor
-import com.codescene.jetbrains.core.util.toFunctionToRefactor
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,51 +51,22 @@ class ContractInboundTest {
 
     private fun delta(fixture: JsonNode): Delta = jackson.treeToValue(fixture, Delta::class.java)
 
-    private fun fnToRefactor(fixture: JsonNode): FnToRefactor = jackson.treeToValue(fixture, FnToRefactor::class.java)
-
     private fun <T> entityForm(
         serializer: KSerializer<T>,
         value: T,
     ): JsonNode = json(entityJson.encodeToString(serializer, value))
 
-    private fun mappedDelta(
-        delta: Delta,
-        resolver: (String, String, FunctionFinding) -> FunctionToRefactor? = { _, _, _ -> null },
-    ): DeltaForFile =
+    private fun mappedDelta(delta: Delta): DeltaForFile =
         monitorMapper
             .toCwfData(
                 deltaResults = listOf("file.js" to DeltaCacheItem("head", "current", delta)),
                 monitorAnalysis = MonitorAnalysis(emptyList(), "idle", null, 0),
-                functionToRefactorResolver = resolver,
-                autoRefactorConfig = AutoRefactorConfig(),
                 featureFlags = emptyList(),
                 devmode = false,
             ).data!!
             .fileDeltaData
             .single()
             .delta
-
-    // The CLI's FnToRefactor has no entity fixtures in the bundle, so these are built from the published
-    // schema (ace/fn-to-refactor.json): required fields only, and every optional field.
-    private fun fnToRefactorFixture(variant: String): ObjectNode {
-        val base =
-            json(
-                """
-                {
-                  "name": "fakeFunction",
-                  "range": { "start-line": 3, "start-column": 1, "end-line": 9, "end-column": 2 },
-                  "body": "function fakeFunction() {}",
-                  "file-type": "js",
-                  "refactoring-targets": [{ "category": "Complex Method", "line": 3 }]
-                }
-                """,
-            ) as ObjectNode
-        if (variant == "full") {
-            base.put("function-type", "function")
-            base.put("nippy-b64", "ZmFrZS1uaXBweQ==")
-        }
-        return base.also { bundle.assertValid("ace/fn-to-refactor.json", "FnToRefactor", it) }
-    }
 
     @Test
     fun `review fixtures keep their fields through the protocol class`() {
@@ -217,79 +181,6 @@ class ContractInboundTest {
 
         assertEquals("9.5 → n/a", description)
         assertNull(mappedDelta(delta).newScore)
-    }
-
-    @Test
-    fun `function to refactor entities keep their fields through FunctionToRefactorUtils`() {
-        val undeclaredInView = setOf("range", "nippy-b64")
-        listOf("minimal", "full").forEach { variant ->
-            val fixture = fnToRefactorFixture(variant)
-
-            val protocolForm = jackson.valueToTree<JsonNode>(fnToRefactor(fixture))
-            bundle.assertValid("ace/fn-to-refactor.json", "FnToRefactor", protocolForm)
-            ContractBundle.assertDeclaredFieldsMatch(fixture, protocolForm)
-
-            val mapped = fnToRefactor(fixture).toFunctionToRefactor()
-            val viewForm = entityForm(FunctionToRefactor.serializer(), mapped)
-            ContractBundle.assertKebabKeys(viewForm)
-            ContractBundle.assertDeclaredFieldsMatch(fixture, viewForm, undeclaredInView)
-        }
-    }
-
-    @Test
-    fun `a function to refactor without function-type maps without an invented empty string`() {
-        val fn = fnToRefactor(fnToRefactorFixture("minimal"))
-        assertFalse(fn.functionType.isPresent)
-
-        val mapped = fn.toFunctionToRefactor()
-
-        assertNull(mapped.functionType)
-        assertFalse(entityForm(FunctionToRefactor.serializer(), mapped).has("function-type"))
-        assertEquals("function", fnToRefactor(fnToRefactorFixture("full")).toFunctionToRefactor().functionType)
-    }
-
-    @Test
-    fun `a function finding resolves to the candidate with the same name and range`() {
-        val candidate = fnToRefactor(fnToRefactorFixture("full"))
-        val finding = delta(fixture("delta", "full")).functionLevelFindings.single()
-
-        val resolved = resolveFunctionToRefactor(listOf(candidate), finding)
-
-        assertNotNull(resolved)
-        assertEquals("fakeFunction", resolved!!.name)
-        assertEquals("function", resolved.functionType)
-    }
-
-    @Test
-    fun `the mapper puts the resolved function to refactor on the matching finding only`() {
-        val candidates = listOf(fnToRefactor(fnToRefactorFixture("full")))
-        val resolver = {
-                _: String,
-                _: String,
-                finding: FunctionFinding,
-            ->
-            resolveFunctionToRefactor(candidates, finding)
-        }
-
-        val withRange = mappedDelta(delta(fixture("delta", "full")), resolver)
-        val withoutRange = mappedDelta(delta(fixture("delta", "minimal")), resolver)
-
-        assertNotNull(withRange.functionLevelFindings.single().functionToRefactor)
-        assertNull(withoutRange.functionLevelFindings.single().functionToRefactor)
-    }
-
-    @Test
-    fun `a function finding with no range resolves to no function to refactor`() {
-        val finding = delta(fixture("delta", "minimal")).functionLevelFindings.single()
-        assertFalse(finding.function.range.isPresent)
-        val sameName = fnToRefactor(fnToRefactorFixture("full"))
-        val rangeWithoutLines = fnToRefactor(fnToRefactorFixture("full").also { it.set<JsonNode>("range", json("{}")) })
-        val noRange = fnToRefactor(fnToRefactorFixture("full").also { it.remove("range") })
-
-        assertNull(resolveFunctionToRefactor(listOf(sameName), finding))
-        // null == null must not count as a match between an absent range and a candidate without lines.
-        assertNull(resolveFunctionToRefactor(listOf(rangeWithoutLines), finding))
-        assertNull(resolveFunctionToRefactor(listOf(noRange), finding))
     }
 
     @Test

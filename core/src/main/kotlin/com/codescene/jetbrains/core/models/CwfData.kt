@@ -5,10 +5,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 enum class View(val value: String) {
-    ACE("ace"),
     HOME("home"),
     DOCS("docs"),
-    ACE_ACKNOWLEDGE("aceAcknowledge"),
 }
 
 /**
