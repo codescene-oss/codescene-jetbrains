@@ -18,12 +18,12 @@ import kotlin.properties.Delegates
 class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
     private val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
     private val settings = settingsStore.currentState()
-    private var aceAuthToken by Delegates.observable("") { _, _, _ -> }
-    private var aceAuthTokenField: JPasswordField? = null
-    private var originalAceAuthToken = ""
+    private var authToken by Delegates.observable("") { _, _, _ -> }
+    private var authTokenField: JPasswordField? = null
+    private var originalAuthToken = ""
 
     override fun createPanel(): DialogPanel {
-        loadAceAuthTokenAsync()
+        loadAuthTokenAsync()
         return panel {
             row {
                 checkBox(UiLabelsBundle.message("enableCodeLenses"))
@@ -32,13 +32,13 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
             }
 
             groupRowsRange(UiLabelsBundle.message("cloudConnection")) {
-                row(UiLabelsBundle.message("aceAuthToken")) {
+                row(UiLabelsBundle.message("authToken")) {
                     passwordField()
                         .align(Align.FILL)
                         .resizableColumn()
-                        .comment(UiLabelsBundle.message("aceAuthTokenComment"))
-                        .bindText(::aceAuthToken)
-                        .also { aceAuthTokenField = it.component }
+                        .comment(UiLabelsBundle.message("authTokenComment"))
+                        .bindText(::authToken)
+                        .also { authTokenField = it.component }
                 }
 
                 row(UiLabelsBundle.message("signInServerUrl")) {
@@ -85,27 +85,27 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
     }
 
     override fun reset() {
-        loadAceAuthTokenAsync()
+        loadAuthTokenAsync()
         super.reset()
     }
 
-    private fun loadAceAuthTokenAsync() {
+    private fun loadAuthTokenAsync() {
         ApplicationManager.getApplication().executeOnPooledThread {
-            val token = settingsStore.getAceAuthToken()
+            val token = settingsStore.getAuthToken()
             ApplicationManager.getApplication().invokeLater {
-                aceAuthToken = token
-                originalAceAuthToken = token
-                aceAuthTokenField?.text = token
+                authToken = token
+                originalAuthToken = token
+                authTokenField?.text = token
             }
         }
     }
 
     override fun apply() {
         val previousState = settings.copy()
-        val previousToken = originalAceAuthToken
+        val previousToken = originalAuthToken
         super.apply()
-        settingsStore.setAceAuthToken(aceAuthToken)
-        originalAceAuthToken = aceAuthToken
+        settingsStore.setAuthToken(authToken)
+        originalAuthToken = authToken
         settingsStore.notifyIfStateChanged(previousState, previousToken)
     }
 }
