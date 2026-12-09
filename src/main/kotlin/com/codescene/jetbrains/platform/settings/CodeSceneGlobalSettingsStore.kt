@@ -4,7 +4,7 @@ import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.contracts.ISettingsProvider
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.settings.SettingsStateManager
-import com.codescene.jetbrains.core.util.isAceTokenConfigured
+import com.codescene.jetbrains.core.util.isAuthTokenConfigured
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
@@ -25,18 +25,18 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
         }
 
     override fun loadState(state: CodeSceneGlobalSettingsPersisted) {
-        val legacyToken = state.aceAuthToken.takeIf { isAceTokenConfigured(it) }
+        val legacyToken = state.aceAuthToken.takeIf { isAuthTokenConfigured(it) }
         val tokenConfigured = state.aceTokenConfigured || legacyToken != null
-        stateManager.loadState(state.toCore().copy(aceTokenConfigured = tokenConfigured))
+        stateManager.loadState(state.toCore().copy(authTokenConfigured = tokenConfigured))
         if (legacyToken != null) {
-            migrateLegacyAceAuthToken(legacyToken)
+            migrateLegacyAuthToken(legacyToken)
         }
     }
 
-    private fun migrateLegacyAceAuthToken(legacyToken: String) {
+    private fun migrateLegacyAuthToken(legacyToken: String) {
         ApplicationManager.getApplication().executeOnPooledThread {
-            AceAuthTokenStore.setToken(legacyToken)
-            stateManager.updateAceTokenConfigured(true)
+            AuthTokenStore.setToken(legacyToken)
+            stateManager.updateAuthTokenConfigured(true)
             ApplicationManager.getApplication().invokeLater {
                 ApplicationManager.getApplication().saveSettings()
             }
@@ -45,11 +45,11 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
 
     override fun currentState(): CodeSceneGlobalSettings = stateManager.currentState()
 
-    override fun getAceAuthToken(): String = AceAuthTokenStore.getToken()
+    override fun getAuthToken(): String = AuthTokenStore.getToken()
 
-    override fun setAceAuthToken(token: String) {
-        AceAuthTokenStore.setToken(token)
-        stateManager.updateAceTokenConfigured(isAceTokenConfigured(token))
+    override fun setAuthToken(token: String) {
+        AuthTokenStore.setToken(token)
+        stateManager.updateAuthTokenConfigured(isAuthTokenConfigured(token))
         ApplicationManager.getApplication().invokeLater {
             ApplicationManager.getApplication().saveSettings()
         }
@@ -86,9 +86,9 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
 
     fun notifyIfStateChanged(
         oldState: CodeSceneGlobalSettings,
-        previousAceAuthToken: String? = null,
+        previousAuthToken: String? = null,
     ) {
-        val tokenChanged = previousAceAuthToken != null && previousAceAuthToken != getAceAuthToken()
+        val tokenChanged = previousAuthToken != null && previousAuthToken != getAuthToken()
         stateManager.notifyIfStateChanged(oldState, tokenChanged)
     }
 

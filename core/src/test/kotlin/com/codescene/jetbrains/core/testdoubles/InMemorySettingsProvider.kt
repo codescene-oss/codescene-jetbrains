@@ -2,19 +2,19 @@ package com.codescene.jetbrains.core.testdoubles
 
 import com.codescene.jetbrains.core.contracts.ISettingsProvider
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
-import com.codescene.jetbrains.core.util.isAceTokenConfigured
+import com.codescene.jetbrains.core.util.isAuthTokenConfigured
 
 class InMemorySettingsProvider(
     private var settings: CodeSceneGlobalSettings = CodeSceneGlobalSettings(),
-    private var aceAuthToken: String = "",
+    private var authToken: String = "",
 ) : ISettingsProvider {
     override fun currentState(): CodeSceneGlobalSettings = settings
 
-    override fun getAceAuthToken(): String = aceAuthToken
+    override fun getAuthToken(): String = authToken
 
-    override fun setAceAuthToken(token: String) {
-        aceAuthToken = token
-        settings = settings.copy(aceTokenConfigured = isAceTokenConfigured(token))
+    override fun setAuthToken(token: String) {
+        authToken = token
+        settings = settings.copy(authTokenConfigured = isAuthTokenConfigured(token))
     }
 
     override fun updateTelemetryConsent(hasAccepted: Boolean) {

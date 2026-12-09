@@ -106,17 +106,17 @@ class SettingsStateManagerTest {
     }
 
     @Test
-    fun `updateAceTokenConfigured notifies listeners and updates state`() {
-        assertFalse(manager.getState().aceTokenConfigured)
+    fun `updateAuthTokenConfigured notifies listeners and updates state`() {
+        assertFalse(manager.getState().authTokenConfigured)
 
-        manager.updateAceTokenConfigured(true)
+        manager.updateAuthTokenConfigured(true)
 
-        assertTrue(manager.getState().aceTokenConfigured)
+        assertTrue(manager.getState().authTokenConfigured)
         verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
 
-        manager.updateAceTokenConfigured(false)
+        manager.updateAuthTokenConfigured(false)
 
-        assertFalse(manager.getState().aceTokenConfigured)
+        assertFalse(manager.getState().authTokenConfigured)
         verify(exactly = 2) { listener.onSettingsChanged(any(), any(), any()) }
     }
 

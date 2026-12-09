@@ -10,6 +10,9 @@ class CodeSceneGlobalSettingsPersisted {
     var telemetryConsentGiven: Boolean = true
     var telemetryNoticeShown: Boolean = false
     var enableCodeLenses: Boolean = true
+
+    // aceAuthToken / aceTokenConfigured are serialized keys in codescene-settings.xml, kept for
+    // compatibility with existing installs (aceAuthToken is only read for the legacy token migration).
     var aceAuthToken: String = ""
     var aceTokenConfigured: Boolean = false
     var codeHealthMonitorEnabled: Boolean = true
@@ -27,7 +30,7 @@ fun CodeSceneGlobalSettingsPersisted.toCore(): CodeSceneGlobalSettings =
         telemetryConsentGiven = telemetryConsentGiven,
         telemetryNoticeShown = telemetryNoticeShown,
         enableCodeLenses = enableCodeLenses,
-        aceTokenConfigured = aceTokenConfigured,
+        authTokenConfigured = aceTokenConfigured,
         codeHealthMonitorEnabled = codeHealthMonitorEnabled,
         monitorTreeSortOption = monitorTreeSortOption,
         signInEnabled = signInEnabled,
@@ -43,7 +46,7 @@ fun CodeSceneGlobalSettings.toPersisted(): CodeSceneGlobalSettingsPersisted =
         persisted.telemetryConsentGiven = telemetryConsentGiven
         persisted.telemetryNoticeShown = telemetryNoticeShown
         persisted.enableCodeLenses = enableCodeLenses
-        persisted.aceTokenConfigured = aceTokenConfigured
+        persisted.aceTokenConfigured = authTokenConfigured
         persisted.codeHealthMonitorEnabled = codeHealthMonitorEnabled
         persisted.monitorTreeSortOption = monitorTreeSortOption
         persisted.signInEnabled = signInEnabled

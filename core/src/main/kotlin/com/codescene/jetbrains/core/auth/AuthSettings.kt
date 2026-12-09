@@ -26,6 +26,6 @@ fun isAuthSettingsChange(
 ): Boolean {
     return old.signInEnabled != new.signInEnabled ||
         old.signInServerUrl != new.signInServerUrl ||
-        old.aceTokenConfigured != new.aceTokenConfigured ||
+        old.authTokenConfigured != new.authTokenConfigured ||
         tokenChanged
 }
