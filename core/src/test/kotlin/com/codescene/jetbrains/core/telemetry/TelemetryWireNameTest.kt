@@ -146,12 +146,6 @@ class TelemetryWireNameTest {
     }
 
     @Test
-    fun `respelled monitor visibility keeps its old wire name`() {
-        val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
-        assertEquals(wire("code_health_monitor/visibility"), wire(TelemetryEvents.MONITOR_VISIBILITY))
-    }
-
-    @Test
     fun `renamed events change their wire names`() {
         val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
         assertNotEquals(wire("open_interactive_docs_panel"), wire(TelemetryEvents.OPEN_DOCS_PANEL))

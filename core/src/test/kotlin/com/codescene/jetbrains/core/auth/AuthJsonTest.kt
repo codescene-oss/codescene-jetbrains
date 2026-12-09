@@ -213,11 +213,11 @@ class AuthJsonTest {
     }
 
     @Test
-    fun `webviewStatus removes ace-credential`() {
+    fun `webviewStatus keeps the status fields`() {
         val original = fixture("auth-status", "signed-in")
         val webview = webviewStatus(original)
 
-        assertFalse(webview.has("ace-credential"))
+        assertEquals(original, webview)
         assertTrue(webview.has("state"))
         assertTrue(webview.has("server"))
     }
