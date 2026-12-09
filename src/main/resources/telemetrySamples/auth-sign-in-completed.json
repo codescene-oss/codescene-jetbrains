@@ -1,12 +1,12 @@
 {
   "event-name" : "jetbrains/auth/sign-in-completed",
   "editor-type" : "jetbrains",
+  "editor-version" : "2024.3.7",
   "extension-version" : "0.7.0",
+  "process-platform" : "win32",
+  "process-arch" : "x64",
   "internal" : false,
   "session-id" : "00000000-0000-4000-8000-000000000000",
   "ide-product" : "intellij_idea",
-  "event-time" : "2026-12-02T10:00:00Z",
-  "process-platform" : "win32",
-  "process-arch" : "x64",
-  "editor-version" : "2024.3.7"
+  "event-time" : "2026-12-02T10:00:00Z"
 }
