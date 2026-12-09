@@ -19,7 +19,7 @@ import org.junit.Test
 
 class CodeHealthMonitorMapperTest {
     private val mapper = CodeHealthMonitorMapper()
-    private val defaultFeatureFlags = listOf("ace-status-indicator")
+    private val defaultFeatureFlags = emptyList<String>()
     private val emptyDeltaResults = emptyList<Pair<String, DeltaCacheItem>>()
     private val idleAnalysis = MonitorAnalysis(emptyList(), "idle", null, 0)
     private val repoRoot = "/repo"

@@ -14,7 +14,7 @@ import org.junit.Test
 
 class CodeHealthMonitorMapperUpdateTest {
     private val mapper = CodeHealthMonitorMapper()
-    private val defaultFeatureFlags = listOf("jobs", "ace-status-indicator")
+    private val defaultFeatureFlags = listOf("jobs")
     private val repoRoot = "/repo"
 
     private fun createDelta(scoreChange: Double = 0.0): Delta {

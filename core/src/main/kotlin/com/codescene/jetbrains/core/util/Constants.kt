@@ -15,7 +15,6 @@ object Constants {
     const val CODE_HEALTH_URL = "${DOCUMENTATION_URL}guides/technical/code-health.html"
     const val TERMS_AND_CONDITIONS_URL = "$CODESCENE_URL/policies"
     const val CONTACT_URL = "$CODESCENE_URL/company/contact-us"
-    const val CONTACT_US_ABOUT_ACE_URL = "${CODESCENE_URL}/contact-us-about-codescene-ace"
     const val FREE_TRIAL_URL =
         "$CODESCENE_URL/product/free-trial" +
             "?trial-experiment-variant=free_trial_landing_page_with_form"

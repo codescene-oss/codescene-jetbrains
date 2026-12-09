@@ -30,7 +30,7 @@ class NotificationSpecsTest {
         assertEquals(
             listOf(
                 NotificationActionSpec(NotificationActionId.OPEN_SETTINGS, "openSettingsButton"),
-                NotificationActionSpec(NotificationActionId.DISMISS, "dismissRefactoringResult"),
+                NotificationActionSpec(NotificationActionId.DISMISS, "dismissButton"),
             ),
             result,
         )
