@@ -6,19 +6,10 @@ enum class LifecycleMessages(val value: String) {
 }
 
 enum class PanelMessages(val value: String) {
-    APPLY("apply"),
-    CANCEL("cancel"),
-    CLOSE("close"),
-    RETRY("retry"),
-    REJECT("reject"),
-    COPY_CODE("copyCode"),
-    ACKNOWLEDGED("acknowledged"),
     OPEN_DOCS_FOR_FUNCTION("open-docs-for-function"),
-    REQUEST_AND_PRESENT_REFACTORING("request-and-present-refactoring"),
 }
 
 enum class EditorMessages(val value: String) {
-    SHOW_DIFF("showDiff"),
     OPEN_LINK("open-link"), // Custom message appended on script initialization,
     OPEN_SETTINGS("open-settings"),
     GOTO_FUNCTION_LOCATION("goto-function-location"),
@@ -53,4 +44,13 @@ enum class UnsupportedMessages(val value: String) {
     START_ANALYSIS("start-analysis"),
     GOAL_WORK_SESSION_START("goal-work-session-start"),
     FIX_GOAL("fix-goal"),
+    APPLY("apply"),
+    CANCEL("cancel"),
+    CLOSE("close"),
+    RETRY("retry"),
+    REJECT("reject"),
+    COPY_CODE("copyCode"),
+    ACKNOWLEDGED("acknowledged"),
+    REQUEST_AND_PRESENT_REFACTORING("request-and-present-refactoring"),
+    SHOW_DIFF("showDiff"),
 }

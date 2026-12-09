@@ -11,15 +11,6 @@ object TelemetryEvents {
 
     const val MONITOR_VISIBILITY = "code-health-monitor/visibility"
 
-    const val ACE_INFO_PRESENTED = "ace_info/presented"
-    const val ACE_INFO_ACKNOWLEDGED = "ace_info/acknowledged"
-    const val ACE_REFACTOR_REQUESTED = "refactor/requested"
-    const val ACE_REFACTOR_PRESENTED = "refactor/presented"
-    const val ACE_REFACTOR_APPLIED = "refactor/applied"
-    const val ACE_REFACTOR_REJECTED = "refactor/rejected"
-    const val ACE_DIFF_SHOWN = "refactor/diff_shown"
-    const val ACE_COPY_CODE = "refactor/copy_code"
-
     const val AUTH_SIGN_IN_STARTED = "auth/sign-in-started"
     const val AUTH_SIGN_IN_COMPLETED = "auth/sign-in-completed"
     const val AUTH_SIGN_IN_CANCELLED = "auth/sign-in-cancelled"

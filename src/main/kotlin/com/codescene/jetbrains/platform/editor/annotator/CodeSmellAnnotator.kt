@@ -1,17 +1,12 @@
 package com.codescene.jetbrains.platform.editor.annotator
 
-import com.codescene.data.ace.FnToRefactor
 import com.codescene.data.review.Review
 import com.codescene.jetbrains.core.models.CodeVisionCodeSmell
 import com.codescene.jetbrains.core.review.ReviewCacheQuery
 import com.codescene.jetbrains.core.util.formatCodeSmellMessage
-import com.codescene.jetbrains.core.util.getRefactorableFunction
-import com.codescene.jetbrains.core.util.isAceRefactorQuickFixAvailable
 import com.codescene.jetbrains.core.util.shouldAnnotateCodeSmells
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
-import com.codescene.jetbrains.platform.editor.intentions.AceRefactorAction
 import com.codescene.jetbrains.platform.editor.intentions.ShowProblemIntentionAction
-import com.codescene.jetbrains.platform.util.AceEntryOrchestrator
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.getTextRangeOrNull
 import com.codescene.jetbrains.platform.util.isFileSupported
@@ -61,17 +56,8 @@ class CodeSmellAnnotator : ExternalAnnotator<
                 FileDocumentManager.getInstance().getDocument(psiFile.virtualFile)
             } ?: return
         val review = annotationContext.reviewCache
-        val ace = annotationContext.aceCache
 
         if (review != null) {
-            val serviceProvider =
-                runSafeAction<CodeSceneProjectServiceProvider?>(
-                    psiFile = psiFile,
-                    action = "resolve project services for annotation",
-                    fallback = null,
-                ) {
-                    CodeSceneProjectServiceProvider.getInstance(psiFile.project)
-                } ?: return
             Log.info("Annotating code smells for file: ${psiFile.name}")
 
             review.fileLevelCodeSmells.forEach {
@@ -83,8 +69,6 @@ class CodeSmellAnnotator : ExternalAnnotator<
                     ),
                     document,
                     holder,
-                    serviceProvider,
-                    ace,
                 )
             }
             review.functionLevelCodeSmells
@@ -100,7 +84,7 @@ class CodeSmellAnnotator : ExternalAnnotator<
                             )
                         }
                 }
-                .forEach { annotateCodeSmell(it, document, holder, serviceProvider, ace) }
+                .forEach { annotateCodeSmell(it, document, holder) }
 
             Log.info("Successfully annotated code smells for file: ${psiFile.name}")
         }
@@ -110,10 +94,7 @@ class CodeSmellAnnotator : ExternalAnnotator<
         codeSmell: CodeVisionCodeSmell,
         document: Document,
         holder: AnnotationHolder,
-        serviceProvider: CodeSceneProjectServiceProvider,
-        refactorableFunctions: List<FnToRefactor> = emptyList(),
     ) {
-        val settings = serviceProvider.settingsProvider.currentState()
         val range =
             getTextRangeOrNull(
                 codeSmell.highlightRange.startLine to codeSmell.highlightRange.endLine,
@@ -123,23 +104,11 @@ class CodeSmellAnnotator : ExternalAnnotator<
 
         Log.debug("Creating annotation for code smell '${codeSmell.category}' at range: $range")
 
-        val aceAvailable = isAceRefactorQuickFixAvailable(settings.aceTokenConfigured)
-        val function =
-            if (aceAvailable) {
-                getRefactorableFunction(codeSmell.category, codeSmell.highlightRange.startLine, refactorableFunctions)
-            } else {
-                null
-            }
-
-        val annotationBuilder =
-            holder.newAnnotation(HighlightSeverity.WARNING, message)
-                .range(range)
-                .highlightType(ProblemHighlightType.WARNING)
-                .withFix(ShowProblemIntentionAction(codeSmell))
-
-        function?.let { annotationBuilder.withFix(AceRefactorAction(function)) }
-
-        annotationBuilder.create()
+        holder.newAnnotation(HighlightSeverity.WARNING, message)
+            .range(range)
+            .highlightType(ProblemHighlightType.WARNING)
+            .withFix(ShowProblemIntentionAction(codeSmell))
+            .create()
     }
 
     private fun fetchCache(
@@ -168,20 +137,6 @@ class CodeSmellAnnotator : ExternalAnnotator<
         }
     }
 
-    private fun fetchAceCache(
-        psiFile: PsiFile,
-        content: String,
-    ): List<FnToRefactor> {
-        return runSafeAction<List<FnToRefactor>>(
-            psiFile = psiFile,
-            action = "fetch ACE cache",
-            fallback = emptyList(),
-        ) {
-            val path = psiFile.virtualFile.path
-            AceEntryOrchestrator.getInstance(psiFile.project).fetchAceCache(path, content)
-        }
-    }
-
     override fun collectInformation(
         @NotNull file: PsiFile,
     ): AnnotationContext? {
@@ -201,14 +156,11 @@ class CodeSmellAnnotator : ExternalAnnotator<
                 return null
             }
 
-        val cache = fetchCache(file, content)
-        val aceCache = fetchAceCache(file, content)
-
-        return AnnotationContext(cache, aceCache)
+        return AnnotationContext(fetchCache(file, content))
     }
 
     override fun doAnnotate(collectedInfo: AnnotationContext): AnnotationContext? =
-        collectedInfo.takeIf { shouldAnnotateCodeSmells(it.reviewCache, it.aceCache) }
+        collectedInfo.takeIf { shouldAnnotateCodeSmells(it.reviewCache) }
 
     private fun isRuntimeSafe(psiFile: PsiFile): Boolean {
         val application = ApplicationManager.getApplication()
@@ -254,5 +206,5 @@ class CodeSmellAnnotator : ExternalAnnotator<
         }
     }
 
-    class AnnotationContext(val reviewCache: Review?, val aceCache: List<FnToRefactor>)
+    class AnnotationContext(val reviewCache: Review?)
 }

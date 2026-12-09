@@ -31,11 +31,6 @@ object Constants {
     const val GENERAL_CODE_HEALTH = "General Code Health"
     const val CODE_HEALTH_MONITOR = "Code Health Monitor"
 
-    const val ACE_REFACTORING_SUGGESTION = "Refactoring suggestion"
-    const val ACE_REFACTORING_RECOMMENDATION = "Refactoring recommendation"
-    const val ACE_REFACTORING_RESULTS = "Refactoring results"
-    const val ACE_ACKNOWLEDGEMENT = "CodeScene ACE Auto-Refactoring"
-
     const val BRAIN_CLASS = "Brain Class"
     const val BRAIN_METHOD = "Brain Method"
     const val BUMPY_ROAD_AHEAD = "Bumpy Road Ahead"
@@ -77,15 +72,8 @@ object Constants {
             AllowedUrlRule("forms.clickup.com"),
         )
     const val DELTA_ANALYSIS_JOB = "deltaAnalysis"
-    const val AUTO_REFACTOR_JOB = "autoRefactor"
     const val JOB_STATE_RUNNING = "running"
     const val JOB_STATE_QUEUED = "queued"
-
-    const val SIGNED_IN = "CodeScene ACE is active"
-    const val SIGNED_OUT = "Configure ACE auth token in extension settings"
-    const val DEACTIVATED = "Enable ACE in the extension settings"
-    const val OUT_OF_CREDITS = "Out of ACE credits"
-    const val RETRY = "Retry ACE activation"
 
     const val CWF_DEVMODE_FLAG = "FEATURE_CWF_DEVMODE"
 }

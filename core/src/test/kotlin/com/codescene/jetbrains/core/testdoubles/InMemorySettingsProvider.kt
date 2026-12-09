@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.core.testdoubles
 
 import com.codescene.jetbrains.core.contracts.ISettingsProvider
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.isAceTokenConfigured
 
@@ -24,14 +23,6 @@ class InMemorySettingsProvider(
 
     override fun updateTelemetryNoticeShown(shown: Boolean) {
         settings = settings.copy(telemetryNoticeShown = shown)
-    }
-
-    override fun updateAceStatus(status: AceStatus) {
-        settings = settings.copy(aceStatus = status)
-    }
-
-    override fun updateAceAcknowledged(acknowledged: Boolean) {
-        settings = settings.copy(aceAcknowledged = acknowledged)
     }
 
     override fun updateSignInNudgeDismissed(dismissed: Boolean) {

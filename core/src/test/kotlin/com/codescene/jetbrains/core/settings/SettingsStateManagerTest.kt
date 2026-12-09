@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.core.settings
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.util.Constants.CODESCENE_SERVER_URL
 import io.mockk.mockk
@@ -107,24 +106,6 @@ class SettingsStateManagerTest {
     }
 
     @Test
-    fun `updateAceStatus notifies listeners and updates state`() {
-        manager.updateAceStatus(AceStatus.SIGNED_IN)
-
-        assertEquals(AceStatus.SIGNED_IN, manager.getState().aceStatus)
-        verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
-    }
-
-    @Test
-    fun `updateAceAcknowledged notifies listeners and updates state`() {
-        assertFalse(manager.getState().aceAcknowledged)
-
-        manager.updateAceAcknowledged(true)
-
-        assertTrue(manager.getState().aceAcknowledged)
-        verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
-    }
-
-    @Test
     fun `updateAceTokenConfigured notifies listeners and updates state`() {
         assertFalse(manager.getState().aceTokenConfigured)
 
@@ -163,7 +144,7 @@ class SettingsStateManagerTest {
         val second = mockk<ISettingsChangeListener>(relaxed = true)
         manager.addSettingsChangeListener(second)
 
-        manager.updateAceStatus(AceStatus.ERROR)
+        manager.updateTelemetryConsent(false)
 
         verify(exactly = 1) { listener.onSettingsChanged(any(), any(), any()) }
         verify(exactly = 1) { second.onSettingsChanged(any(), any(), any()) }

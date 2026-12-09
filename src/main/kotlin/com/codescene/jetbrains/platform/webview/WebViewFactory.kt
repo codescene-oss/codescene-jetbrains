@@ -27,7 +27,7 @@ object WebViewFactory {
      * - Fallback if JCEF is not supported.
      *
      * @param project The current project.
-     * @param view The view type (HOME, ACE, DOCS, etc.)
+     * @param view The view type (HOME, DOCS)
      * @return Content containing the initialized WebView.
      */
     fun createWebViewComponent(

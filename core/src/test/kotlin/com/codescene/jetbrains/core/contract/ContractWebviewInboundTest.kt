@@ -68,8 +68,7 @@ class ContractWebviewInboundTest {
         companion object {
             @JvmStatic
             @Parameterized.Parameters(name = "{0}")
-            fun nonAceMessageTypes(): List<String> =
-                CwfSchemas.default.declaredMessageTypes().filterNot { it in aceMessages }
+            fun messageTypes(): List<String> = CwfSchemas.default.declaredMessageTypes()
         }
     }
 
@@ -79,15 +78,10 @@ class ContractWebviewInboundTest {
         private val handler = mockk<ICwfActionHandler>(relaxed = true)
 
         @Test
-        fun `the messages treated as ace are declared by the message schema`() {
-            assertEquals(emptySet<String>(), aceMessages - cwf.declaredMessageTypes().toSet())
-        }
-
-        @Test
-        fun `every declared message type is either ace or has a sample`() {
+        fun `every declared message type has a sample`() {
             val declared = cwf.declaredMessageTypes().toSet()
 
-            assertEquals(emptySet<String>(), declared - aceMessages - samples.keys)
+            assertEquals(emptySet<String>(), declared - samples.keys)
             assertEquals(emptySet<String>(), samples.keys - declared)
         }
 
@@ -138,18 +132,6 @@ class ContractWebviewInboundTest {
     )
 
     private companion object {
-        val aceMessages =
-            setOf(
-                "apply",
-                "acknowledged",
-                "reject",
-                "cancel",
-                "retry",
-                "copyCode",
-                "showDiff",
-                "request-and-present-refactoring",
-            )
-
         const val RANGE = """{"startLine":3,"startColumn":1,"endLine":9,"endColumn":2}"""
 
         val fakeFunction =
@@ -171,7 +153,16 @@ class ContractWebviewInboundTest {
         val samples: Map<String, Sample> =
             mapOf(
                 "init" to Sample("\"home\"") { verify(exactly = 1) { it.handleInit("home") } },
-                "close" to Sample("""{"view":"docs"}""") { verify(exactly = 1) { it.handleClose() } },
+                "close" to unsupported("close", """{"view":"docs"}"""),
+                "apply" to unsupported("apply"),
+                "acknowledged" to unsupported("acknowledged"),
+                "reject" to unsupported("reject"),
+                "cancel" to unsupported("cancel"),
+                "retry" to unsupported("retry"),
+                "copyCode" to unsupported("copyCode"),
+                "showDiff" to unsupported("showDiff"),
+                "request-and-present-refactoring" to
+                    unsupported("request-and-present-refactoring", """{"fileName":"src/file0.js"}"""),
                 "goto-function-location" to
                     Sample("""{"fileName":"src/file0.js","fn":{"name":"fakeFunction","range":$RANGE}}""") {
                         verify(exactly = 1) {

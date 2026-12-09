@@ -131,8 +131,6 @@ class WebViewInitializer(
             when (view) {
                 View.HOME -> HomeData()
                 View.DOCS -> initialData
-                View.ACE -> initialData
-                View.ACE_ACKNOWLEDGE -> initialData
             }
 
         val context = encodeInitialContext(data, Unit.serializer(), view, isPro, isDevMode)

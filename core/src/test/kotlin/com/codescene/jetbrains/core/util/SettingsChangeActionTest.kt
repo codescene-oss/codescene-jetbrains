@@ -1,6 +1,5 @@
 package com.codescene.jetbrains.core.util
 
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,92 +18,11 @@ class SettingsChangeActionTest {
     }
 
     @Test
-    fun `returns ace status actions when ace status changed`() {
-        val oldState = CodeSceneGlobalSettings(aceStatus = AceStatus.DEACTIVATED)
-        val newState = oldState.copy().also { it.aceStatus = AceStatus.SIGNED_IN }
-
-        val result = resolveSettingsChangeActions(oldState, newState, aceEnabled = true)
-
-        assertEquals(2, result.size)
-        assertEquals(SettingsChangeAction.RefreshAceUI(true), result[0])
-        assertEquals(SettingsChangeAction.PublishAceStatusChange, result[1])
-    }
-
-    @Test
-    fun `returns refresh ace ui when auth token configured flag changed`() {
+    fun `a token change emits no action`() {
         val oldState = CodeSceneGlobalSettings(aceTokenConfigured = false)
         val newState = oldState.copy(aceTokenConfigured = true)
 
-        val result = resolveSettingsChangeActions(oldState, newState, aceEnabled = true)
-
-        assertEquals(
-            listOf(
-                SettingsChangeAction.RefreshAceUI(true),
-                SettingsChangeAction.UpdateStatusBarWidget,
-            ),
-            result,
-        )
-    }
-
-    @Test
-    fun `returns refresh ace ui when auth token value changed`() {
-        val state = CodeSceneGlobalSettings(aceTokenConfigured = true)
-        val result = resolveSettingsChangeActions(state, state, aceAuthTokenChanged = true, aceEnabled = true)
-
-        assertEquals(
-            listOf(
-                SettingsChangeAction.RefreshAceUI(true),
-                SettingsChangeAction.UpdateStatusBarWidget,
-            ),
-            result,
-        )
-    }
-
-    @Test
-    fun `returns all actions in expected order when multiple fields change`() {
-        val oldState =
-            CodeSceneGlobalSettings(
-                enableCodeLenses = true,
-                aceTokenConfigured = false,
-                aceStatus = AceStatus.DEACTIVATED,
-            )
-        val newState =
-            oldState.copy(
-                enableCodeLenses = false,
-                aceTokenConfigured = true,
-            ).also { it.aceStatus = AceStatus.OFFLINE }
-
-        val result = resolveSettingsChangeActions(oldState, newState, aceEnabled = true)
-
-        assertEquals(
-            listOf(
-                SettingsChangeAction.RefreshCodeVision,
-                SettingsChangeAction.RefreshAceUI(true),
-                SettingsChangeAction.PublishAceStatusChange,
-                SettingsChangeAction.RefreshAceUI(true),
-                SettingsChangeAction.UpdateStatusBarWidget,
-            ),
-            result,
-        )
-    }
-
-    @Test
-    fun `only code vision refresh is emitted when ACE is unavailable`() {
-        val oldState =
-            CodeSceneGlobalSettings(
-                enableCodeLenses = true,
-                aceTokenConfigured = false,
-                aceStatus = AceStatus.DEACTIVATED,
-            )
-        val newState =
-            oldState.copy(
-                enableCodeLenses = false,
-                aceTokenConfigured = true,
-            ).also { it.aceStatus = AceStatus.SIGNED_IN }
-
-        val result = resolveSettingsChangeActions(oldState, newState, aceAuthTokenChanged = true, aceEnabled = false)
-
-        assertEquals(listOf(SettingsChangeAction.RefreshCodeVision), result)
+        assertEquals(emptyList<SettingsChangeAction>(), resolveSettingsChangeActions(oldState, newState))
     }
 
     @Test
