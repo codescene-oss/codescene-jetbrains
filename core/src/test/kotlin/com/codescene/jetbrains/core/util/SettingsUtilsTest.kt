@@ -6,37 +6,37 @@ import org.junit.Test
 
 class SettingsUtilsTest {
     @Test
-    fun `isAceTokenConfigured returns false for empty string`() {
-        assertFalse(isAceTokenConfigured(""))
+    fun `isAuthTokenConfigured returns false for empty string`() {
+        assertFalse(isAuthTokenConfigured(""))
     }
 
     @Test
-    fun `isAceTokenConfigured returns false for blank string with spaces`() {
-        assertFalse(isAceTokenConfigured("   "))
+    fun `isAuthTokenConfigured returns false for blank string with spaces`() {
+        assertFalse(isAuthTokenConfigured("   "))
     }
 
     @Test
-    fun `isAceTokenConfigured returns false for blank string with tabs`() {
-        assertFalse(isAceTokenConfigured("\t\t"))
+    fun `isAuthTokenConfigured returns false for blank string with tabs`() {
+        assertFalse(isAuthTokenConfigured("\t\t"))
     }
 
     @Test
-    fun `isAceTokenConfigured returns false for blank string with newlines`() {
-        assertFalse(isAceTokenConfigured("\n\n"))
+    fun `isAuthTokenConfigured returns false for blank string with newlines`() {
+        assertFalse(isAuthTokenConfigured("\n\n"))
     }
 
     @Test
-    fun `isAceTokenConfigured returns false for blank string with mixed whitespace`() {
-        assertFalse(isAceTokenConfigured(" \t\n "))
+    fun `isAuthTokenConfigured returns false for blank string with mixed whitespace`() {
+        assertFalse(isAuthTokenConfigured(" \t\n "))
     }
 
     @Test
-    fun `isAceTokenConfigured returns true for valid token`() {
-        assertTrue(isAceTokenConfigured("valid-token-123"))
+    fun `isAuthTokenConfigured returns true for valid token`() {
+        assertTrue(isAuthTokenConfigured("valid-token-123"))
     }
 
     @Test
-    fun `isAceTokenConfigured returns true for token with surrounding whitespace`() {
-        assertTrue(isAceTokenConfigured(" token "))
+    fun `isAuthTokenConfigured returns true for token with surrounding whitespace`() {
+        assertTrue(isAuthTokenConfigured(" token "))
     }
 }

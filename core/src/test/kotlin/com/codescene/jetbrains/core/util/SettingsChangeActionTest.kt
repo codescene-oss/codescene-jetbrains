@@ -19,8 +19,8 @@ class SettingsChangeActionTest {
 
     @Test
     fun `a token change emits no action`() {
-        val oldState = CodeSceneGlobalSettings(aceTokenConfigured = false)
-        val newState = oldState.copy(aceTokenConfigured = true)
+        val oldState = CodeSceneGlobalSettings(authTokenConfigured = false)
+        val newState = oldState.copy(authTokenConfigured = true)
 
         assertEquals(emptyList<SettingsChangeAction>(), resolveSettingsChangeActions(oldState, newState))
     }

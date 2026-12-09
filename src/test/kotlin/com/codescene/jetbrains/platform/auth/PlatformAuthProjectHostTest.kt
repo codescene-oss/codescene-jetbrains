@@ -66,7 +66,7 @@ class PlatformAuthProjectHostTest {
 
     @Test
     fun `writeAccessToken writes through the store on a pooled thread and signals the change`() {
-        every { store.getAceAuthToken() } returns "old-token"
+        every { store.getAuthToken() } returns "old-token"
         val previous = slot<CodeSceneGlobalSettings>()
         every { store.notifyIfStateChanged(capture(previous), any()) } just runs
 
@@ -75,8 +75,8 @@ class PlatformAuthProjectHostTest {
         assertTrue(changed)
         verify { application.executeOnPooledThread(any<Callable<Boolean>>()) }
         verifyOrder {
-            store.getAceAuthToken()
-            store.setAceAuthToken("new-token")
+            store.getAuthToken()
+            store.setAuthToken("new-token")
             store.notifyIfStateChanged(any(), "old-token")
         }
         assertEquals(state, previous.captured)
@@ -85,18 +85,18 @@ class PlatformAuthProjectHostTest {
 
     @Test
     fun `writeAccessToken with null clears the token`() {
-        every { store.getAceAuthToken() } returns "old-token"
+        every { store.getAuthToken() } returns "old-token"
 
         val changed = host.writeAccessToken(null)
 
         assertTrue(changed)
-        verify { store.setAceAuthToken("") }
+        verify { store.setAuthToken("") }
         verify { store.notifyIfStateChanged(any(), "old-token") }
     }
 
     @Test
     fun `writeAccessToken reports no change when the token is the same`() {
-        every { store.getAceAuthToken() } returns "same"
+        every { store.getAuthToken() } returns "same"
 
         assertFalse(host.writeAccessToken("same"))
     }
