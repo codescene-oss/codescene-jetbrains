@@ -37,7 +37,7 @@ class SettingsTabTest {
         every { mockApplication.getService(ExperimentalUI::class.java) } returns mockk(relaxed = true)
         every { CodeSceneGlobalSettingsStore.getInstance() } returns settingsStore
         every { settingsStore.currentState() } returns settings
-        every { settingsStore.getAceAuthToken() } returns ""
+        every { settingsStore.getAuthToken() } returns ""
 
         tab = SettingsTab()
     }
@@ -69,10 +69,10 @@ class SettingsTabTest {
         tab.apply()
 
         verifyOrder {
-            settingsStore.setAceAuthToken(any())
+            settingsStore.setAuthToken(any())
             settingsStore.notifyIfStateChanged(capture(previousStateSlot), capture(previousTokenSlot))
         }
-        verify(exactly = 1) { settingsStore.setAceAuthToken(any()) }
+        verify(exactly = 1) { settingsStore.setAuthToken(any()) }
         verify(exactly = 1) { settingsStore.notifyIfStateChanged(any(), any()) }
         assertEquals(settings, previousStateSlot.captured)
         assertEquals("", previousTokenSlot.captured)

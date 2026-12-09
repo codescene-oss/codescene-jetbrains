@@ -14,7 +14,7 @@ data class CodeSceneGlobalSettings(
     var telemetryConsentGiven: Boolean = true,
     var telemetryNoticeShown: Boolean = false,
     var enableCodeLenses: Boolean = true,
-    var aceTokenConfigured: Boolean = false,
+    var authTokenConfigured: Boolean = false,
     // This is a freemium flag for the Code Health Monitor. If a proper CHM feature flag becomes necessary, use the same approach as CWF. If not,
     // TODO delete this after the integration with core is complete.
     val codeHealthMonitorEnabled: Boolean = true,

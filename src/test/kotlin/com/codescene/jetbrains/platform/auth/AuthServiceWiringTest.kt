@@ -49,7 +49,7 @@ class AuthServiceWiringTest {
     private val store =
         mockk<CodeSceneGlobalSettingsStore>(relaxed = true) {
             every { currentState() } returns CodeSceneGlobalSettings()
-            every { getAceAuthToken() } returns ""
+            every { getAuthToken() } returns ""
         }
     private val nudge = mockk<SignInNudge>(relaxed = true)
     private val activeAppState =

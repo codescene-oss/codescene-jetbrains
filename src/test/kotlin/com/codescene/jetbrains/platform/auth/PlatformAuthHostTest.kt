@@ -62,7 +62,7 @@ class PlatformAuthHostTest {
     fun `readSettings reads the settings store and the stored token`() {
         every { settings.currentState() } returns
             CodeSceneGlobalSettings(signInEnabled = true, signInServerUrl = "https://onprem.example")
-        every { settings.getAceAuthToken() } returns "pat"
+        every { settings.getAuthToken() } returns "pat"
 
         assertEquals(AuthSettingsSnapshot(true, "https://onprem.example", "pat"), host.readSettings())
     }
@@ -70,7 +70,7 @@ class PlatformAuthHostTest {
     @Test
     fun `readSettings reflects the defaults when nothing is configured`() {
         every { settings.currentState() } returns CodeSceneGlobalSettings()
-        every { settings.getAceAuthToken() } returns ""
+        every { settings.getAuthToken() } returns ""
 
         assertEquals(AuthSettingsSnapshot(false, "", ""), host.readSettings())
     }

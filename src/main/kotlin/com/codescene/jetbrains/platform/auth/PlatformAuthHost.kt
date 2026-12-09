@@ -21,7 +21,7 @@ class PlatformAuthHost(
         return AuthSettingsSnapshot(
             signInEnabled = state.signInEnabled,
             serverUrl = state.signInServerUrl,
-            accessToken = settings.getAceAuthToken(),
+            accessToken = settings.getAuthToken(),
         )
     }
 

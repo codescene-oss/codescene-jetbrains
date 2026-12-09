@@ -35,12 +35,12 @@ class SettingsLabelsTest {
     }
 
     @Test
-    fun `aceAuthToken text unchanged`() {
-        assertEquals("Auth Token", UiLabelsBundle.message("aceAuthToken"))
+    fun `authToken text unchanged`() {
+        assertEquals("Auth Token", UiLabelsBundle.message("authToken"))
     }
 
     @Test
-    fun `aceAuthTokenComment text unchanged`() {
-        assertEquals("Authentication token for CodeScene.", UiLabelsBundle.message("aceAuthTokenComment"))
+    fun `authTokenComment text unchanged`() {
+        assertEquals("Authentication token for CodeScene.", UiLabelsBundle.message("authTokenComment"))
     }
 }
