@@ -70,6 +70,16 @@ class TelemetryServiceLogicTest {
     }
 
     @Test
+    fun `initial monitor visibility is sent when the monitor is visible at startup`() {
+        assertEquals(mapOf("visible" to true), initialMonitorVisibilityTelemetryData(true))
+    }
+
+    @Test
+    fun `initial monitor visibility is not sent when the monitor is hidden at startup`() {
+        assertNull(initialMonitorVisibilityTelemetryData(false))
+    }
+
+    @Test
     fun `default userId is empty string`() {
         val request =
             TelemetryRequest(
