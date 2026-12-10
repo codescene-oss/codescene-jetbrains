@@ -14,5 +14,6 @@ format.log
 format-check.log
 test.log
 test-mine.log
+.logs
 .clj-kondo
 .calva
