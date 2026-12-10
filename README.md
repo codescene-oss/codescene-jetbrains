@@ -128,20 +128,21 @@ You can also run the build task from the Gradle menu in your IDE.
 
 ### Make targets (requires Babashka)
 
-The Makefile provides development targets for build, test, and format. [Babashka](https://babashka.org) must be installed first.
-
+The Makefile is a thin wrapper around the Babashka tasks in `bb.edn`, so `make iter` and `bb iter` do the same thing. [Babashka](https://babashka.org) must be installed first. Run `bb tasks` to list them all.
 
 | Target                                  | Description                                        |
 | --------------------------------------- | -------------------------------------------------- |
-| `make build`                            | Build the plugin (cached)                          |
+| `make iter`                             | Format, lint and test what the current Git changes touch |
+| `make iter-all`                         | Run every `iter` check regardless of changes       |
+| `make build`                            | Build the plugin                                   |
 | `make test`                             | Run all tests                                      |
 | `make format`                           | Format all Kotlin files with ktlint (both modules) |
 | `make format-check`                     | Check format of all Kotlin files                   |
 | `make install-cli`                      | Install CodeScene CLI (`cs`)                       |
-| `make iter`                             | Run formatting, checks, build, and tests           |
 | `make test-release [BUMP=patch|minor|major]` | Create a test-release tag from the latest published stable release |
 | `make test-release-script`              | Test the release tooling and tag validation        |
 
+The checks print one line when each step starts and finishes, a progress line every minute while a step runs, and only the relevant errors when a step fails. The full output of each step is written to `.logs/<step>.log` as it runs, so `tail -f` shows what a slow step is doing. A task is stopped, with all its processes, after 9 minutes; set `TIMEOUT_MINUTES` to change that, e.g. `make iter TIMEOUT_MINUTES=20`. Gradle steps check that `JAVA_HOME` is a JDK 17 before starting.
 
 ### Release commands
 

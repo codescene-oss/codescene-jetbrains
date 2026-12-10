@@ -4,9 +4,13 @@ Business and core logic should be implemented in the `core` sub-project, while a
 
 Don't add comments to any code you add, however keep any existing comments you find.
 
-All commands for building, testing, linting etc are maintained at the Makefile. They're configured to not emit much output unless they fail; that's normal. Use a 10 minute timeout.
+All commands for building, testing, linting etc are maintained at the Makefile, a thin wrapper around the Babashka tasks in `bb.edn`. Use them instead of calling `./gradlew` directly. They print one line per step start and finish, a "still running" line every minute, and only the relevant errors on failure; that's normal. The full output of each step is written to `.logs/<step>.log` as it runs. Read it only when the printed summary isn't enough, and then only its tail or a grep, never the whole file.
 
-When you deem it necessary, run `make iter` which runs tests and linters related to the current set of Git changes.
+Use a 10 minute Bash timeout. Tasks stop themselves, with all their processes, after 9 minutes and print where they were. If a "still running" line shows the log size not growing for several minutes, check `tail -n 20` of the log rather than waiting. If a task needs longer, set `TIMEOUT_MINUTES` and run it in the background.
+
+Gradle needs JDK 17 on `JAVA_HOME`. If a task fails because of the JDK, export the `JAVA_HOME` it suggests and re-run.
+
+When you deem it necessary, run `make iter` which runs the formatter, linters and tests that the current set of Git changes touches. `make iter-all` runs all of them.
 
 If a linting issue is found, you must prioritize fixing it before resuming your previous intent.
 
