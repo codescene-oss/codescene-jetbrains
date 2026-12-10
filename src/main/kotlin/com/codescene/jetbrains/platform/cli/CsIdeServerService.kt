@@ -3,6 +3,7 @@ package com.codescene.jetbrains.platform.cli
 import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.CsIdeClient
 import com.codescene.jetbrains.core.cli.CsIdeLaunch
+import com.codescene.jetbrains.core.cli.CsIdeLiveTransport
 import com.codescene.jetbrains.core.cli.CsIdeServer
 import com.codescene.jetbrains.core.cli.CsIdeServerMetadata
 import com.codescene.jetbrains.core.cli.CsIdeTransport
@@ -39,6 +40,10 @@ class CsIdeServerService : Disposable {
     fun authClient(): AuthClient = authClient
 
     fun addSessionStartListener(listener: (Long) -> Unit): AutoCloseable = server.addSessionStartListener(listener)
+
+    fun addStartHook(hook: (CsIdeTransport) -> Unit): AutoCloseable = server.addStartHook(hook)
+
+    fun liveTransport(): CsIdeLiveTransport = CsIdeLiveTransport(server::requestIfRunning)
 
     fun liveSession(): Long = server.liveSession()
 

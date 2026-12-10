@@ -3,6 +3,7 @@ package com.codescene.jetbrains.core.cli
 import com.codescene.jetbrains.core.contracts.ILogger
 import com.fasterxml.jackson.databind.JsonNode
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -43,6 +44,7 @@ class CsIdeServer(
     private var metadata: CsIdeServerMetadata? = null
     private val stderrTail = CsIdeStderrTail(logger)
     private val hub = CsIdeNotificationHub(logger)
+    private val startHooks = CopyOnWriteArrayList<(CsIdeTransport) -> Unit>()
 
     fun request(
         method: String,
@@ -91,6 +93,18 @@ class CsIdeServer(
                 connection ?: return false
             }
         return runCatching { rpc.notify(method, params) }.isSuccess
+    }
+
+    fun requestIfRunning(
+        method: String,
+        params: JsonNode,
+    ): CompletableFuture<JsonNode>? =
+        synchronized(lock) { connection?.takeIf { !closed.get() && process?.isAlive() == true } }
+            ?.request(method, params)
+
+    fun addStartHook(hook: (CsIdeTransport) -> Unit): AutoCloseable {
+        startHooks.add(hook)
+        return AutoCloseable { startHooks.remove(hook) }
     }
 
     fun liveSession(): Long =
@@ -180,6 +194,7 @@ class CsIdeServer(
                 connection = rpc
                 liveSessionId = sessionId
             }
+            runStartHooks(rpc)
             return LiveConnection(rpc, sessionId)
         } catch (e: CsIdeUnavailableException) {
             shutDown(RunningServer(rpc, started), graceful = false)
@@ -209,6 +224,14 @@ class CsIdeServer(
         if (!started.isAlive()) {
             backoff.recordFailure(clock())
             throw CsIdeUnavailableException("cs-ide server exited during startup: ${stderrTail()}")
+        }
+    }
+
+    private fun runStartHooks(rpc: JsonRpcConnection) {
+        val transport = CsIdeTransport(rpc::request)
+        startHooks.forEach { hook ->
+            runCatching { hook(transport) }
+                .onFailure { logger.warn("cs-ide start hook failed: ${it.message}", SERVICE) }
         }
     }
 

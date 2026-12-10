@@ -2,11 +2,14 @@ package com.codescene.jetbrains.platform.cli
 
 import com.codescene.jetbrains.core.cli.CsIdeServer
 import com.codescene.jetbrains.core.cli.CsIdeServerMetadata
+import com.codescene.jetbrains.core.cli.CsIdeTransport
+import com.codescene.jetbrains.core.cli.RpcJson
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
@@ -45,6 +48,24 @@ class CsIdeServerServiceTest {
         every { server.ensureSession() } returns 42L
 
         assertEquals(42L, service.ensureSession())
+    }
+
+    @Test
+    fun `addStartHook delegates to the server`() {
+        val hook: (CsIdeTransport) -> Unit = {}
+        val registration = AutoCloseable {}
+        every { server.addStartHook(hook) } returns registration
+
+        assertSame(registration, service.addStartHook(hook))
+    }
+
+    @Test
+    fun `liveTransport requests only through a running server`() {
+        val params = RpcJson.objectNode()
+        every { server.requestIfRunning("cs-ide/telemetry-context", params) } returns null
+
+        assertNull(service.liveTransport().requestIfRunning("cs-ide/telemetry-context", params))
+        verify(exactly = 1) { server.requestIfRunning("cs-ide/telemetry-context", params) }
     }
 
     @Test
