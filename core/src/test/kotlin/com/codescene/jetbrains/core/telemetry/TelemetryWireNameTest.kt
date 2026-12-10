@@ -4,15 +4,16 @@ import clojure.java.api.Clojure
 import clojure.lang.IFn
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
 
 class TelemetryWireNameTest {
     companion object {
         private lateinit var wireNameFn: IFn
-        private lateinit var nameIssueFn: IFn
+        private lateinit var catalogFormFn: IFn
 
         @BeforeClass
         @JvmStatic
@@ -20,7 +21,7 @@ class TelemetryWireNameTest {
             val require = Clojure.`var`("clojure.core", "require")
             require.invoke(Clojure.read("codescene.devtools.ide.telemetry-names"))
             wireNameFn = Clojure.`var`("codescene.devtools.ide.telemetry-names", "wire-name")
-            nameIssueFn = Clojure.`var`("codescene.devtools.ide.telemetry-names", "name-issue")
+            catalogFormFn = Clojure.`var`("codescene.devtools.ide.telemetry-names", "catalog-form?")
         }
 
         private fun wire(name: String): Any = wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, name)
@@ -111,15 +112,23 @@ class TelemetryWireNameTest {
         assertEquals(TelemetryVocabulary.ALL, renames.map { it.catalog }.toSet())
 
     @Test
-    fun `the catalog name and the old wire name give the same stored name`() =
-        renames.forEach { (old, catalog, stored) ->
-            assertEquals(catalog, stored, wire(catalog))
-            assertEquals(old, stored, wire(old))
+    fun `the catalog name gives the stored name`() =
+        renames.forEach { (_, catalog, stored) -> assertEquals(catalog, stored, wire(catalog)) }
+
+    @Test
+    fun `the old wire name is no longer mapped to the stored name`() =
+        renames.forEach { (old, _, stored) ->
+            assertEquals(old, "ide-$TELEMETRY_EDITOR_TYPE-$old", wire(old))
+            assertNotEquals(old, stored, wire(old))
         }
 
     @Test
-    fun `cs-ide reports no name issue for a catalog name`() =
-        renames.forEach { assertNull(it.catalog, nameIssueFn.invoke(TELEMETRY_EDITOR_TYPE, it.catalog)) }
+    fun `cs-ide accepts a catalog name as catalog form`() =
+        renames.forEach { assertTrue(it.catalog, catalogFormFn.invoke(it.catalog) as Boolean) }
+
+    @Test
+    fun `cs-ide rejects an old wire name as catalog form`() =
+        renames.forEach { assertFalse(it.old, catalogFormFn.invoke(it.old) as Boolean) }
 
     @Test
     fun `the event name is sent unchanged without an editor segment`() {
