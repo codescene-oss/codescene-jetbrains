@@ -1,5 +1,5 @@
 {
-  "event-name" : "jetbrains/code-health-monitor/visibility",
+  "event-name" : "code-health-monitor-visibility",
   "editor-type" : "jetbrains",
   "editor-version" : "2024.3.7",
   "extension-version" : "0.7.0",

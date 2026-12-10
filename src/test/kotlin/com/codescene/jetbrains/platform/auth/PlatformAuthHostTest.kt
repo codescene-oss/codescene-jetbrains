@@ -101,9 +101,9 @@ class PlatformAuthHostTest {
 
     @Test
     fun `logUsage delegates to TelemetryService`() {
-        host.logUsage("auth/sign-out", emptyMap())
+        host.logUsage("auth-sign-out", emptyMap())
 
-        verify { telemetry.logUsage("auth/sign-out", emptyMap()) }
+        verify { telemetry.logUsage("auth-sign-out", emptyMap()) }
     }
 
     @Test

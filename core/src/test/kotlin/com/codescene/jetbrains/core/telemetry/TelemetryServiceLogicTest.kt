@@ -62,7 +62,7 @@ class TelemetryServiceLogicTest {
                     ),
             )
 
-        assertEquals("JetBrains/open", result?.eventName)
+        assertEquals("open", result?.eventName)
         assertEquals("JetBrains", result?.editorType)
         assertEquals("idea", result?.ideInfo)
         assertEquals("2023.3.8", result?.editorVersion)

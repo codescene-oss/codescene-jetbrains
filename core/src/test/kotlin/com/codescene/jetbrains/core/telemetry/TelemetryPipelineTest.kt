@@ -61,7 +61,7 @@ class TelemetryPipelineTest {
         }
     }
 
-    private fun sentNames() = ports.sent.map { it.eventName.removePrefix("jetbrains/") }
+    private fun sentNames() = ports.sent.map { it.eventName }
 
     private fun awaitSent(count: Int) {
         val deadline = System.currentTimeMillis() + 5_000

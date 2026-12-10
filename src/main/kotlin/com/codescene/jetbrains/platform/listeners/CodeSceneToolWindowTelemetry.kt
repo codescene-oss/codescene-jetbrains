@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.platform.listeners
 
+import com.codescene.jetbrains.core.telemetry.monitorVisibilityTelemetryData
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.telemetry.CodeHealthMonitorTelemetryState
@@ -36,7 +37,7 @@ private fun syncCodeSceneToolWindowTelemetry(
         state.toolWindowVisible = visible
         CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(
             TelemetryEvents.MONITOR_VISIBILITY,
-            mapOf("visible" to visible),
+            monitorVisibilityTelemetryData(visible),
         )
     }
 }

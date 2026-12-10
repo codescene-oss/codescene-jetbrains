@@ -57,7 +57,7 @@ class CwfMessageHandlerOpenSettingsTest {
         CwfMessageHandler(project).handleOpenSettings()
 
         verify(exactly = 1) {
-            telemetryService.logUsage("code-health-monitor/open-settings", emptyMap())
+            telemetryService.logUsage("code-health-monitor-open-settings", emptyMap())
         }
     }
 }

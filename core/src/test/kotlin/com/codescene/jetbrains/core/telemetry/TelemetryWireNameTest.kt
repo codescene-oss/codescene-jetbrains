@@ -5,12 +5,14 @@ import clojure.lang.IFn
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.BeforeClass
 import org.junit.Test
 
 class TelemetryWireNameTest {
     companion object {
         private lateinit var wireNameFn: IFn
+        private lateinit var nameIssueFn: IFn
 
         @BeforeClass
         @JvmStatic
@@ -18,170 +20,133 @@ class TelemetryWireNameTest {
             val require = Clojure.`var`("clojure.core", "require")
             require.invoke(Clojure.read("codescene.devtools.ide.telemetry-names"))
             wireNameFn = Clojure.`var`("codescene.devtools.ide.telemetry-names", "wire-name")
+            nameIssueFn = Clojure.`var`("codescene.devtools.ide.telemetry-names", "name-issue")
         }
+
+        private fun wire(name: String): Any = wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, name)
+
+        private data class Rename(val old: String, val catalog: String, val stored: String)
+
+        private val renames =
+            listOf(
+                Rename("jetbrains/session/started", "session-started", "ide-jetbrains-session-started"),
+                Rename("jetbrains/session/ended", "session-ended", "ide-jetbrains-session-ended"),
+                Rename("jetbrains/auth/sign-in-started", "auth-sign-in-started", "ide-jetbrains-auth-sign-in-started"),
+                Rename(
+                    "jetbrains/auth/sign-in-completed",
+                    "auth-sign-in-completed",
+                    "ide-jetbrains-auth-sign-in-completed",
+                ),
+                Rename(
+                    "jetbrains/auth/sign-in-cancelled",
+                    "auth-sign-in-cancelled",
+                    "ide-jetbrains-auth-sign-in-cancelled",
+                ),
+                Rename("jetbrains/auth/sign-in-failed", "auth-sign-in-failed", "ide-jetbrains-auth-sign-in-failed"),
+                Rename(
+                    "jetbrains/auth/reauthorize-started",
+                    "auth-reauthorize-started",
+                    "ide-jetbrains-auth-reauthorize-started",
+                ),
+                Rename(
+                    "jetbrains/auth/reauthorize-failed",
+                    "auth-reauthorize-failed",
+                    "ide-jetbrains-auth-reauthorize-failed",
+                ),
+                Rename("jetbrains/auth/sign-out", "auth-sign-out", "ide-jetbrains-auth-sign-out"),
+                Rename("jetbrains/auth/pat-set", "auth-pat-set", "ide-jetbrains-auth-pat-set"),
+                Rename("jetbrains/auth/pat-removed", "auth-pat-removed", "ide-jetbrains-auth-pat-removed"),
+                Rename(
+                    "jetbrains/docs/open-interactive-panel",
+                    "docs-open-interactive-panel",
+                    "ide-jetbrains-docs-open-interactive-panel",
+                ),
+                Rename(
+                    "jetbrains/code-health-monitor/open-settings",
+                    "code-health-monitor-open-settings",
+                    "ide-jetbrains-code-health-monitor-open-settings",
+                ),
+                Rename(
+                    "jetbrains/code-health-monitor/open-link",
+                    "code-health-monitor-open-link",
+                    "ide-jetbrains-code-health-monitor-open-link",
+                ),
+                Rename(
+                    "jetbrains/code-health-monitor/visibility",
+                    "code-health-monitor-visibility",
+                    "ide-jetbrains-code-health-monitor-visibility",
+                ),
+            )
     }
 
-    @Test
-    fun `the pinned cs-ide names plugin events ide-jetbrains-event`() {
-        val eventData =
+    private fun sentEvent(
+        editorType: String,
+        eventName: String,
+    ) = buildTelemetryEvent(
+        requireNotNull(
             resolveTelemetryEventData(
                 consentGiven = true,
                 noticeDisplayed = true,
                 request =
                     TelemetryRequest(
-                        editorType = TELEMETRY_EDITOR_TYPE,
-                        eventName = TelemetryEvents.SESSION_STARTED,
+                        editorType = editorType,
+                        eventName = eventName,
                         data = emptyMap(),
                         ideInfo = "intellij_idea",
                         editorVersion = "2023.3.8",
                         pluginVersion = "1.0.0",
                     ),
-            )
-        val event =
-            buildTelemetryEvent(
-                requireNotNull(eventData),
-                TelemetryRuntimeInfo(
-                    eventTime = "2026-01-02T03:04:05Z",
-                    processPlatform = "win32",
-                    processArch = "x64",
-                    internal = false,
-                ),
-            )
+            ),
+        ),
+        TelemetryRuntimeInfo(
+            eventTime = "2026-01-02T03:04:05Z",
+            processPlatform = "win32",
+            processArch = "x64",
+            internal = false,
+        ),
+    )
 
-        val wireName = wireNameFn.invoke(event.editorType, event.eventName)
+    @Test
+    fun `every declared event is renamed from its old wire name to its catalog name`() =
+        assertEquals(TelemetryVocabulary.ALL, renames.map { it.catalog }.toSet())
 
-        assertEquals("ide-jetbrains-session-started", wireName)
+    @Test
+    fun `the catalog name and the old wire name give the same stored name`() =
+        renames.forEach { (old, catalog, stored) ->
+            assertEquals(catalog, stored, wire(catalog))
+            assertEquals(old, stored, wire(old))
+        }
+
+    @Test
+    fun `cs-ide reports no name issue for a catalog name`() =
+        renames.forEach { assertNull(it.catalog, nameIssueFn.invoke(TELEMETRY_EDITOR_TYPE, it.catalog)) }
+
+    @Test
+    fun `the event name is sent unchanged without an editor segment`() {
+        val event = sentEvent(TELEMETRY_EDITOR_TYPE, TelemetryEvents.OPEN_SETTINGS)
+
+        assertEquals("code-health-monitor-open-settings", event.eventName)
+        assertEquals(
+            "ide-jetbrains-code-health-monitor-open-settings",
+            wireNameFn.invoke(event.editorType, event.eventName),
+        )
     }
 
     @Test
     fun `per-product variant yields a different wire name`() {
-        val jetbrainsEventData =
-            resolveTelemetryEventData(
-                consentGiven = true,
-                noticeDisplayed = true,
-                request =
-                    TelemetryRequest(
-                        editorType = TELEMETRY_EDITOR_TYPE,
-                        eventName = TelemetryEvents.SESSION_STARTED,
-                        data = emptyMap(),
-                        ideInfo = "intellij_idea",
-                        editorVersion = "2023.3.8",
-                        pluginVersion = "1.0.0",
-                    ),
-            )
-        val jetbrainsEvent =
-            buildTelemetryEvent(
-                requireNotNull(jetbrainsEventData),
-                TelemetryRuntimeInfo(
-                    eventTime = "2026-01-02T03:04:05Z",
-                    processPlatform = "win32",
-                    processArch = "x64",
-                    internal = false,
-                ),
-            )
+        val jetbrainsEvent = sentEvent(TELEMETRY_EDITOR_TYPE, TelemetryEvents.SESSION_STARTED)
+        val productEvent = sentEvent("intellij_idea", TelemetryEvents.SESSION_STARTED)
 
-        val productEventData =
-            resolveTelemetryEventData(
-                consentGiven = true,
-                noticeDisplayed = true,
-                request =
-                    TelemetryRequest(
-                        editorType = "intellij_idea",
-                        eventName = TelemetryEvents.SESSION_STARTED,
-                        data = emptyMap(),
-                        ideInfo = "intellij_idea",
-                        editorVersion = "2023.3.8",
-                        pluginVersion = "1.0.0",
-                    ),
-            )
-        val productEvent =
-            buildTelemetryEvent(
-                requireNotNull(productEventData),
-                TelemetryRuntimeInfo(
-                    eventTime = "2026-01-02T03:04:05Z",
-                    processPlatform = "win32",
-                    processArch = "x64",
-                    internal = false,
-                ),
-            )
-
-        val jetbrainsWireName = wireNameFn.invoke(jetbrainsEvent.editorType, jetbrainsEvent.eventName)
-        val productWireName = wireNameFn.invoke(productEvent.editorType, productEvent.eventName)
-
-        assertNotEquals(jetbrainsWireName, productWireName)
-    }
-
-    @Test
-    fun `session lifecycle events get the session wire names cs-ide recognises`() {
-        val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
-
-        assertEquals("ide-jetbrains-session-started", wire(TelemetryEvents.SESSION_STARTED))
-        assertEquals("ide-jetbrains-session-ended", wire(TelemetryEvents.SESSION_ENDED))
-    }
-
-    private val expectedWireNames =
-        mapOf(
-            "session/started" to "ide-jetbrains-session-started",
-            "session/ended" to "ide-jetbrains-session-ended",
-            "auth/sign-in-started" to "ide-jetbrains-auth-sign-in-started",
-            "auth/sign-in-completed" to "ide-jetbrains-auth-sign-in-completed",
-            "auth/sign-in-cancelled" to "ide-jetbrains-auth-sign-in-cancelled",
-            "auth/sign-in-failed" to "ide-jetbrains-auth-sign-in-failed",
-            "auth/reauthorize-started" to "ide-jetbrains-auth-reauthorize-started",
-            "auth/reauthorize-failed" to "ide-jetbrains-auth-reauthorize-failed",
-            "auth/sign-out" to "ide-jetbrains-auth-sign-out",
-            "auth/pat-set" to "ide-jetbrains-auth-pat-set",
-            "auth/pat-removed" to "ide-jetbrains-auth-pat-removed",
-            "docs/open-interactive-panel" to "ide-jetbrains-docs-open-interactive-panel",
-            "code-health-monitor/open-settings" to "ide-jetbrains-code-health-monitor-open-settings",
-            "code-health-monitor/open-link" to "ide-jetbrains-code-health-monitor-open-link",
-            "code-health-monitor/visibility" to "ide-jetbrains-code-health-monitor-visibility",
+        assertNotEquals(
+            wireNameFn.invoke(jetbrainsEvent.editorType, jetbrainsEvent.eventName),
+            wireNameFn.invoke(productEvent.editorType, productEvent.eventName),
         )
-
-    @Test
-    fun `every declared event has its pinned wire name`() {
-        val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
-        assertEquals(TelemetryVocabulary.ALL, expectedWireNames.keys)
-        expectedWireNames.forEach { (name, expected) -> assertEquals(expected, wire(name)) }
     }
 
     @Test
     fun `renamed events change their wire names`() {
-        val wire = { name: String -> wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, "$TELEMETRY_EDITOR_TYPE/$name") }
-        assertNotEquals(wire("open_interactive_docs_panel"), wire(TelemetryEvents.OPEN_DOCS_PANEL))
-        assertNotEquals(wire("control_center/open-settings"), wire(TelemetryEvents.OPEN_SETTINGS))
-        assertNotEquals(wire("control_center/open-link"), wire(TelemetryEvents.OPEN_LINK))
-    }
-
-    @Test
-    fun `event name reaches the wire through buildTelemetryEvent`() {
-        val eventData =
-            resolveTelemetryEventData(
-                consentGiven = true,
-                noticeDisplayed = true,
-                request =
-                    TelemetryRequest(
-                        editorType = TELEMETRY_EDITOR_TYPE,
-                        eventName = TelemetryEvents.OPEN_SETTINGS,
-                        data = emptyMap(),
-                        ideInfo = "intellij_idea",
-                        editorVersion = "2023.3.8",
-                        pluginVersion = "1.0.0",
-                    ),
-            )
-        val event =
-            buildTelemetryEvent(
-                requireNotNull(eventData),
-                TelemetryRuntimeInfo(
-                    eventTime = "2026-01-02T03:04:05Z",
-                    processPlatform = "win32",
-                    processArch = "x64",
-                    internal = false,
-                ),
-            )
-
-        val wireName = wireNameFn.invoke(event.editorType, event.eventName)
-
-        assertEquals("ide-jetbrains-code-health-monitor-open-settings", wireName)
+        assertNotEquals(wire("jetbrains/open_interactive_docs_panel"), wire(TelemetryEvents.OPEN_DOCS_PANEL))
+        assertNotEquals(wire("jetbrains/control_center/open-settings"), wire(TelemetryEvents.OPEN_SETTINGS))
+        assertNotEquals(wire("jetbrains/control_center/open-link"), wire(TelemetryEvents.OPEN_LINK))
     }
 }

@@ -272,7 +272,7 @@ class ProjectAuthStatePresentTest {
             state2.onAppStateChanged()
             advanceUntilIdle()
 
-            verify(exactly = 1) { host.logUsage("auth/sign-in-completed", any()) }
+            verify(exactly = 1) { host.logUsage("auth-sign-in-completed", any()) }
         }
 
     @Test

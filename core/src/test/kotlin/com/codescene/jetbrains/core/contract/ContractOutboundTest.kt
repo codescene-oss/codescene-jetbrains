@@ -8,6 +8,7 @@ import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
 import com.codescene.jetbrains.core.telemetry.buildTelemetryEvent
 import com.codescene.jetbrains.core.telemetry.resolveTelemetryEventData
 import com.codescene.jetbrains.core.telemetry.withRepositoryPaths
+import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.fasterxml.jackson.core.JsonParser
 import com.fasterxml.jackson.databind.JsonNode
 import org.junit.Assert.assertEquals
@@ -31,7 +32,7 @@ class ContractOutboundTest {
         sessionId: String? = null,
     ) = TelemetryRequest(
         editorType = TELEMETRY_EDITOR_TYPE,
-        eventName = "open-settings",
+        eventName = TelemetryEvents.OPEN_SETTINGS,
         data = data,
         ideInfo = "intellij_idea",
         editorVersion = "2023.3.8",
@@ -84,7 +85,7 @@ class ContractOutboundTest {
         val wire = serialized(telemetryEvent(data, internal = true))
 
         assertContract(wire)
-        assertEquals("jetbrains/open-settings", wire.get("event-name").asText())
+        assertEquals("code-health-monitor-open-settings", wire.get("event-name").asText())
         assertEquals("jetbrains", wire.get("editor-type").asText())
         assertEquals("intellij_idea", wire.get("ide-product").asText())
         assertEquals("1.2.3", wire.get("extension-version").asText())

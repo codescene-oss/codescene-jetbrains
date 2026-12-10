@@ -1,5 +1,5 @@
 {
-  "event-name" : "jetbrains/session/started",
+  "event-name" : "session-started",
   "editor-type" : "jetbrains",
   "editor-version" : "2024.3.7",
   "extension-version" : "0.7.0",

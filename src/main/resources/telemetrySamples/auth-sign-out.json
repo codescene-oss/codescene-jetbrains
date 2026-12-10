@@ -1,5 +1,5 @@
 {
-  "event-name" : "jetbrains/auth/sign-out",
+  "event-name" : "auth-sign-out",
   "editor-type" : "jetbrains",
   "editor-version" : "2024.3.7",
   "extension-version" : "0.7.0",
