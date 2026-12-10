@@ -61,11 +61,23 @@ class TelemetryPipelineTest {
         }
     }
 
-    private fun sentNames() = ports.sent.map { it.eventName.removePrefix("jetbrains/") }
+    private fun sentNames() = ports.sent.map { it.eventName }
 
     private fun awaitSent(count: Int) {
         val deadline = System.currentTimeMillis() + 5_000
         while (ports.sent.size < count && System.currentTimeMillis() < deadline) Thread.sleep(5)
+    }
+
+    @Test
+    fun `the context carries the session id, product and consent of the events`() {
+        pipeline.authResolved()
+        pipeline.log("a", emptyMap())
+        awaitSent(2)
+
+        val context = pipeline.context()
+
+        assertEquals(ports.sent.first().sessionId.orElse(null), context.sessionId)
+        assertEquals(TelemetryContext("jetbrains", "2024.3", "1.0", "idea", context.sessionId, false, true), context)
     }
 
     @Test

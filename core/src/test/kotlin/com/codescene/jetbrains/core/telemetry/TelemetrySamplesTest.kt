@@ -13,7 +13,7 @@ class TelemetrySamplesTest {
     @Test
     fun `there is exactly one sample per sendable event`() =
         assertEquals(
-            TelemetryVocabulary.SENDABLE.map { it.replace('/', '-') + ".json" }.toSet(),
+            TelemetryVocabulary.SENDABLE.map { "$it.json" }.toSet(),
             samplesDir().list()!!.toSet(),
         )
 
@@ -21,11 +21,11 @@ class TelemetrySamplesTest {
     fun `each sample names its event and is a valid kebab-case TelemetryEvent`() {
         val mapper = ContractBundle.mapper
         TelemetryVocabulary.SENDABLE.forEach { name ->
-            val fileName = name.replace('/', '-') + ".json"
+            val fileName = "$name.json"
             val file = File(samplesDir(), fileName)
             val node = mapper.readTree(file)
 
-            assertEquals("jetbrains/$name", node.get("event-name").asText())
+            assertEquals(name, node.get("event-name").asText())
             ContractBundle.default.assertValid("telemetry-event.json", "TelemetryEvent", node)
             ContractBundle.assertKebabKeys(node)
 

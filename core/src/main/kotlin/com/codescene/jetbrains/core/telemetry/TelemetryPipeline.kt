@@ -77,6 +77,9 @@ class TelemetryPipeline(
 
     fun serverStarted() = gate.armBound()
 
+    fun context(): TelemetryContext =
+        telemetryContext(ports.product(), session.id, ports.runtime().internal, ports.settings())
+
     fun endSession(timeoutMs: Long) {
         val admitted = log(TelemetryEvents.SESSION_ENDED, emptyMap())
         gate.close()

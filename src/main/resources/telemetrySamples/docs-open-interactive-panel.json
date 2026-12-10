@@ -1,5 +1,5 @@
 {
-  "event-name" : "jetbrains/docs/open-interactive-panel",
+  "event-name" : "docs-open-interactive-panel",
   "editor-type" : "jetbrains",
   "editor-version" : "2024.3.7",
   "extension-version" : "0.7.0",
