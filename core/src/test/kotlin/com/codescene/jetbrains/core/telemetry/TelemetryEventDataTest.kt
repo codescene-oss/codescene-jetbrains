@@ -5,7 +5,7 @@ import org.junit.Test
 
 class TelemetryEventDataTest {
     @Test
-    fun `buildTelemetryEventData prefixes event name with editor type`() {
+    fun `buildTelemetryEventData keeps the event name unchanged`() {
         val result =
             buildTelemetryEventData(
                 editorType = "JetBrains",
@@ -16,7 +16,7 @@ class TelemetryEventDataTest {
                 pluginVersion = "1.0.0",
             )
 
-        assertEquals("JetBrains/open", result.eventName)
+        assertEquals("open", result.eventName)
         assertEquals("JetBrains", result.editorType)
         assertEquals("idea", result.ideInfo)
         assertEquals("2023.3.8", result.editorVersion)

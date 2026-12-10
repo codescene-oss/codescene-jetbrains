@@ -29,9 +29,8 @@ fun buildTelemetryEventData(
     sessionId: String? = null,
     defaultRepositoryPaths: List<String> = emptyList(),
 ): TelemetryEventData {
-    val extendedName = "$editorType/$eventName"
     return TelemetryEventData(
-        eventName = extendedName,
+        eventName = eventName,
         userId = userId,
         editorType = editorType,
         ideInfo = ideInfo,

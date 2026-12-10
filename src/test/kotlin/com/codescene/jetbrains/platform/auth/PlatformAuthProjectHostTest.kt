@@ -134,9 +134,9 @@ class PlatformAuthProjectHostTest {
     @Test
     fun `logUsageDelivered waits for telemetry to deliver the event`() {
         val delivered = CompletableFuture<Unit>()
-        every { telemetry.logUsageDelivered("auth/sign-out", emptyMap()) } returns delivered
+        every { telemetry.logUsageDelivered("auth-sign-out", emptyMap()) } returns delivered
 
-        val waiting = GlobalScope.async(Dispatchers.Unconfined) { host.logUsageDelivered("auth/sign-out", emptyMap()) }
+        val waiting = GlobalScope.async(Dispatchers.Unconfined) { host.logUsageDelivered("auth-sign-out", emptyMap()) }
         assertFalse(waiting.isCompleted)
 
         delivered.complete(Unit)
@@ -146,8 +146,8 @@ class PlatformAuthProjectHostTest {
 
     @Test
     fun `logUsage delegates to telemetry`() {
-        host.logUsage("auth/pat-set", mapOf("a" to 1))
+        host.logUsage("auth-pat-set", mapOf("a" to 1))
 
-        verify { telemetry.logUsage("auth/pat-set", mapOf("a" to 1)) }
+        verify { telemetry.logUsage("auth-pat-set", mapOf("a" to 1)) }
     }
 }
