@@ -66,10 +66,10 @@ fun buildTelemetryEvent(
             eventData.isDevMode || runtime.internal,
             eventData.sessionId,
             eventData.ideInfo,
+            runtime.eventTime,
             eventData.repositoryPaths.ifEmpty { null },
         )
 
-    telemetryEvent.setAdditionalProperty("event-time", runtime.eventTime)
     (kebabKeys(eventData.additionalProperties) as Map<*, *>).forEach {
         telemetryEvent.setAdditionalProperty(it.key as String, it.value)
     }
