@@ -237,11 +237,8 @@ class ProjectAuthActions(
             reauthorizeLoginId = pendingLoginId(result)
             openIfOpenable(pendingAuthorizeUrl(result))
         } catch (e: Exception) {
-            val code = authErrorCode(e)
-            host.logUsage(
-                TelemetryEvents.AUTH_REAUTHORIZE_FAILED,
-                mapOf("error-code" to (code ?: "unknown")),
-            )
+            val failed = reauthorizeFailed(authErrorCode(e))
+            host.logUsage(failed.name, failed.data)
             throw e
         }
     }

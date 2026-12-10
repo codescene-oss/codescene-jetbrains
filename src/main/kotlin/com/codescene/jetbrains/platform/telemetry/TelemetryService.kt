@@ -1,6 +1,8 @@
 package com.codescene.jetbrains.platform.telemetry
 
 import com.codescene.data.telemetry.TelemetryEvent
+import com.codescene.jetbrains.core.cli.TelemetryContextSync
+import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.contracts.ITelemetryService
 import com.codescene.jetbrains.core.flag.RuntimeFlags
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
@@ -30,16 +32,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 @Service
 class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val pipeline = TelemetryPipeline(scope, PlatformTelemetryPorts(), log)
-    private val serverStart: AutoCloseable =
+    private val contextSync = TelemetryContextSync(pipeline::context, log)
+    private val settingsListener = ISettingsChangeListener { _, _, _ -> updateTelemetryContext() }
+    private val registrations: List<AutoCloseable> =
         CsIdeServerService.getInstance().let { server ->
-            server.addSessionStartListener { pipeline.serverStarted() }.also {
-                if (server.liveSession() != 0L) pipeline.serverStarted()
+            listOf(
+                server.addSessionStartListener { pipeline.serverStarted() },
+                server.addStartHook(contextSync::onStart),
+                CodeSceneGlobalSettingsStore.getInstance().let { store ->
+                    store.addSettingsChangeListener(settingsListener)
+                    AutoCloseable { store.removeSettingsChangeListener(settingsListener) }
+                },
+            ).also {
+                if (server.liveSession() != 0L) {
+                    pipeline.serverStarted()
+                    updateTelemetryContext()
+                }
             }
         }
 
@@ -73,8 +88,12 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
 
     fun endSession(timeoutMs: Long = SESSION_END_TIMEOUT_MS) = pipeline.endSession(timeoutMs)
 
+    private fun updateTelemetryContext() {
+        scope.launch { contextSync.update(CsIdeServerService.getInstance().liveTransport()) }
+    }
+
     override fun dispose() {
-        serverStart.close()
+        registrations.forEach { it.close() }
         scope.cancel()
     }
 

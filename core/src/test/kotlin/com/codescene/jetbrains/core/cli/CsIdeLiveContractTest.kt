@@ -11,6 +11,9 @@ import com.codescene.jetbrains.core.cli.CsIdeLiveContractFixtures.prepareGitRepo
 import com.codescene.jetbrains.core.cli.CsIdeLiveContractFixtures.prepareGitRepoWithoutRules
 import com.codescene.jetbrains.core.cli.CsIdeLiveContractFixtures.simpleCSharpCode
 import com.codescene.jetbrains.core.cli.CsIdeLiveContractFixtures.simpleKotlinCode
+import com.codescene.jetbrains.core.contract.ContractBundle
+import com.codescene.jetbrains.core.telemetry.TelemetryContext
+import com.codescene.jetbrains.core.telemetry.telemetryContextParams
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Optional
@@ -36,6 +39,20 @@ class CsIdeLiveContractTest {
     @Test
     fun `deviceId returns non-blank value`() {
         assertTrue(client.deviceId().isNotBlank())
+    }
+
+    @Test
+    fun `cs-ide accepts the telemetry context`() {
+        val context = TelemetryContext("jetbrains", "2024.3", "0.7.0", "intellij_idea", "session-1", true, false)
+
+        val response =
+            server.request(
+                TelemetryContextSync.METHOD,
+                telemetryContextParams(context),
+            ).get(30, TimeUnit.SECONDS)
+
+        ContractBundle.default.assertValidEntity("telemetry-context-response", response)
+        assertTrue(response.get("accepted").asBoolean())
     }
 
     @Test
