@@ -88,6 +88,7 @@ class ContractOutboundTest {
         assertEquals("jetbrains", wire.get("editor-type").asText())
         assertEquals("intellij_idea", wire.get("ide-product").asText())
         assertEquals("1.2.3", wire.get("extension-version").asText())
+        assertEquals("2026-01-02T03:04:05Z", wire.get("event-time").asText())
         assertTrue(wire.get("internal").isBoolean && wire.get("internal").asBoolean())
         assertNull("device-id must not be sent", wire.get("device-id"))
         assertEquals("codescene.io", wire.get("host").asText())
