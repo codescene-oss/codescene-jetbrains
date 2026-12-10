@@ -1,0 +1,20 @@
+{:paths [".github"]
+ :tasks
+ {:requires ([devtasks :as dev])
+  iter {:doc "Format, lint, analyse and test what the current Git changes touch" :task (apply dev/iter *command-line-args*)}
+  iter-all {:doc "Run every iter check regardless of changes" :task (dev/iter "--all")}
+  build {:doc "Build the plugin" :task (dev/build)}
+  test {:doc "Run all tests" :task (dev/test-all)}
+  format {:doc "Format Kotlin files with ktlint" :task (dev/format-code)}
+  format-check {:doc "Check Kotlin formatting with ktlint" :task (dev/format-check)}
+  class-size-mine {:doc "Check the size of changed Kotlin files" :task (dev/class-size)}
+  delta {:doc "Run CodeScene delta analysis against master" :task (dev/delta)}
+  test-release-script {:doc "Test the release tooling" :task (dev/test-release-script)}
+  benchmarks {:doc "Run the JMH benchmarks" :task (dev/benchmarks)}
+  run-ide {:doc "Run a sandbox IDE with the plugin" :task (dev/run-ide)}
+  kill-ide {:doc "Stop sandbox IDEs started from this checkout" :task (dev/kill-ide)}
+  logs {:doc "Follow CodeScene lines in the sandbox idea.log" :task (dev/logs)}
+  rm-nul {:doc "Delete a stray NUL file on Windows" :task (dev/rm-nul)}
+  install-cli {:doc "Install the CodeScene CLI (cs)" :task (shell "bb -f .github/install-cli.clj")}
+  coverage-summary {:doc "Summarize code coverage" :task (shell "bb -f .github/coverage-summary.clj")}
+  test-release {:doc "Create a test-release tag (pass patch|minor|major)" :task (apply shell "bb" "--classpath" ".github" "-m" "release" "test" *command-line-args*)}}}
