@@ -69,6 +69,18 @@ class TelemetryPipelineTest {
     }
 
     @Test
+    fun `the context carries the session id, product and consent of the events`() {
+        pipeline.authResolved()
+        pipeline.log("a", emptyMap())
+        awaitSent(2)
+
+        val context = pipeline.context()
+
+        assertEquals(ports.sent.first().sessionId.orElse(null), context.sessionId)
+        assertEquals(TelemetryContext("jetbrains", "2024.3", "1.0", "idea", context.sessionId, false, true), context)
+    }
+
+    @Test
     fun `events before auth resolves are held, then sent with session start first and the user id known at release`() {
         pipeline.log("a", emptyMap())
         pipeline.log("b", emptyMap())
