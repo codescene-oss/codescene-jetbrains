@@ -5,6 +5,7 @@ import com.codescene.jetbrains.core.cli.LoadedText
 import com.codescene.jetbrains.core.cli.ObservedFile
 import com.codescene.jetbrains.core.cli.WatchClient
 import com.codescene.jetbrains.core.cli.WatchEffect
+import com.codescene.jetbrains.core.cli.WatchFileObserver
 import com.codescene.jetbrains.core.cli.WatchGitRoots
 import com.codescene.jetbrains.core.cli.WatchInventory
 import com.codescene.jetbrains.core.cli.WatchNotices
@@ -14,8 +15,8 @@ import com.codescene.jetbrains.core.cli.WorkspaceReviewNotices
 import com.codescene.jetbrains.core.cli.WorkspaceWatch
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.delta.PlatformDeltaCacheService
+import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.util.Log
-import com.codescene.jetbrains.platform.util.isPathSupportedForReview
 import com.codescene.jetbrains.platform.watch.CsIdeWatchService
 import com.fasterxml.jackson.databind.JsonNode
 import com.intellij.dvcs.repo.VcsRepositoryManager
@@ -67,6 +68,13 @@ class WorkspaceWatchCoordinator(
                 if (!Files.isRegularFile(filePath)) return@WorkspaceFileReader null
                 runCatching { Files.readAllBytes(filePath) }.getOrNull()
             },
+        )
+    private val observer =
+        WatchFileObserver(
+            watch = watch,
+            reader = reader,
+            isIgnored = { CodeSceneProjectServiceProvider.getInstance(project).gitService.isIgnored(it) },
+            logger = Log,
         )
     private val sync = InventoryMonitorSync(PlatformDeltaCacheService.getInstance(project), Log)
     private val watchClient = CsIdeServerService.getInstance().watchClient()
@@ -133,12 +141,7 @@ class WorkspaceWatchCoordinator(
     fun observe(
         repoRoot: String,
         relPath: String,
-    ): ObservedFile? {
-        val resolved = watch.resolve(repoRoot, relPath) ?: return null
-        if (!isPathSupportedForReview(project, resolved.absolutePath)) return null
-        val current = reader.current(resolved.absolutePath) ?: return null
-        return ObservedFile(resolved.absolutePath, resolved.repoRoot, current)
-    }
+    ): ObservedFile? = observer.observe(repoRoot, relPath)
 
     fun dispose() {
         sentListenerRegistration?.close()
