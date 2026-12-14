@@ -4,7 +4,7 @@ import com.codescene.jetbrains.core.cli.ReviewProgressNotice
 import com.codescene.jetbrains.core.cli.progressTitle
 import com.intellij.openapi.project.Project
 import com.intellij.platform.ide.progress.withBackgroundProgress
-import com.intellij.platform.util.progress.withProgressText
+import com.intellij.platform.util.progress.reportSequentialProgress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -50,13 +50,15 @@ class ReviewProgressIndicator(
                     wake = channel
                 }
                 try {
-                    while (true) {
-                        val current =
-                            synchronized(lock) {
-                                latestTitle
-                            } ?: return@withBackgroundProgress
-                        withProgressText(current) {
-                            channel.receive()
+                    reportSequentialProgress { reporter ->
+                        while (true) {
+                            val current =
+                                synchronized(lock) {
+                                    latestTitle
+                                } ?: return@reportSequentialProgress
+                            reporter.indeterminateStep(current) {
+                                channel.receive()
+                            }
                         }
                     }
                 } finally {
