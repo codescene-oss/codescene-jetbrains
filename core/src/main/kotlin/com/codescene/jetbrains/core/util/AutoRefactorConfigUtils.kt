@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.core.util
 
+import com.codescene.jetbrains.core.flag.AceAvailability
 import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.models.shared.AceStatusType
@@ -15,7 +16,13 @@ fun mapAceStatusToCwfString(status: AceStatus): String =
         AceStatus.OFFLINE -> "offline"
     }
 
-fun toAutoRefactorConfig(settings: CodeSceneGlobalSettings): AutoRefactorConfig {
+fun toAutoRefactorConfig(
+    settings: CodeSceneGlobalSettings,
+    aceEnabled: Boolean = AceAvailability.ENABLED,
+): AutoRefactorConfig {
+    if (!aceEnabled) {
+        return AutoRefactorConfig()
+    }
     val hasToken = settings.aceTokenConfigured
     val isActivated = !(!settings.aceAcknowledged && hasToken)
     return AutoRefactorConfig(
@@ -34,19 +41,16 @@ private const val DOCS_GENERAL_CODE_HEALTH = "docs_general_code_health"
 
 private const val DOCS_ISSUES_PREFIX = "docs_issues_"
 
-fun resolveFeatureFlags(aceTokenConfigured: Boolean): List<String> =
-    if (aceTokenConfigured) {
-        listOf("ace-status-indicator")
-    } else {
-        emptyList()
-    }
+// The webview declares no flag this plugin enables (cs-webview 2.5.25 removed ace-status-indicator).
+fun resolveFeatureFlags(): List<String> = emptyList()
 
 fun autoRefactorConfigForDocsView(
     settings: CodeSceneGlobalSettings,
     docType: String,
     refactorTargetPresent: Boolean,
+    aceEnabled: Boolean = AceAvailability.ENABLED,
 ): AutoRefactorConfig {
-    val base = toAutoRefactorConfig(settings)
+    val base = toAutoRefactorConfig(settings, aceEnabled)
     if (docType == DOCS_GENERAL_CODE_HEALTH ||
         !docType.startsWith(DOCS_ISSUES_PREFIX) ||
         !refactorTargetPresent

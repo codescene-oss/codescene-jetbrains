@@ -64,7 +64,7 @@ Location: `Code Health Monitor` > `Extension Settings`
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | **Enable Review Code Vision** | Boolean | true | Enables/Disables showing Code Health Score and Code Smells in the active documents |
-| **Auth Token** | String | - | CodeScene PAT Token for authentication. Providing a token enables ACE features. |
+| **Auth Token** | String | - | CodeScene PAT token for authentication. |
 | **Statistics** | Boolean | true | Enable/Disable collecting anonymized telemetry for tracking usage and feature engagement. |
 
 ### Debug logging ###
@@ -111,6 +111,9 @@ git clone git@github.com:empear-analytics/codescene-jetbrains.git
 After opening your project in *IntelliJ IDEA Community Edition* or *IntelliJ IDEA Ultimate*, the next step is to set the
 proper SDK to Java in version `17` within the [Project Structure settings](https://www.jetbrains.com/help/idea/project-settings-and-structure.html).
 
+For `make` and `./gradlew` from a terminal (Windows, macOS, or Linux), set `JAVA_HOME` to a JDK 17 install as well.
+Gradle runs on that JVM before the build’s `jvmToolchain(17)` applies, and newer JDK versions can prevent the build from starting.
+
 Project Structure — SDK
 
 ### Build the project
@@ -129,13 +132,12 @@ The Makefile is a thin wrapper around the Babashka tasks in `bb.edn`, so `make i
 
 | Target                                  | Description                                        |
 | --------------------------------------- | -------------------------------------------------- |
-| `make iter`                             | Format, lint, analyse and test what the current Git changes touch |
+| `make iter`                             | Format, lint and test what the current Git changes touch |
 | `make iter-all`                         | Run every `iter` check regardless of changes       |
 | `make build`                            | Build the plugin                                   |
 | `make test`                             | Run all tests                                      |
 | `make format`                           | Format all Kotlin files with ktlint (both modules) |
 | `make format-check`                     | Check format of all Kotlin files                   |
-| `make delta`                            | Run CodeScene delta analysis (requires `cs` CLI)   |
 | `make install-cli`                      | Install CodeScene CLI (`cs`)                       |
 | `make test-release [BUMP=patch|minor|major]` | Create a test-release tag from the latest published stable release |
 | `make test-release-script`              | Test the release tooling and tag validation        |
@@ -170,6 +172,14 @@ Alternatively, you can run the following command:
 ```bash
 ./gradlew runIde
 ```
+
+To debug against a local Rider install without touching your normal Rider profile, use the `runRiderIde` task and pass the IDE install directory (sandbox config stays under `build/idea-sandbox`). The project still compiles against IntelliJ Community; only the sandbox launch uses Rider.
+
+```bash
+./gradlew runRiderIde -PriderHome="C:/Program Files/JetBrains/JetBrains Rider 2026.1.1"
+```
+
+On Windows you can also use `make run-rider` (override `RIDER_HOME` if needed). Do not pass `-PriderHome` to `test` or `build`.
 
 ## IDE contract tests
 
