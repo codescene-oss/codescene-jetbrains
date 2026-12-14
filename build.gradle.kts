@@ -130,6 +130,9 @@ requireGithubPackageCredentialsForDependencyResolution()
 // Set the JVM language level used to build the project.
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        freeCompilerArgs.add("-Xjvm-default=all")
+    }
 }
 
 // Configure project's dependencies
@@ -226,7 +229,12 @@ intellijPlatform {
     }
 
     pluginVerification {
-        failureLevel.set(listOf(VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS))
+        failureLevel.set(
+            listOf(
+                VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+                VerifyPluginTask.FailureLevel.INTERNAL_API_USAGES,
+            ),
+        )
         ides {
             create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.7") { useInstaller = true }
             create(IntelliJPlatformType.IntellijIdea, "2025.3.2") { useInstaller = true }
