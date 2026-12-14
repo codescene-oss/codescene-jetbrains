@@ -15,4 +15,9 @@ interface ITelemetryService {
         logUsage(eventName, eventData)
         return CompletableFuture.completedFuture(Unit)
     }
+
+    fun logUnhandledError(
+        throwable: Throwable,
+        context: String? = null,
+    )
 }

@@ -1,6 +1,7 @@
 package com.codescene.jetbrains.core.contracts
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,9 +27,22 @@ class ITelemetryServiceTest {
         assertTrue(delivered.isDone)
     }
 
+    @Test
+    fun `logUnhandledError has no context by default`() {
+        val service = RecordingTelemetryService()
+        val throwable = IllegalStateException("boom")
+
+        service.logUnhandledError(throwable)
+
+        assertEquals(throwable, service.loggedThrowable)
+        assertNull(service.loggedContext)
+    }
+
     private class RecordingTelemetryService : ITelemetryService {
         var loggedUsageEventName: String? = null
         var loggedUsageEventData: Map<String, Any>? = null
+        var loggedThrowable: Throwable? = null
+        var loggedContext: String? = null
 
         override fun logUsage(
             eventName: String,
@@ -36,6 +50,14 @@ class ITelemetryServiceTest {
         ) {
             loggedUsageEventName = eventName
             loggedUsageEventData = eventData
+        }
+
+        override fun logUnhandledError(
+            throwable: Throwable,
+            context: String?,
+        ) {
+            loggedThrowable = throwable
+            loggedContext = context
         }
     }
 }

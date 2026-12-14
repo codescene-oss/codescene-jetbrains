@@ -23,6 +23,14 @@ object TelemetryRepositoryRoots {
             emptyList()
         }
 
+    fun forErrorRedaction(): List<String> =
+        try {
+            val projects = ProjectManager.getInstance().openProjects.filterNot { it.isDisposed }
+            (projects.mapNotNull { it.basePath } + openRepositoryRoots()).distinct()
+        } catch (e: Exception) {
+            emptyList()
+        }
+
     private fun openRepositoryRoots(): List<String> =
         ProjectManager.getInstance().openProjects
             .filterNot { it.isDisposed }
