@@ -4,7 +4,7 @@ import com.codescene.jetbrains.core.cli.ReviewProgressNotice
 import com.codescene.jetbrains.core.cli.progressTitle
 import com.intellij.openapi.project.Project
 import com.intellij.platform.ide.progress.withBackgroundProgress
-import com.intellij.platform.util.progress.reportRawProgress
+import com.intellij.platform.util.progress.withProgressText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -45,25 +45,24 @@ class ReviewProgressIndicator(
                     latestTitle
                 } ?: return
             withBackgroundProgress(project, initialTitle, cancellable = false) {
-                reportRawProgress { reporter ->
-                    val channel = Channel<Unit>(Channel.CONFLATED)
-                    synchronized(lock) {
-                        wake = channel
-                    }
-                    try {
-                        while (true) {
-                            val current =
-                                synchronized(lock) {
-                                    latestTitle
-                                } ?: return@reportRawProgress
-                            reporter.text(current)
+                val channel = Channel<Unit>(Channel.CONFLATED)
+                synchronized(lock) {
+                    wake = channel
+                }
+                try {
+                    while (true) {
+                        val current =
+                            synchronized(lock) {
+                                latestTitle
+                            } ?: return@withBackgroundProgress
+                        withProgressText(current) {
                             channel.receive()
                         }
-                    } finally {
-                        synchronized(lock) {
-                            if (wake === channel) {
-                                wake = null
-                            }
+                    }
+                } finally {
+                    synchronized(lock) {
+                        if (wake === channel) {
+                            wake = null
                         }
                     }
                 }
