@@ -1,6 +1,8 @@
 package com.codescene.jetbrains.platform.listeners
 
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
+import com.codescene.jetbrains.platform.telemetry.installGlobalUncaughtErrorTelemetry
+import com.codescene.jetbrains.platform.telemetry.uninstallGlobalUncaughtErrorTelemetry
 import com.codescene.jetbrains.platform.util.Log
 import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.ide.plugins.PluginInstaller
@@ -28,11 +30,13 @@ class CodeScenePluginLifetime : Disposable {
         }
 
     init {
+        installGlobalUncaughtErrorTelemetry()
         PluginInstaller.addStateListener(pluginStateListener)
     }
 
     override fun dispose() {
         PluginStateManager.removeStateListener(pluginStateListener)
+        uninstallGlobalUncaughtErrorTelemetry()
     }
 
     companion object {

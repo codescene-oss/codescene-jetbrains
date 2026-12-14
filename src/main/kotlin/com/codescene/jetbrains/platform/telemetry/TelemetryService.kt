@@ -1,6 +1,7 @@
 package com.codescene.jetbrains.platform.telemetry
 
 import com.codescene.data.telemetry.TelemetryEvent
+import com.codescene.jetbrains.core.cli.ErrorTelemetrySender
 import com.codescene.jetbrains.core.cli.TelemetryContextSync
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.contracts.ITelemetryService
@@ -14,6 +15,7 @@ import com.codescene.jetbrains.core.telemetry.TelemetryRuntimeInfo
 import com.codescene.jetbrains.core.telemetry.nodeProcessArch
 import com.codescene.jetbrains.core.telemetry.nodeProcessPlatform
 import com.codescene.jetbrains.core.telemetry.normalizeIdeName
+import com.codescene.jetbrains.core.telemetry.telemetryAllowed
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
@@ -40,6 +42,13 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val pipeline = TelemetryPipeline(scope, PlatformTelemetryPorts(), log)
     private val contextSync = TelemetryContextSync(pipeline::context, log)
+    private val errorSender =
+        ErrorTelemetrySender(
+            logger = log,
+            allowed = { telemetryAllowed(CodeSceneGlobalSettingsStore.getInstance().currentState()) },
+            transport = { CsIdeServerService.getInstance().liveTransport() },
+            repositoryPaths = TelemetryRepositoryRoots::forErrorRedaction,
+        )
     private val settingsListener = ISettingsChangeListener { _, _, _ -> updateTelemetryContext() }
     private val registrations: List<AutoCloseable> =
         CsIdeServerService.getInstance().let { server ->
@@ -79,6 +88,11 @@ class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
     ): CompletableFuture<Unit> = pipeline.logDelivered(eventName, eventData)
 
     fun logUsage(eventName: String) = logUsage(eventName, emptyMap())
+
+    override fun logUnhandledError(
+        throwable: Throwable,
+        context: String?,
+    ) = errorSender.report(throwable, context)
 
     fun startSession() {
         pipeline.log(TelemetryEvents.SESSION_STARTED, emptyMap())
