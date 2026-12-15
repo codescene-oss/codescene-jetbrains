@@ -8,13 +8,10 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 
-data class CsIdeServerMetadata(
-    val sha: String,
-    val version: String,
-    val capabilities: Set<String> = emptySet(),
+private data class LiveConnection(
+    val rpc: JsonRpcConnection,
+    val session: Long,
 )
-
-private data class LiveConnection(val rpc: JsonRpcConnection, val session: Long)
 
 private data class RunningServer(
     val connection: JsonRpcConnection?,
@@ -249,15 +246,9 @@ class CsIdeServer(
     }
 
     private fun recordMetadata(params: JsonNode) {
-        val capabilities =
-            params.get("capabilities")?.takeIf { it.isArray }?.map { it.asText() }?.toSet() ?: emptySet()
-        metadata =
-            CsIdeServerMetadata(
-                sha = RpcJson.text(params, "sha").orEmpty(),
-                version = RpcJson.text(params, "version").orEmpty(),
-                capabilities = capabilities,
-            )
-        logger.info("cs-ide server started: ${metadata?.version} (${metadata?.sha})", SERVICE)
+        val started = CsIdeServerMetadata.fromStartParams(params)
+        metadata = started
+        logger.info("cs-ide server started: ${started.version} (${started.sha})", SERVICE)
     }
 
     private fun onTransportClosed(
