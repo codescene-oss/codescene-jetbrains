@@ -10,7 +10,7 @@ group = rootProject.group
 version = rootProject.version
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 val codeSceneExtensionAPIVersion = rootProject.providers.gradleProperty("codeSceneExtensionAPIVersion").get()
@@ -53,10 +53,11 @@ repositories {
     }
 }
 
-val extensionApiJar: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
+val extensionApiJar: Configuration =
+    configurations.create("extensionApiJar") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 
 dependencies {
     add("jmh", project(":core"))

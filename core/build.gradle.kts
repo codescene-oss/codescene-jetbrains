@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin)
-    kotlin("plugin.serialization") version "2.2.0"
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ktlint)
     jacoco
 }
@@ -9,7 +9,10 @@ group = rootProject.group
 version = rootProject.version
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
+    compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    }
 }
 
 val codeSceneExtensionAPIVersion = rootProject.providers.gradleProperty("codeSceneExtensionAPIVersion").get()
@@ -68,10 +71,11 @@ dependencies {
     testRuntimeOnly("org.slf4j:slf4j-nop:$slf4jNopVersion")
 }
 
-val cliContract by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
+val cliContract: Configuration =
+    configurations.create("cliContract") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 
 dependencies {
     cliContract("codescene.extension:api:$codeSceneExtensionAPIVersion:contract@zip")
@@ -79,15 +83,16 @@ dependencies {
 
 val contractBundleOverride = optionalEnv("CS_IDE_CONTRACT_BUNDLE")
 
-val unpackCliContract by tasks.registering(Sync::class) {
-    if (contractBundleOverride == null) {
-        from(provider { zipTree(cliContract.singleFile) })
-    } else {
-        val override = file(contractBundleOverride)
-        if (override.isDirectory) from(override) else from(provider { zipTree(override) })
+val unpackCliContract =
+    tasks.register<Sync>("unpackCliContract") {
+        if (contractBundleOverride == null) {
+            from(provider { zipTree(cliContract.singleFile) })
+        } else {
+            val override = file(contractBundleOverride)
+            if (override.isDirectory) from(override) else from(provider { zipTree(override) })
+        }
+        into(layout.buildDirectory.dir("cs-ide-contract"))
     }
-    into(layout.buildDirectory.dir("cs-ide-contract"))
-}
 
 val cwfSchemaOverride = optionalEnv("CS_CWF_SCHEMA_DIR")
 val cwfSchemaDir = cwfSchemaOverride?.let { file(it) } ?: rootProject.file("src/main/resources/cs-cwf")
