@@ -1,13 +1,5 @@
 package com.codescene.jetbrains.core.objectives
 
-import com.codescene.jetbrains.core.TestLogger
-import com.codescene.jetbrains.core.auth.AuthRepoRef
-import com.codescene.jetbrains.core.auth.INACTIVE_SNAPSHOT
-import com.codescene.jetbrains.core.cli.CsIdeTransport
-import com.codescene.jetbrains.core.contract.ContractBundle
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import java.util.concurrent.CompletableFuture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -15,40 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ObjectivesServiceTest {
-    private val jackson = ContractBundle.mapper
-    private val requests = mutableListOf<Pair<JsonNode, CompletableFuture<JsonNode>>>()
-    private var capabilities = setOf("objectives-v1")
-    private var notifications = 0
-
-    private val client =
-        ObjectivesClient(
-            CsIdeTransport { _, params ->
-                CompletableFuture<JsonNode>().also { requests.add(params to it) }
-            },
-        )
-
-    private fun service(windows: Boolean = false): ObjectivesService =
-        ObjectivesService(client, { capabilities }, TestLogger, windows).also { service ->
-            service.addListener { notifications++ }
-        }
-
-    private fun snapshot(
-        repoRoot: String = REPO,
-        variant: String = "full",
-    ): ObjectNode =
-        (ContractBundle.default.fixture("objectives-snapshot", variant).deepCopy<JsonNode>() as ObjectNode)
-            .put("repo-root", repoRoot)
-
-    private fun context(
-        repoPath: String? = REPO,
-        settled: Boolean = true,
-        active: Boolean = true,
-    ) = ObjectivesContext(active = active, settled = settled, repoPath = repoPath, reauthorizable = false)
-
-    private fun started(service: ObjectivesService = service()): ObjectivesService =
-        service.also { it.onSessionStarted() }
-
+class ObjectivesServiceTest : ObjectivesServiceFixture() {
     @Test
     fun `requests nothing without objectives-v1`() {
         capabilities = emptySet()
@@ -157,6 +116,7 @@ class ObjectivesServiceTest {
     @Test
     fun `findSnapshotWithGoal prefers the current snapshot`() {
         val service = started()
+        service.setContext(context(settled = false))
         service.onNotification(ObjectivesNotices.CHANGED, snapshot(repoRoot = "/work/other"))
         service.setContext(context())
         requests.single().second.complete(snapshot())
@@ -259,20 +219,5 @@ class ObjectivesServiceTest {
 
         assertTrue(service.workSessionsCapable)
         assertTrue(service.view().workSessions)
-    }
-
-    @Test
-    fun `objectivesContext maps auth snapshot`() {
-        val status = jackson.readTree("""{"state":"signed-in","reauthorize-needed":true}""")
-        val auth = INACTIVE_SNAPSHOT.copy(active = true, status = status, repo = AuthRepoRef(REPO, "fake-repo"))
-
-        assertEquals(ObjectivesContext(true, true, REPO, true), objectivesContext(auth))
-        assertFalse(objectivesContext(auth.copy(syncing = true)).settled)
-        assertFalse(objectivesContext(auth.copy(active = false)).reauthorizable)
-        assertFalse(objectivesContext(auth.copy(status = jackson.readTree("""{"state":"signed-out"}"""))).settled)
-    }
-
-    private companion object {
-        const val REPO = "/work/fake-repo"
     }
 }
