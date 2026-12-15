@@ -47,7 +47,8 @@ object WebViewFactory {
         }
 
         val jcefBrowser =
-            JBCefBrowser.createBuilder()
+            JBCefBrowser
+                .createBuilder()
                 .setEnableOpenDevToolsMenuItem(isDevMode)
                 .build()
 

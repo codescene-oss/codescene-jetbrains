@@ -63,7 +63,13 @@ class WebViewInitializerTest {
 
         assertEquals("INJECTED", result)
         verify(exactly = 1) { injectIntoContext(any(), activeSnapshot) }
-        assertEquals("home", RpcJson.mapper.readTree(context.captured).get("view").asText())
+        assertEquals(
+            "home",
+            RpcJson.mapper
+                .readTree(context.captured)
+                .get("view")
+                .asText(),
+        )
     }
 
     @Test
@@ -84,7 +90,14 @@ class WebViewInitializerTest {
         val context = RpcJson.mapper.readTree(WebViewInitializer(project).getInitialContext(View.HOME))
 
         assertEquals("home", context.get("view").asText())
-        assertEquals("signed-in", context.get("auth").get("status").get("state").asText())
+        assertEquals(
+            "signed-in",
+            context
+                .get("auth")
+                .get("status")
+                .get("state")
+                .asText(),
+        )
         assertTrue(context.has("authFlow"))
     }
 

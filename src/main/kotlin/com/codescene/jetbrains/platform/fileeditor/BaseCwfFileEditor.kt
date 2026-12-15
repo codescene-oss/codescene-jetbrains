@@ -21,7 +21,8 @@ abstract class BaseCwfFileEditor<T>(
     private val cwfFile: VirtualFile,
     private val view: View,
     initialData: T,
-) : UserDataHolderBase(), FileEditor {
+) : UserDataHolderBase(),
+    FileEditor {
     private val component: JComponent =
         WebViewFactory
             .createWebViewComponent(

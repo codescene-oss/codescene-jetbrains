@@ -24,10 +24,30 @@ class DocsDataMapperTest {
         assertEquals("docs_issues_complex_method", result.docType)
         assertEquals("src/a.kt", result.fileData.fileName)
         assertEquals("myFn", result.fileData.fn!!.name)
-        assertEquals(5, result.fileData.fn!!.range!!.startLine)
-        assertEquals(15, result.fileData.fn!!.range!!.endLine)
-        assertEquals(2, result.fileData.fn!!.range!!.startColumn)
-        assertEquals(30, result.fileData.fn!!.range!!.endColumn)
+        assertEquals(
+            5,
+            result.fileData.fn!!
+                .range!!
+                .startLine,
+        )
+        assertEquals(
+            15,
+            result.fileData.fn!!
+                .range!!
+                .endLine,
+        )
+        assertEquals(
+            2,
+            result.fileData.fn!!
+                .range!!
+                .startColumn,
+        )
+        assertEquals(
+            30,
+            result.fileData.fn!!
+                .range!!
+                .endColumn,
+        )
     }
 
     @Test
@@ -61,8 +81,18 @@ class DocsDataMapperTest {
     fun `toCodeSmellDocsData preserves zero ranges`() {
         val input = docsCodeSmellInput(functionName = "fn", startLine = 0, endLine = 0)
         val result = toCodeSmellDocsData("a.kt", "type", input)
-        assertEquals(0, result.fileData.fn!!.range!!.startLine)
-        assertEquals(0, result.fileData.fn!!.range!!.endLine)
+        assertEquals(
+            0,
+            result.fileData.fn!!
+                .range!!
+                .startLine,
+        )
+        assertEquals(
+            0,
+            result.fileData.fn!!
+                .range!!
+                .endLine,
+        )
     }
 
     @Test
@@ -104,8 +134,22 @@ class DocsDataMapperTest {
         assertEquals("docs_issues_complex_method", result?.docType)
         assertEquals("src/a.kt", result?.fileData?.fileName)
         assertEquals("myFn", result?.fileData?.fn?.name)
-        assertEquals(2, result?.fileData?.fn?.range?.startLine)
-        assertEquals(20, result?.fileData?.fn?.range?.endLine)
+        assertEquals(
+            2,
+            result
+                ?.fileData
+                ?.fn
+                ?.range
+                ?.startLine,
+        )
+        assertEquals(
+            20,
+            result
+                ?.fileData
+                ?.fn
+                ?.range
+                ?.endLine,
+        )
     }
 
     @Test
@@ -122,8 +166,22 @@ class DocsDataMapperTest {
             )
 
         assertNotNull(result)
-        assertEquals(5, result?.fileData?.fn?.range?.startLine)
-        assertEquals(15, result?.fileData?.fn?.range?.endLine)
+        assertEquals(
+            5,
+            result
+                ?.fileData
+                ?.fn
+                ?.range
+                ?.startLine,
+        )
+        assertEquals(
+            15,
+            result
+                ?.fileData
+                ?.fn
+                ?.range
+                ?.endLine,
+        )
     }
 
     @Test

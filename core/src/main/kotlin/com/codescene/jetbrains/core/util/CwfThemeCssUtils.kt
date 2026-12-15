@@ -67,20 +67,26 @@ fun escapeCssSingleQuotedString(value: String): String {
                         append('\\')
                         append('\\')
                     }
+
                     '\'' -> {
                         append('\\')
                         append('\'')
                     }
+
                     '<' -> {
                         append('\\')
                         append("3c ")
                     }
+
                     '\n', '\r', '\u000C' -> {
                         append('\\')
                         append('A')
                         append(' ')
                     }
-                    else -> append(ch)
+
+                    else -> {
+                        append(ch)
+                    }
                 }
             }
         }

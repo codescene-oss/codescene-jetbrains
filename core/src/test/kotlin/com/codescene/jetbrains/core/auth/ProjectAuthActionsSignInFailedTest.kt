@@ -36,7 +36,8 @@ class ProjectAuthActionsSignInFailedTest {
 
             app.applyExternalStatus(ProjectAuthActionsTestFixture.authStatus("signing-in"))
             login.completeExceptionally(
-                com.codescene.jetbrains.core.cli.JsonRpcException(-32803, "x", dataCode = "auth/network"),
+                com.codescene.jetbrains.core.cli
+                    .JsonRpcException(-32803, "x", dataCode = "auth/network"),
             )
             app.applyExternalStatus(ProjectAuthActionsTestFixture.authStatus("signed-out", "auth/network"))
             advanceUntilIdle()

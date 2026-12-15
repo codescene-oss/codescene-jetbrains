@@ -4,7 +4,7 @@ junit = "4.13.2"
 markdown = "0.7.3"
 
 # plugins
-ktlint = "14.0.1"
+ktlint = "15.0.1"
 intelliJPlatform = "2.20.1"
 kotlin = "2.2.21"
 jmh = "0.7.4"

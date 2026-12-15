@@ -56,7 +56,8 @@ fun openDocs(
 }
 
 private fun findDocsVirtualFile(project: Project): LightVirtualFile? =
-    FileEditorManager.getInstance(project)
+    FileEditorManager
+        .getInstance(project)
         .openFiles
         .find { it.name == UiLabelsBundle.message("codeSmellDocs") } as? LightVirtualFile
 

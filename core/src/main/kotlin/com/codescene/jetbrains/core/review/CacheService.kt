@@ -10,9 +10,7 @@ abstract class CacheService<Q, E, V, R>(
     protected val cache = ConcurrentHashMap<String, V>()
     private val cacheImplementation = this::class.java.simpleName
 
-    protected fun hash(content: String): String {
-        return DigestUtils.sha256Hex(content)
-    }
+    protected fun hash(content: String): String = DigestUtils.sha256Hex(content)
 
     abstract fun get(query: Q): R?
 

@@ -9,7 +9,9 @@ object ObjectivesNotices {
     const val CHANGED = "cs-ide/objectivesChanged"
 }
 
-enum class WorkSessionStartResult(val wire: String) {
+enum class WorkSessionStartResult(
+    val wire: String,
+) {
     STARTED("started"),
     GOAL_INACTIVE("goal-inactive"),
     PARENT_INACTIVE("parent-inactive"),
@@ -37,7 +39,8 @@ class ObjectivesClient(
         goalId: Long,
     ): CompletableFuture<WorkSessionStartResult> {
         val params = RpcJson.objectNode().put("repo-path", repoPath).put("goal-id", goalId)
-        return transport.request("cs-ide/goalWorkSessionStart", params)
+        return transport
+            .request("cs-ide/goalWorkSessionStart", params)
             .thenApply { WorkSessionStartResult.fromWire(RpcJson.text(it, "result")) }
     }
 }

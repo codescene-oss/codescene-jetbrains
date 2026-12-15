@@ -21,7 +21,8 @@ private fun <T> getUserDataForTab(
     tabTitle: String,
     key: Key<T>,
 ): T? =
-    FileEditorManager.getInstance(project)
+    FileEditorManager
+        .getInstance(project)
         .openFiles
         .find { it.name == tabTitle }
         ?.getUserData(key)

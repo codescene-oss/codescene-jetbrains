@@ -170,7 +170,9 @@ class CsIdeServerCapabilitiesTest {
 
     @Test
     fun `after respawn capabilities are those of the new session`() {
-        val clock = java.util.concurrent.atomic.AtomicLong(0)
+        val clock =
+            java.util.concurrent.atomic
+                .AtomicLong(0)
         val backoff = CsIdeBackoff(initialMs = 50, maxMs = 50)
         var spawnCount = 0
         val factory =

@@ -13,7 +13,11 @@ class ObjectivesService(
     private val logger: ILogger,
     private val windows: Boolean = System.getProperty("os.name").orEmpty().startsWith("Windows"),
 ) {
-    private data class Request(val repoPath: String, val key: String, val epoch: Long)
+    private data class Request(
+        val repoPath: String,
+        val key: String,
+        val epoch: Long,
+    )
 
     private val lock = Any()
     private val listeners = CopyOnWriteArrayList<() -> Unit>()

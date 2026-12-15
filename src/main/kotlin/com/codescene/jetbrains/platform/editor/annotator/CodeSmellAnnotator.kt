@@ -21,10 +21,11 @@ import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.psi.PsiFile
 import org.jetbrains.annotations.NotNull
 
-class CodeSmellAnnotator : ExternalAnnotator<
-    CodeSmellAnnotator.AnnotationContext,
-    CodeSmellAnnotator.AnnotationContext,
->() {
+class CodeSmellAnnotator :
+    ExternalAnnotator<
+        CodeSmellAnnotator.AnnotationContext,
+        CodeSmellAnnotator.AnnotationContext,
+    >() {
     override fun apply(
         @NotNull psiFile: PsiFile,
         annotationContext: AnnotationContext,
@@ -83,8 +84,7 @@ class CodeSmellAnnotator : ExternalAnnotator<
                                 functionRange = functionSmell.range,
                             )
                         }
-                }
-                .forEach { annotateCodeSmell(it, document, holder) }
+                }.forEach { annotateCodeSmell(it, document, holder) }
 
             Log.info("Successfully annotated code smells for file: ${psiFile.name}")
         }
@@ -104,7 +104,8 @@ class CodeSmellAnnotator : ExternalAnnotator<
 
         Log.debug("Creating annotation for code smell '${codeSmell.category}' at range: $range")
 
-        holder.newAnnotation(HighlightSeverity.WARNING, message)
+        holder
+            .newAnnotation(HighlightSeverity.WARNING, message)
             .range(range)
             .highlightType(ProblemHighlightType.WARNING)
             .withFix(ShowProblemIntentionAction(codeSmell))
@@ -174,13 +175,12 @@ class CodeSmellAnnotator : ExternalAnnotator<
         return virtualFile.isValid
     }
 
-    private fun resolvePathForLogging(psiFile: PsiFile): String {
-        return if (isRuntimeSafe(psiFile)) {
+    private fun resolvePathForLogging(psiFile: PsiFile): String =
+        if (isRuntimeSafe(psiFile)) {
             psiFile.virtualFile.path
         } else {
             psiFile.name
         }
-    }
 
     private inline fun <T> runSafeAction(
         psiFile: PsiFile,
@@ -206,5 +206,7 @@ class CodeSmellAnnotator : ExternalAnnotator<
         }
     }
 
-    class AnnotationContext(val reviewCache: Review?)
+    class AnnotationContext(
+        val reviewCache: Review?,
+    )
 }

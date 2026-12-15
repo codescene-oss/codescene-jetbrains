@@ -28,15 +28,17 @@ class PlatformAuthProjectHost(
     }
 
     override fun writeAccessToken(token: String?): Boolean =
-        ApplicationManager.getApplication().executeOnPooledThread(
-            Callable {
-                val previous = store.currentState().copy()
-                val previousToken = store.getAuthToken()
-                store.setAuthToken(token.orEmpty())
-                store.notifyIfStateChanged(previous, previousToken)
-                previousToken != token.orEmpty()
-            },
-        ).get()
+        ApplicationManager
+            .getApplication()
+            .executeOnPooledThread(
+                Callable {
+                    val previous = store.currentState().copy()
+                    val previousToken = store.getAuthToken()
+                    store.setAuthToken(token.orEmpty())
+                    store.notifyIfStateChanged(previous, previousToken)
+                    previousToken != token.orEmpty()
+                },
+            ).get()
 
     override fun logUsage(
         name: String,

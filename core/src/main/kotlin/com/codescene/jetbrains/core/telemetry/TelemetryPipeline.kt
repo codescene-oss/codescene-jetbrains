@@ -84,7 +84,11 @@ class TelemetryPipeline(
         val admitted = log(TelemetryEvents.SESSION_ENDED, emptyMap())
         gate.close()
         if (!admitted) return
-        val inFlight = scope.coroutineContext[Job]?.children?.toList().orEmpty()
+        val inFlight =
+            scope.coroutineContext[Job]
+                ?.children
+                ?.toList()
+                .orEmpty()
         if (inFlight.isEmpty()) return
         runBlocking { withTimeoutOrNull(timeoutMs) { inFlight.joinAll() } }
     }

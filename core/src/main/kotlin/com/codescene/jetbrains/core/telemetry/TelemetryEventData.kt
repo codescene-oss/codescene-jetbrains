@@ -28,8 +28,8 @@ fun buildTelemetryEventData(
     userId: String = "",
     sessionId: String? = null,
     defaultRepositoryPaths: List<String> = emptyList(),
-): TelemetryEventData {
-    return TelemetryEventData(
+): TelemetryEventData =
+    TelemetryEventData(
         eventName = eventName,
         userId = userId,
         editorType = editorType,
@@ -41,7 +41,6 @@ fun buildTelemetryEventData(
         sessionId = sessionId,
         repositoryPaths = repositoryPathsIn(data).ifEmpty { usablePaths(defaultRepositoryPaths).distinct() },
     )
-}
 
 private fun repositoryPathsIn(data: Map<String, Any>): List<String> =
     usablePaths(data[REPOSITORY_PATHS_KEY] as? Iterable<*> ?: emptyList<String>())

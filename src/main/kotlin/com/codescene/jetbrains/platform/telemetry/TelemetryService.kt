@@ -37,7 +37,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 @Service
-class TelemetryService : BaseService(Log), Disposable, ITelemetryService {
+class TelemetryService :
+    BaseService(Log),
+    Disposable,
+    ITelemetryService {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val pipeline = TelemetryPipeline(scope, PlatformTelemetryPorts(), log)

@@ -91,7 +91,12 @@ object WorkspaceReviewNotices {
 
     fun reviewProgress(params: JsonNode): ReviewProgressNotice? {
         if (!params.isObject) return null
-        val files = RpcJson.field(params, "files")?.takeIf { it.isArray }?.map { it.asText() }.orEmpty()
+        val files =
+            RpcJson
+                .field(params, "files")
+                ?.takeIf { it.isArray }
+                ?.map { it.asText() }
+                .orEmpty()
         return ReviewProgressNotice(
             count = intField(params, "count"),
             done = intField(params, "done"),

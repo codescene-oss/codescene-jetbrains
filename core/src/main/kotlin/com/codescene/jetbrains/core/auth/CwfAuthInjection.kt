@@ -76,7 +76,8 @@ fun injectIntoMessage(
         }
 
     return json.encodeToString(
-        com.codescene.jetbrains.core.models.CwfMessage.serializer(),
+        com.codescene.jetbrains.core.models.CwfMessage
+            .serializer(),
         com.codescene.jetbrains.core.models.CwfMessage(
             messageType = messageType,
             payload = updatedPayload,
@@ -113,22 +114,45 @@ fun injectIntoContext(
             prettyPrint = true
         }
 
-    return json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), updated)
+    return json.encodeToString(
+        kotlinx.serialization.json.JsonObject
+            .serializer(),
+        updated,
+    )
 }
 
 internal fun jacksonToKotlinx(node: JsonNode): JsonElement =
     when {
-        node.isNull -> JsonNull
-        node.isBoolean -> JsonPrimitive(node.asBoolean())
-        node.isTextual -> JsonPrimitive(node.asText())
-        node.isInt -> JsonPrimitive(node.asInt())
-        node.isLong -> JsonPrimitive(node.asLong())
-        node.isDouble -> JsonPrimitive(node.asDouble())
+        node.isNull -> {
+            JsonNull
+        }
+
+        node.isBoolean -> {
+            JsonPrimitive(node.asBoolean())
+        }
+
+        node.isTextual -> {
+            JsonPrimitive(node.asText())
+        }
+
+        node.isInt -> {
+            JsonPrimitive(node.asInt())
+        }
+
+        node.isLong -> {
+            JsonPrimitive(node.asLong())
+        }
+
+        node.isDouble -> {
+            JsonPrimitive(node.asDouble())
+        }
+
         node.isArray -> {
             val elements = mutableListOf<JsonElement>()
             node.forEach { elements.add(jacksonToKotlinx(it)) }
             JsonArray(elements)
         }
+
         node.isObject -> {
             val map = mutableMapOf<String, JsonElement>()
             node.fields().forEachRemaining { (key, value) ->
@@ -136,15 +160,24 @@ internal fun jacksonToKotlinx(node: JsonNode): JsonElement =
             }
             JsonObject(map)
         }
-        else -> JsonNull
+
+        else -> {
+            JsonNull
+        }
     }
 
 private fun kotlinxToJackson(element: JsonElement): JsonNode =
     when (element) {
-        is JsonNull -> RpcJson.mapper.nullNode()
+        is JsonNull -> {
+            RpcJson.mapper.nullNode()
+        }
+
         is JsonPrimitive -> {
             when {
-                element.isString -> RpcJson.mapper.valueToTree(element.content)
+                element.isString -> {
+                    RpcJson.mapper.valueToTree(element.content)
+                }
+
                 else -> {
                     val content = element.content
                     when {
@@ -157,11 +190,13 @@ private fun kotlinxToJackson(element: JsonElement): JsonNode =
                 }
             }
         }
+
         is JsonArray -> {
             val array = RpcJson.mapper.createArrayNode()
             element.forEach { array.add(kotlinxToJackson(it)) }
             array
         }
+
         is JsonObject -> {
             val obj = RpcJson.mapper.createObjectNode()
             element.forEach { (key, value) ->

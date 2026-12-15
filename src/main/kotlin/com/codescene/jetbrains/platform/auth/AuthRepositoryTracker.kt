@@ -41,7 +41,12 @@ class AuthRepositoryTracker(
     fun evaluate() {
         if (project.isDisposed) return
         val roots = GitRepositoryManager.getInstance(project).repositories.map { it.root.path }
-        val activeFile = FileEditorManager.getInstance(project).selectedEditor?.file?.path
+        val activeFile =
+            FileEditorManager
+                .getInstance(project)
+                .selectedEditor
+                ?.file
+                ?.path
         setRepo(pickRepo(roots, activeFile))
     }
 }

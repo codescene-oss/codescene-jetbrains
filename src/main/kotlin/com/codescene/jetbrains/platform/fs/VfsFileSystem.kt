@@ -13,9 +13,7 @@ class VfsFileSystem : IFileSystem {
         return String(file.contentsToByteArray())
     }
 
-    override fun fileExists(path: String): Boolean {
-        return LocalFileSystem.getInstance().findFileByPath(path) != null
-    }
+    override fun fileExists(path: String): Boolean = LocalFileSystem.getInstance().findFileByPath(path) != null
 
     override fun getRelativePath(
         basePath: String,

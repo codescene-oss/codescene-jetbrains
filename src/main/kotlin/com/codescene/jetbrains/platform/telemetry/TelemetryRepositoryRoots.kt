@@ -32,7 +32,9 @@ object TelemetryRepositoryRoots {
         }
 
     private fun openRepositoryRoots(): List<String> =
-        ProjectManager.getInstance().openProjects
+        ProjectManager
+            .getInstance()
+            .openProjects
             .filterNot { it.isDisposed }
             .flatMap { GitRepositoryManager.getInstance(it).repositories }
             .map { it.root.path }

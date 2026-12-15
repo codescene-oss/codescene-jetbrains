@@ -8,7 +8,9 @@ import com.intellij.openapi.options.Configurable.Composite
 import com.intellij.ui.components.JBTabbedPane
 import javax.swing.JComponent
 
-class CodeSceneSettings : Composite, Configurable {
+class CodeSceneSettings :
+    Composite,
+    Configurable {
     private val settingsTab = SettingsTab()
     private val aboutTab = AboutTab()
 

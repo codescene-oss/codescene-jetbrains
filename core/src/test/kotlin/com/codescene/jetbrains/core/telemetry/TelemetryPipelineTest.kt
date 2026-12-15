@@ -76,7 +76,13 @@ class TelemetryPipelineTest {
 
         val context = pipeline.context()
 
-        assertEquals(ports.sent.first().sessionId.orElse(null), context.sessionId)
+        assertEquals(
+            ports.sent
+                .first()
+                .sessionId
+                .orElse(null),
+            context.sessionId,
+        )
         assertEquals(TelemetryContext("jetbrains", "2024.3", "1.0", "idea", context.sessionId, false, true), context)
     }
 
@@ -150,6 +156,12 @@ class TelemetryPipelineTest {
         pipeline.log("a", mapOf(REPOSITORY_PATHS_KEY to listOf("/own")))
         awaitSent(2)
 
-        assertEquals(listOf("/own"), ports.sent.last().repositoryPaths.orElse(null))
+        assertEquals(
+            listOf("/own"),
+            ports.sent
+                .last()
+                .repositoryPaths
+                .orElse(null),
+        )
     }
 }

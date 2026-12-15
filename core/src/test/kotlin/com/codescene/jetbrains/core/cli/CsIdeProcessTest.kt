@@ -12,12 +12,23 @@ class CsIdeProcessTest {
             SystemCsIdeProcessFactory {
                 CsIdeLaunchSpec(CsIdeProcessTreeFixture.command(), mapOf("CS_IDE_PROCESS_TEST" to "1"))
             }.start()
-        val childPid = process.stdout.bufferedReader().readLine().trim().toLong()
+        val childPid =
+            process.stdout
+                .bufferedReader()
+                .readLine()
+                .trim()
+                .toLong()
         val child = ProcessHandle.of(childPid).orElseThrow()
 
         assertTrue(process.isAlive())
         assertTrue(child.isAlive)
-        assertTrue(ProcessHandle.of(process.pid).orElseThrow().descendants().anyMatch { it.pid() == childPid })
+        assertTrue(
+            ProcessHandle
+                .of(process.pid)
+                .orElseThrow()
+                .descendants()
+                .anyMatch { it.pid() == childPid },
+        )
 
         process.destroyTree()
 

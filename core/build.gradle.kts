@@ -24,13 +24,15 @@ val slf4jNopVersion = rootProject.providers.gradleProperty("slf4jNopVersion").ge
 val kotlinxCoroutinesVersion = rootProject.providers.gradleProperty("kotlinxCoroutinesVersion").get()
 
 fun requiredEnv(name: String): String =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("Missing required environment variable: $name")
 
 fun optionalEnv(name: String): String? =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
@@ -109,7 +111,8 @@ tasks.test {
 }
 
 val ktlintFailOnError =
-    rootProject.providers.gradleProperty("ktlintFailOnError")
+    rootProject.providers
+        .gradleProperty("ktlintFailOnError")
         .map(String::toBoolean)
         .orElse(false)
 
@@ -121,7 +124,7 @@ tasks.jacocoTestReport {
 
 ktlint {
     ignoreFailures.set(ktlintFailOnError.map { failOnError -> !failOnError })
-    version.set("1.2.1")
+    version.set("1.8.0")
     android.set(false)
     outputToConsole.set(true)
     enableExperimentalRules.set(false)

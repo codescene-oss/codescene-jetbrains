@@ -70,7 +70,8 @@ class ContractObjectivesOutboundTest {
     @Test
     fun `every result the schema declares has an enum entry`() {
         val declared =
-            bundle.schemaFile("objectives.json")
+            bundle
+                .schemaFile("objectives.json")
                 .at("/definitions/GoalWorkSessionStartResult/properties/result/enum")
                 .map { it.asText() }
                 .toSet()

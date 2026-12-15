@@ -79,7 +79,11 @@ class WorkspaceReviewPipelineFixture {
             }
         }
 
-    fun reviewProgress(count: Int): JsonNode = RpcJson.mapper.createObjectNode().put("count", count).put("done", 0)
+    fun reviewProgress(count: Int): JsonNode =
+        RpcJson.mapper
+            .createObjectNode()
+            .put("count", count)
+            .put("done", 0)
 
     fun notify(
         pipeline: WorkspaceReviewPipeline,

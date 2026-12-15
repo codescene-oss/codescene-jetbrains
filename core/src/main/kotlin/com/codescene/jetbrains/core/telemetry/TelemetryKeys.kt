@@ -16,6 +16,12 @@ fun kebabKeys(value: Any?): Any? =
             }
             result
         }
-        is Iterable<*> -> value.map { kebabKeys(it) }
-        else -> value
+
+        is Iterable<*> -> {
+            value.map { kebabKeys(it) }
+        }
+
+        else -> {
+            value
+        }
     }

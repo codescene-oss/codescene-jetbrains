@@ -97,9 +97,14 @@ class TelemetryCatalogTest {
     }
 
     private fun envelopeFields(): Set<String> =
-        bundle.schemaFile("telemetry-event.json")
-            .get("definitions").get("TelemetryEvent").get("properties")
-            .fieldNames().asSequence().toSet()
+        bundle
+            .schemaFile("telemetry-event.json")
+            .get("definitions")
+            .get("TelemetryEvent")
+            .get("properties")
+            .fieldNames()
+            .asSequence()
+            .toSet()
 
     @Test
     fun `every declared event name has the catalog key format`() =

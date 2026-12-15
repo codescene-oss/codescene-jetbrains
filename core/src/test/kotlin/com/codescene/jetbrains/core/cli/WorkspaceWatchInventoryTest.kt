@@ -129,7 +129,8 @@ class WorkspaceWatchInventoryTest {
             watch.progressIdle().filterIsInstance<WatchEffect.SyncMonitor>().single { it.repoRoot == "/p" }
         assertEquals(setOf("/p/sub"), idleParent.excludedRoots)
         val removedParent =
-            watch.setScopes(mapOf("/p/sub" to listOf("."), "/p2" to listOf(".")))
+            watch
+                .setScopes(mapOf("/p/sub" to listOf("."), "/p2" to listOf(".")))
                 .filterIsInstance<WatchEffect.SyncMonitor>()
                 .single { it.repoRoot == "/p" }
         assertEquals(emptySet<String>(), removedParent.absolutePaths)

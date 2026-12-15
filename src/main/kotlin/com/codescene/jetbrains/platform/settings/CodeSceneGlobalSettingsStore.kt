@@ -16,7 +16,9 @@ import com.intellij.openapi.components.Storage
     storages = [Storage("codescene-settings.xml")],
 )
 @Service(Service.Level.APP)
-class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSettingsPersisted>, ISettingsProvider {
+class CodeSceneGlobalSettingsStore :
+    PersistentStateComponent<CodeSceneGlobalSettingsPersisted>,
+    ISettingsProvider {
     private val stateManager = SettingsStateManager()
 
     override fun getState(): CodeSceneGlobalSettingsPersisted =
@@ -93,8 +95,7 @@ class CodeSceneGlobalSettingsStore : PersistentStateComponent<CodeSceneGlobalSet
     }
 
     companion object {
-        fun getInstance(): CodeSceneGlobalSettingsStore {
-            return ApplicationManager.getApplication().getService(CodeSceneGlobalSettingsStore::class.java)
-        }
+        fun getInstance(): CodeSceneGlobalSettingsStore =
+            ApplicationManager.getApplication().getService(CodeSceneGlobalSettingsStore::class.java)
     }
 }

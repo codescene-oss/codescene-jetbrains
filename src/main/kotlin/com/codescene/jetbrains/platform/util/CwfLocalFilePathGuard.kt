@@ -38,11 +38,23 @@ class CwfLocalFilePathGuardService(
     private fun computeAllowedRoots(): Set<String> {
         val roots = linkedSetOf<String>()
         project.basePath?.let { base ->
-            roots.add(Paths.get(base).toAbsolutePath().normalize().toString())
+            roots.add(
+                Paths
+                    .get(base)
+                    .toAbsolutePath()
+                    .normalize()
+                    .toString(),
+            )
         }
         runReadAction {
             GitRepositoryManager.getInstance(project).repositories.forEach { repository ->
-                roots.add(Paths.get(repository.root.path).toAbsolutePath().normalize().toString())
+                roots.add(
+                    Paths
+                        .get(repository.root.path)
+                        .toAbsolutePath()
+                        .normalize()
+                        .toString(),
+                )
             }
         }
         return roots

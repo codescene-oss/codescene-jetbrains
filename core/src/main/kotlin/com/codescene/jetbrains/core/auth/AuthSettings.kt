@@ -23,9 +23,8 @@ fun isAuthSettingsChange(
     old: CodeSceneGlobalSettings,
     new: CodeSceneGlobalSettings,
     tokenChanged: Boolean,
-): Boolean {
-    return old.signInEnabled != new.signInEnabled ||
+): Boolean =
+    old.signInEnabled != new.signInEnabled ||
         old.signInServerUrl != new.signInServerUrl ||
         old.authTokenConfigured != new.authTokenConfigured ||
         tokenChanged
-}

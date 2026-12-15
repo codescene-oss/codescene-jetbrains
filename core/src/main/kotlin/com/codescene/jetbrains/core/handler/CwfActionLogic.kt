@@ -74,9 +74,7 @@ internal fun parseCwfPath(trimmed: String): Path? =
 private fun isAbsoluteCwfPathAllowed(
     path: Path,
     allowedRoots: Collection<String>,
-): Boolean {
-    return allowedRoots.any { root -> isRealPathUnderAllowedRoot(path.toAbsolutePath(), root) }
-}
+): Boolean = allowedRoots.any { root -> isRealPathUnderAllowedRoot(path.toAbsolutePath(), root) }
 
 private fun isRelativeCwfPathAllowed(
     trimmed: String,
@@ -125,12 +123,11 @@ data class CwfTelemetryEvent(
 fun telemetryForOpenUrl(url: String): CwfTelemetryEvent =
     CwfTelemetryEvent(TelemetryEvents.OPEN_LINK, mutableMapOf(Pair("host", telemetryHost(url))))
 
-private fun telemetryHost(url: String): String {
-    return try {
+private fun telemetryHost(url: String): String =
+    try {
         URI(url).host?.lowercase() ?: ""
     } catch (_: URISyntaxException) {
         ""
     }
-}
 
 fun telemetryForOpenSettings(): CwfTelemetryEvent = CwfTelemetryEvent(TelemetryEvents.OPEN_SETTINGS)

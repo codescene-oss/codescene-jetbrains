@@ -245,7 +245,14 @@ class AppAuthServiceEnablementTest {
             service.onSessionStarted(2)
             advanceUntilIdle()
 
-            assertEquals("signed-out", service.current().status?.get("state")?.asText())
+            assertEquals(
+                "signed-out",
+                service
+                    .current()
+                    .status
+                    ?.get("state")
+                    ?.asText(),
+            )
             verify { logger.warn("[auth] auth-configure failed code=auth/network") }
             verify(exactly = 0) { logger.warn(match { it.contains("http") }) }
             verify(exactly = 0) { logger.error(any()) }

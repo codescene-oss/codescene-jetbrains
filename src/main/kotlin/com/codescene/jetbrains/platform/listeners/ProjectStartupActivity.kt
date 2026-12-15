@@ -76,15 +76,23 @@ class ProjectStartupActivity : ProjectActivity {
                     when (action) {
                         is SettingsChangeAction.RefreshCodeVision -> {
                             val editors =
-                                EditorFactory.getInstance().allEditors.filter { it.project == project }.toList()
+                                EditorFactory
+                                    .getInstance()
+                                    .allEditors
+                                    .filter { it.project == project }
+                                    .toList()
                             CoroutineScope(Dispatchers.Main).launch {
                                 editors.forEach {
-                                    UIRefreshService.getInstance(project)
+                                    UIRefreshService
+                                        .getInstance(project)
                                         .refreshCodeVision(it, CodeSceneCodeVisionProvider.getProviders())
                                 }
                             }
                         }
-                        is SettingsChangeAction.StartTelemetrySession -> TelemetryService.getInstance().startSession()
+
+                        is SettingsChangeAction.StartTelemetrySession -> {
+                            TelemetryService.getInstance().startSession()
+                        }
                     }
                 }
             }

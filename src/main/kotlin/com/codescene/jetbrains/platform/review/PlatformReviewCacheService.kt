@@ -8,7 +8,9 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 
 @Service(Service.Level.PROJECT)
-class PlatformReviewCacheService : ReviewCacheService(Log), IReviewCacheService {
+class PlatformReviewCacheService :
+    ReviewCacheService(Log),
+    IReviewCacheService {
     companion object {
         fun getInstance(project: Project): PlatformReviewCacheService = project.service<PlatformReviewCacheService>()
     }

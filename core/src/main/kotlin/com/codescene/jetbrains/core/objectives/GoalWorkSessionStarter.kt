@@ -3,7 +3,9 @@ package com.codescene.jetbrains.core.objectives
 import com.codescene.jetbrains.core.contracts.ILogger
 import java.util.concurrent.CompletableFuture
 
-enum class WorkSessionAction(val label: String) {
+enum class WorkSessionAction(
+    val label: String,
+) {
     REAUTHORIZE("Re-authorize"),
     SIGN_IN("Sign in"),
 }
@@ -46,20 +48,33 @@ class GoalWorkSessionStarter(
 
     private fun notice(result: WorkSessionStartResult): WorkSessionNotice? =
         when (result) {
-            WorkSessionStartResult.STARTED, WorkSessionStartResult.UNAVAILABLE -> null
-            WorkSessionStartResult.GOAL_INACTIVE ->
+            WorkSessionStartResult.STARTED, WorkSessionStartResult.UNAVAILABLE -> {
+                null
+            }
+
+            WorkSessionStartResult.GOAL_INACTIVE -> {
                 WorkSessionNotice("This Goal is no longer active, so a work session can't be started.")
-            WorkSessionStartResult.PARENT_INACTIVE ->
+            }
+
+            WorkSessionStartResult.PARENT_INACTIVE -> {
                 WorkSessionNotice("This Goal's Policy is inactive, so a work session can't be started.")
-            WorkSessionStartResult.NETWORK -> WorkSessionNotice(NETWORK)
-            WorkSessionStartResult.SCOPE_MISSING ->
+            }
+
+            WorkSessionStartResult.NETWORK -> {
+                WorkSessionNotice(NETWORK)
+            }
+
+            WorkSessionStartResult.SCOPE_MISSING -> {
                 if (service.context.reauthorizable) {
                     WorkSessionNotice("Re-authorize CodeScene to use work sessions.", WorkSessionAction.REAUTHORIZE)
                 } else {
                     WorkSessionNotice("Your access token doesn't allow work sessions.")
                 }
-            WorkSessionStartResult.SIGNED_OUT ->
+            }
+
+            WorkSessionStartResult.SIGNED_OUT -> {
                 WorkSessionNotice("Sign in to CodeScene to use work sessions.", WorkSessionAction.SIGN_IN)
+            }
         }
 
     private companion object {

@@ -127,7 +127,14 @@ class CsIdeServerRestartTest {
         assertEquals(1, sessionId)
         assertEquals(1, factory.starts.get())
         server.notifyInSession("cs-ide/probe", RpcJson.objectNode())
-        assertEquals("cs-ide/probe", factory.currentPeer().readClientMessage()?.get("method")?.asText())
+        assertEquals(
+            "cs-ide/probe",
+            factory
+                .currentPeer()
+                .readClientMessage()
+                ?.get("method")
+                ?.asText(),
+        )
     }
 
     @Test
