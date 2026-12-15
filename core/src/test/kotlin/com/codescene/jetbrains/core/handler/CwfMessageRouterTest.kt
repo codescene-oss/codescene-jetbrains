@@ -92,4 +92,23 @@ class CwfMessageRouterTest {
         val ok = routeCwfMessage(CwfMessage("unknown", null), handler, json)
         assertEquals(false, ok)
     }
+
+    @Test
+    fun `routes goal work session start with its goal id`() {
+        val ok =
+            routeCwfMessage(
+                CwfMessage("goal-work-session-start", Json.parseToJsonElement("""{"goalId":7}""")),
+                handler,
+                json,
+            )
+        assertEquals(true, ok)
+        verify(exactly = 1) { handler.handleGoalWorkSessionStart(7L) }
+    }
+
+    @Test
+    fun `goal work session start without payload is not routed`() {
+        val ok = routeCwfMessage(CwfMessage("goal-work-session-start"), handler, json)
+        assertEquals(false, ok)
+        verify(exactly = 0) { handler.handleGoalWorkSessionStart(any()) }
+    }
 }

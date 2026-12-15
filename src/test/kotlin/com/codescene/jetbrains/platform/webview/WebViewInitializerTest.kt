@@ -5,7 +5,9 @@ import com.codescene.jetbrains.core.auth.INACTIVE_SNAPSHOT
 import com.codescene.jetbrains.core.auth.injectIntoContext
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.models.View
+import com.codescene.jetbrains.core.objectives.NO_OBJECTIVES
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
@@ -33,12 +35,16 @@ class WebViewInitializerTest {
             surface = AuthSurface.MONITOR,
         )
 
+    private val objectives = mockk<ObjectivesProjectService>(relaxed = true) { every { view() } returns NO_OBJECTIVES }
+
     @Before
     fun setUp() {
         mockkStatic(ApplicationManager::class)
         every { ApplicationManager.getApplication() } returns mockk<Application>(relaxed = true)
         mockkObject(ProjectAuthService.Companion)
         every { ProjectAuthService.getInstance(project) } returns authService
+        mockkObject(ObjectivesProjectService.Companion)
+        every { ObjectivesProjectService.getInstance(any()) } returns objectives
     }
 
     @After

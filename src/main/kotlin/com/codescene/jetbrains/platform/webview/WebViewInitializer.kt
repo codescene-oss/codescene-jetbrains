@@ -7,6 +7,7 @@ import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.view.HomeData
 import com.codescene.jetbrains.core.webview.encodeInitialContext
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.webview.util.JsEmbedEscapes
 import com.codescene.jetbrains.platform.webview.util.StyleHelper
 import com.intellij.ide.ui.LafManager
@@ -134,7 +135,11 @@ class WebViewInitializer(
             }
 
         val context = encodeInitialContext(data, Unit.serializer(), view, isPro, isDevMode)
-        return injectIntoContext(context, ProjectAuthService.getInstance(project).snapshot())
+        return injectIntoContext(
+            context,
+            ProjectAuthService.getInstance(project).snapshot(),
+            ObjectivesProjectService.getInstance(project).view(),
+        )
     }
 
     private fun buildBootstrapScript(): String =

@@ -7,8 +7,10 @@ import com.codescene.jetbrains.core.auth.ProjectAuthPort
 import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
+import com.codescene.jetbrains.core.objectives.NO_OBJECTIVES
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.codescene.jetbrains.platform.webview.util.updateDocs
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
@@ -62,6 +64,8 @@ class AuthServiceWiringTest {
             projects = null,
             accountDataKey = null,
         )
+
+    private val objectives = mockk<ObjectivesProjectService>(relaxed = true) { every { view() } returns NO_OBJECTIVES }
 
     @Before
     fun setUp() {
@@ -142,6 +146,8 @@ class AuthServiceWiringTest {
     }
 
     private fun stubProjectEnvironment() {
+        mockkObject(ObjectivesProjectService.Companion)
+        every { ObjectivesProjectService.getInstance(any()) } returns objectives
         mockkStatic(GitRepositoryManager::class)
         every { GitRepositoryManager.getInstance(project) } returns
             mockk(relaxed = true) { every { repositories } returns emptyList() }

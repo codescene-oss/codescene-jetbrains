@@ -3,8 +3,10 @@ package com.codescene.jetbrains.core.handler
 import com.codescene.jetbrains.core.models.CwfMessage
 import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.EditorMessages
+import com.codescene.jetbrains.core.models.message.GoalWorkSessionStart
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.LifecycleMessages
+import com.codescene.jetbrains.core.models.message.ObjectivesMessages
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.PanelMessages
 import com.codescene.jetbrains.core.models.message.UnsupportedMessages
@@ -63,6 +65,14 @@ private fun routeSupportedCwfMessage(
                     json.decodeFromJsonElement(OpenDocsForFunction.serializer(), it)
                 } ?: return false
             handler.handleOpenDocs(docs)
+        }
+
+        ObjectivesMessages.GOAL_WORK_SESSION_START.value -> {
+            val start =
+                message.payload?.let {
+                    json.decodeFromJsonElement(GoalWorkSessionStart.serializer(), it)
+                } ?: return false
+            handler.handleGoalWorkSessionStart(start.goalId)
         }
 
         in unsupportedMessageTypes -> {

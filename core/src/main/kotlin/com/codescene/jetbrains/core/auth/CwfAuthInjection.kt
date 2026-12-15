@@ -1,6 +1,9 @@
 package com.codescene.jetbrains.core.auth
 
 import com.codescene.jetbrains.core.cli.RpcJson
+import com.codescene.jetbrains.core.objectives.CwfObjectives
+import com.codescene.jetbrains.core.objectives.NO_OBJECTIVES
+import com.codescene.jetbrains.core.objectives.withObjectives
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import kotlinx.serialization.json.Json
@@ -45,6 +48,7 @@ fun withAuth(
 fun injectIntoMessage(
     message: String,
     snapshot: AuthSnapshot,
+    objectives: CwfObjectives = NO_OBJECTIVES,
 ): String {
     val authPay = authPayload(snapshot) ?: return message
 
@@ -60,7 +64,7 @@ fun injectIntoMessage(
     val kotlinxPayload = jacksonToKotlinx(payloadField)
     if (kotlinxPayload !is JsonObject) return message
 
-    val updatedPayload = withAuth(kotlinxPayload, snapshot)
+    val updatedPayload = withObjectives(withAuth(kotlinxPayload, snapshot), objectives)
 
     (envelope as ObjectNode).set<ObjectNode>("payload", kotlinxToJackson(updatedPayload))
 
@@ -83,11 +87,13 @@ fun injectIntoMessage(
 fun postMessageScript(
     message: String,
     snapshot: AuthSnapshot,
-): String = "window.postMessage(JSON.parse(${Json.encodeToString(injectIntoMessage(message, snapshot))}));"
+    objectives: CwfObjectives = NO_OBJECTIVES,
+): String = "window.postMessage(JSON.parse(${Json.encodeToString(injectIntoMessage(message, snapshot, objectives))}));"
 
 fun injectIntoContext(
     context: String,
     snapshot: AuthSnapshot,
+    objectives: CwfObjectives = NO_OBJECTIVES,
 ): String {
     if (context == "{}") return context
 
@@ -99,7 +105,7 @@ fun injectIntoContext(
     val kotlinxContext = jacksonToKotlinx(contextObj)
     if (kotlinxContext !is JsonObject) return context
 
-    val updated = withAuth(kotlinxContext, snapshot)
+    val updated = withObjectives(withAuth(kotlinxContext, snapshot), objectives)
 
     val json =
         Json {
@@ -110,7 +116,7 @@ fun injectIntoContext(
     return json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), updated)
 }
 
-private fun jacksonToKotlinx(node: JsonNode): JsonElement =
+internal fun jacksonToKotlinx(node: JsonNode): JsonElement =
     when {
         node.isNull -> JsonNull
         node.isBoolean -> JsonPrimitive(node.asBoolean())

@@ -10,6 +10,7 @@ import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.codescene.jetbrains.platform.telemetry.TelemetryService
 import com.codescene.jetbrains.platform.util.Log
@@ -64,6 +65,7 @@ class ProjectAuthService internal constructor(
     private fun onSnapshot(next: AuthSnapshot) {
         snapshot = next
         if (project.isDisposed) return
+        ObjectivesProjectService.getInstance(project).onAuthSnapshot(next)
         updateMonitor(project)
         updateDocs(project)
         nudge(project, next)
