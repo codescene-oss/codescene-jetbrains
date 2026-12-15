@@ -10,6 +10,8 @@ import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
+import com.codescene.jetbrains.core.objectives.NO_OBJECTIVES
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.webview.util.updateDocs
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
 import com.fasterxml.jackson.databind.JsonNode
@@ -23,6 +25,7 @@ import git4idea.repo.GitRepositoryManager
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.runs
 import io.mockk.unmockkAll
@@ -50,6 +53,8 @@ class ProjectAuthServiceTest {
     private val signedOut: JsonNode = RpcJson.mapper.readTree("""{"state":"signed-out"}""")
     private var signInEnabled = false
 
+    private val objectives = mockk<ObjectivesProjectService>(relaxed = true) { every { view() } returns NO_OBJECTIVES }
+
     @Before
     fun setUp() {
         mockkStatic(ApplicationManager::class)
@@ -74,6 +79,8 @@ class ProjectAuthServiceTest {
         every { updateMonitor(any()) } just runs
         every { updateDocs(any()) } just runs
         every { project.isDisposed } returns false
+        mockkObject(ObjectivesProjectService.Companion)
+        every { ObjectivesProjectService.getInstance(any()) } returns objectives
     }
 
     @After
@@ -125,6 +132,17 @@ class ProjectAuthServiceTest {
             assertTrue(service.snapshot().active)
             verify(atLeast = 1) { updateMonitor(project) }
             verify(atLeast = 1) { updateDocs(project) }
+            scope.cancel()
+        }
+
+    @Test
+    fun `onSnapshot feeds objectives with the latest snapshot`() =
+        runTest {
+            val (app, scope) = appService(enabled = true)
+            val service = service(app)
+            advanceUntilIdle()
+
+            verify { objectives.onAuthSnapshot(service.snapshot()) }
             scope.cancel()
         }
 

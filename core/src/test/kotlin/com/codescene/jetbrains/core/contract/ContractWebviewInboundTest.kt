@@ -8,6 +8,7 @@ import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.LifecycleMessages
+import com.codescene.jetbrains.core.models.message.ObjectivesMessages
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.PanelMessages
 import com.codescene.jetbrains.core.models.message.UnsupportedMessages
@@ -92,6 +93,7 @@ class ContractWebviewInboundTest {
                     EditorMessages.entries.map { it.value } +
                     PanelMessages.entries.map { it.value } +
                     AuthMessages.entries.map { it.value } +
+                    ObjectivesMessages.entries.map { it.value } +
                     UnsupportedMessages.entries.map { it.value }
 
             val undeclared = dispatched.toSet() - cwf.declaredMessageTypes().toSet()
@@ -223,7 +225,8 @@ class ContractWebviewInboundTest {
                 "auth-open-server-setting" to authMessage(null, AuthMessage.AuthOpenServerSetting),
                 "auth-open-pat-page" to authMessage(null, AuthMessage.AuthOpenPatPage),
                 "auth-reauthorize" to authMessage(null, AuthMessage.AuthReauthorize),
-                "goal-work-session-start" to unsupported("goal-work-session-start", """{"goalId":1}"""),
+                "goal-work-session-start" to
+                    Sample("""{"goalId":1}""") { verify(exactly = 1) { it.handleGoalWorkSessionStart(1L) } },
                 "fix-goal" to unsupported("fix-goal", """{"goalId":1,"path":"src/file0.js"}"""),
             )
     }

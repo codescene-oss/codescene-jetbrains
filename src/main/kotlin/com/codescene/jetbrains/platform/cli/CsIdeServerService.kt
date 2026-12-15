@@ -9,6 +9,7 @@ import com.codescene.jetbrains.core.cli.CsIdeServerMetadata
 import com.codescene.jetbrains.core.cli.CsIdeTransport
 import com.codescene.jetbrains.core.cli.SystemCsIdeProcessFactory
 import com.codescene.jetbrains.core.cli.WatchClient
+import com.codescene.jetbrains.core.objectives.ObjectivesClient
 import com.codescene.jetbrains.platform.util.Log
 import com.fasterxml.jackson.databind.JsonNode
 import com.intellij.openapi.Disposable
@@ -32,12 +33,15 @@ class CsIdeServerService : Disposable {
             CsIdeTransport(server::request),
         )
     private val authClient = AuthClient(CsIdeTransport(server::request))
+    private val objectivesClient = ObjectivesClient(CsIdeTransport(server::request))
 
     fun client(): CsIdeClient = csIdeClient
 
     fun watchClient(): WatchClient = watchClient
 
     fun authClient(): AuthClient = authClient
+
+    fun objectivesClient(): ObjectivesClient = objectivesClient
 
     fun addSessionStartListener(listener: (Long) -> Unit): AutoCloseable = server.addSessionStartListener(listener)
 

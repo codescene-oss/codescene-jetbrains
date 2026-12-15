@@ -33,6 +33,10 @@ enum class AuthMessages(val value: String) {
     AUTH_REAUTHORIZE("auth-reauthorize"),
 }
 
+enum class ObjectivesMessages(val value: String) {
+    GOAL_WORK_SESSION_START("goal-work-session-start"),
+}
+
 enum class UnsupportedMessages(val value: String) {
     SHOW_LOGOUTPUT("showLogoutput"),
     COMMIT_BASELINE("commitBaseline"),
@@ -42,7 +46,6 @@ enum class UnsupportedMessages(val value: String) {
     OPEN_HOME("open-home"),
     STOP_ANALYSIS("stop-analysis"),
     START_ANALYSIS("start-analysis"),
-    GOAL_WORK_SESSION_START("goal-work-session-start"),
     FIX_GOAL("fix-goal"),
     APPLY("apply"),
     CANCEL("cancel"),

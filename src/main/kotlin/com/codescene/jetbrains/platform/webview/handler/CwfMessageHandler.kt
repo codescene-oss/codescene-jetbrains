@@ -16,6 +16,7 @@ import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
+import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.isCwfLocalFilePathAllowedForProject
 import com.codescene.jetbrains.platform.webview.CwfWebviewLifecycle
@@ -120,7 +121,12 @@ class CwfMessageHandler(
             Log.warn("postMessageDirect browser null view=${view.value}", serviceName)
             return
         }
-        val script = postMessageScript(message, ProjectAuthService.getInstance(project).snapshot())
+        val script =
+            postMessageScript(
+                message,
+                ProjectAuthService.getInstance(project).snapshot(),
+                ObjectivesProjectService.getInstance(project).view(),
+            )
         registeredBrowser.cefBrowser.executeJavaScript(script, null, 0)
     }
 
@@ -159,6 +165,10 @@ class CwfMessageHandler(
 
     override fun handleAuthMessage(message: AuthMessage) {
         ProjectAuthService.getInstance(project).handle(message)
+    }
+
+    override fun handleGoalWorkSessionStart(goalId: Long) {
+        ObjectivesProjectService.getInstance(project).startWorkSession(goalId)
     }
 
     override fun handleUnsupportedMessage(messageType: String) {

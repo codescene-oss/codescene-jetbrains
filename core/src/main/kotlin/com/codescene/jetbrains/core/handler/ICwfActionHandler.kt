@@ -17,5 +17,7 @@ interface ICwfActionHandler {
 
     fun handleAuthMessage(message: AuthMessage)
 
+    fun handleGoalWorkSessionStart(goalId: Long)
+
     fun handleUnsupportedMessage(messageType: String)
 }
