@@ -58,6 +58,7 @@ class ObjectivesService(
         val request =
             synchronized(lock) {
                 val load = needsLoad(current, next)
+                if (current.signedIn && !next.signedIn) dropSession()
                 current = next
                 hasSettled = hasSettled || next.settled
                 if (load) begin() else null
@@ -82,6 +83,12 @@ class ObjectivesService(
             val shown = servableRepo()?.let { snapshots[normalize(it)] }
             (listOfNotNull(shown) + snapshots.values).firstOrNull { containsGoal(it, goalId) }
         }
+
+    private fun dropSession() {
+        epoch++
+        hasSettled = false
+        snapshots.clear()
+    }
 
     private fun needsLoad(
         previous: ObjectivesContext,
@@ -133,6 +140,7 @@ class ObjectivesService(
     }
 
     private fun store(snapshot: JsonNode) {
+        if (!current.signedIn) return
         val root = snapshot.path("repo-root").asText(null) ?: return
         snapshots[normalize(root)] = snapshot
     }

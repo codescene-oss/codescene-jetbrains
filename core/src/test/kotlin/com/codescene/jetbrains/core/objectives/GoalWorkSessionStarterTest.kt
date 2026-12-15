@@ -38,7 +38,7 @@ class GoalWorkSessionStarterTest {
     ): ObjectivesService =
         ObjectivesService(client, { capabilities }, TestLogger).also { service ->
             service.onSessionStarted()
-            service.setContext(ObjectivesContext(true, true, "/work/fake-repo", reauthorizable))
+            service.setContext(ObjectivesContext(true, true, true, "/work/fake-repo", reauthorizable))
             val snapshot = ContractBundle.default.fixture("objectives-snapshot", "work-sessions") as ObjectNode
             service.onNotification(ObjectivesNotices.CHANGED, snapshot.deepCopy().put("repo-root", repoRoot))
         }
