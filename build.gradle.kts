@@ -27,7 +27,7 @@ plugins {
     alias(libs.plugins.intelliJPlatform) // IntelliJ Platform Gradle Plugin
     alias(libs.plugins.ktlint)
     jacoco
-    kotlin("plugin.serialization") version "2.2.0"
+    alias(libs.plugins.kotlinSerialization)
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -129,8 +129,9 @@ requireGithubPackageCredentialsForDependencyResolution()
 
 // Set the JVM language level used to build the project.
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
     compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
         freeCompilerArgs.add("-Xjvm-default=all")
     }
 }

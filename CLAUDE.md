@@ -10,7 +10,7 @@ Run `make` targets directly and never pipe them through `tail`, `head`, `grep` o
 
 Use a 10 minute Bash timeout. Tasks stop themselves, with all their processes, after 9 minutes and print where they were. If a "still running" line shows the log size not growing for several minutes, check `tail -n 20` of the log rather than waiting. If a task needs longer, set `TIMEOUT_MINUTES` and run it in the background.
 
-Gradle needs JDK 17 on `JAVA_HOME`. If a task fails because of the JDK, export the `JAVA_HOME` it suggests and re-run.
+Gradle needs JDK 17-25 on `JAVA_HOME` (JDK 21 recommended); the build compiles with a JDK 21 toolchain that Gradle provisions if missing. If a task fails because of the JDK, export the `JAVA_HOME` it suggests and re-run.
 
 When you deem it necessary, run `make iter` which runs the formatter, linters and tests that the current set of Git changes touches. `make iter-all` runs all of them.
 

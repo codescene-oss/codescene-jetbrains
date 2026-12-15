@@ -106,13 +106,14 @@ Run the following command to clone the repository:
 git clone git@github.com:empear-analytics/codescene-jetbrains.git
 ```
 
-### Set JDK version to 17
+### Set JDK version to 21
 
 After opening your project in *IntelliJ IDEA Community Edition* or *IntelliJ IDEA Ultimate*, the next step is to set the
-proper SDK to Java in version `17` within the [Project Structure settings](https://www.jetbrains.com/help/idea/project-settings-and-structure.html).
+proper SDK to Java in version `21` within the [Project Structure settings](https://www.jetbrains.com/help/idea/project-settings-and-structure.html).
 
-For `make` and `./gradlew` from a terminal (Windows, macOS, or Linux), set `JAVA_HOME` to a JDK 17 install as well.
-Gradle runs on that JVM before the build’s `jvmToolchain(17)` applies, and newer JDK versions can prevent the build from starting.
+For `make` and `./gradlew` from a terminal (Windows, macOS, or Linux), set `JAVA_HOME` to a JDK 17-25 install (JDK 21 recommended).
+Gradle runs on that JVM and compiles with the build's `jvmToolchain(21)`, which Gradle provisions automatically when no
+local JDK 21 is found.
 
 Project Structure — SDK
 
@@ -142,7 +143,7 @@ The Makefile is a thin wrapper around the Babashka tasks in `bb.edn`, so `make i
 | `make test-release [BUMP=patch|minor|major]` | Create a test-release tag from the latest published stable release |
 | `make test-release-script`              | Test the release tooling and tag validation        |
 
-The checks print one line when each step starts and finishes, a progress line every minute while a step runs, and only the relevant errors when a step fails. The full output of each step is written to `.logs/<step>.log` as it runs, so `tail -f` shows what a slow step is doing. A task is stopped, with all its processes, after 9 minutes; set `TIMEOUT_MINUTES` to change that, e.g. `make iter TIMEOUT_MINUTES=20`. Gradle steps check that `JAVA_HOME` is a JDK 17 before starting.
+The checks print one line when each step starts and finishes, a progress line every minute while a step runs, and only the relevant errors when a step fails. The full output of each step is written to `.logs/<step>.log` as it runs, so `tail -f` shows what a slow step is doing. A task is stopped, with all its processes, after 9 minutes; set `TIMEOUT_MINUTES` to change that, e.g. `make iter TIMEOUT_MINUTES=20`. Gradle steps check that `JAVA_HOME` is a JDK 17-25 before starting.
 
 ### Release commands
 
