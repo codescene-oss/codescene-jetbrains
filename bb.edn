@@ -8,7 +8,6 @@
   format {:doc "Format Kotlin files with ktlint" :task (dev/format-code)}
   format-check {:doc "Check Kotlin formatting with ktlint" :task (dev/format-check)}
   class-size-mine {:doc "Check the size of changed Kotlin files" :task (dev/class-size)}
-  test-release-script {:doc "Test the release tooling" :task (dev/test-release-script)}
   benchmarks {:doc "Run the JMH benchmarks" :task (dev/benchmarks)}
   run-ide {:doc "Run a sandbox IDE with the plugin" :task (dev/run-ide)}
   run-rider {:doc "Run a sandbox Rider with the plugin (RIDER_HOME overrides the install dir)" :task (dev/run-rider)}
