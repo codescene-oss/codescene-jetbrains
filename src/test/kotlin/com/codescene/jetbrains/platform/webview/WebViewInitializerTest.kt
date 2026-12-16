@@ -43,6 +43,7 @@ class WebViewInitializerTest {
         every { ApplicationManager.getApplication() } returns mockk<Application>(relaxed = true)
         mockkObject(ProjectAuthService.Companion)
         every { ProjectAuthService.getInstance(project) } returns authService
+        every { authService.aiPromptEnabled() } returns false
         mockkObject(ObjectivesProjectService.Companion)
         every { ObjectivesProjectService.getInstance(any()) } returns objectives
     }
@@ -99,6 +100,16 @@ class WebViewInitializerTest {
                 .asText(),
         )
         assertTrue(context.has("authFlow"))
+    }
+
+    @Test
+    fun `initial home context carries the ai-prompt flag when the user is authenticated`() {
+        every { authService.snapshot() } returns INACTIVE_SNAPSHOT
+        every { authService.aiPromptEnabled() } returns true
+
+        val context = RpcJson.mapper.readTree(WebViewInitializer(project).getInitialContext(View.HOME))
+
+        assertEquals(listOf("ai-prompt"), context.get("featureFlags").map { it.asText() })
     }
 
     @Test

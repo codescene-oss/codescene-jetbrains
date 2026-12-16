@@ -127,6 +127,7 @@ class CwfMessageHandler(
                 message,
                 ProjectAuthService.getInstance(project).snapshot(),
                 ObjectivesProjectService.getInstance(project).view(),
+                ProjectAuthService.getInstance(project).aiPromptEnabled(),
             )
         registeredBrowser.cefBrowser.executeJavaScript(script, null, 0)
     }

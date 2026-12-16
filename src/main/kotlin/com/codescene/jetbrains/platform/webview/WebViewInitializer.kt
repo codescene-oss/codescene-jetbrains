@@ -144,6 +144,7 @@ class WebViewInitializer(
             context,
             ProjectAuthService.getInstance(project).snapshot(),
             ObjectivesProjectService.getInstance(project).view(),
+            ProjectAuthService.getInstance(project).aiPromptEnabled(),
         )
     }
 
