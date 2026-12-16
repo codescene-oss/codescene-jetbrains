@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class AnalysisJob(
-    val type: String, // "deltaAnalysis" | "autoRefactor"
+    val type: String, // "deltaAnalysis"
     val state: String, // "running" | "queued"
     val file: FileMetaType,
 )
