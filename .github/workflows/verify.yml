@@ -1,0 +1,100 @@
+name: Verify plugin
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: verify-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GH_USERNAME: ${{ secrets.GH_USERNAME }}
+  GH_PACKAGE_TOKEN: ${{ secrets.GH_PACKAGE_TOKEN }}
+  CODESCENE_IDE_DOCS_AND_WEBVIEW_TOKEN: ${{ secrets.CODESCENE_IDE_DOCS_AND_WEBVIEW_TOKEN }}
+
+jobs:
+  # Run plugin structure verification along with IntelliJ Plugin Verifier
+  verify:
+    name: Verify plugin
+    runs-on: ubuntu-latest
+    steps:
+      # Free GitHub Actions Environment Disk Space
+      - name: Maximize Build Space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: true
+          large-packages: true
+
+      # Check out the current repository
+      - name: Fetch Sources
+        uses: actions/checkout@v4
+
+      # Set up Java environment for the next steps
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      # Setup Gradle
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947
+        with:
+          cache-read-only: true
+          gradle-home-cache-excludes: |
+            caches/modules-2/files-2.1/idea/**
+            caches/**/transforms/**
+
+      # Run Verify Plugin task and IntelliJ Plugin Verifier tool
+      - name: Run Plugin Verification tasks
+        run: ./gradlew verifyPlugin
+
+      # Print Plugin Verifier Result to console
+      - name: Print Plugin Verifier Result
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          REPORT_DIR="${{ github.workspace }}/build/reports/pluginVerifier"
+          if [ -d "$REPORT_DIR" ]; then
+            echo "## Plugin Verifier Results" >> $GITHUB_STEP_SUMMARY
+            for version_dir in "$REPORT_DIR"/*/; do
+              [ -d "$version_dir" ] || continue
+              version=$(basename "$version_dir")
+              echo "::group::$version"
+              echo "=== $version ==="
+              echo "### $version" >> $GITHUB_STEP_SUMMARY
+              verdict_file=$(find "$version_dir" -name 'verification-verdict.txt' | sort | head -n 1)
+              if [ -n "$verdict_file" ]; then
+                cat "$verdict_file" >> $GITHUB_STEP_SUMMARY
+              else
+                echo "Verifier report generated." >> $GITHUB_STEP_SUMMARY
+              fi
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "Full report is available in the \`pluginVerifier-result\` artifact." >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              find "$version_dir" -name '*.txt' | sort | while read -r file; do
+                fname=$(basename "$file")
+                echo "--- $fname ---"
+                cat "$file"
+                echo ""
+              done
+              echo "::endgroup::"
+            done
+          else
+            echo "::warning::Plugin Verifier report directory not found"
+            echo "## Plugin Verifier Results" >> $GITHUB_STEP_SUMMARY
+            echo "⚠️ Report directory not found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      # Collect Plugin Verifier Result
+      - name: Collect Plugin Verifier Result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluginVerifier-result
+          path: ${{ github.workspace }}/build/reports/pluginVerifier

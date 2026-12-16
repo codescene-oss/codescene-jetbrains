@@ -141,7 +141,6 @@ The Makefile is a thin wrapper around the Babashka tasks in `bb.edn`, so `make i
 | `make format-check`                     | Check format of all Kotlin files                   |
 | `make install-cli`                      | Install CodeScene CLI (`cs`)                       |
 | `make test-release [BUMP=patch|minor|major]` | Create a test-release tag from the latest published stable release |
-| `make test-release-script`              | Test the release tooling and tag validation        |
 
 The checks print one line when each step starts and finishes, a progress line every minute while a step runs, and only the relevant errors when a step fails. The full output of each step is written to `.logs/<step>.log` as it runs, so `tail -f` shows what a slow step is doing. A task is stopped, with all its processes, after 9 minutes; set `TIMEOUT_MINUTES` to change that, e.g. `make iter TIMEOUT_MINUTES=20`. Gradle steps check that `JAVA_HOME` is a JDK 17-25 before starting.
 

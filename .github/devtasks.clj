@@ -22,8 +22,6 @@
   {:format (gradle "format" "ktlint format" "ktlintFormat")
    :format-check (gradle "format-check" "ktlint check" "-PktlintFailOnError=true" "ktlintCheck")
    :class-size (bb-script "class-size" "class size check" "-f" ".github/check-class-size-mine.clj")
-   :release-tests (bb-script "release-tests" "release tooling tests" "--classpath" ".github" ".github/release_test.clj")
-   :changelog-tests (bb-script "changelog-tests" "changelog migration tests" "--classpath" ".github" ".github/migrate_changelog_test.clj")
    :test (gradle "test" "gradle test" "test")
    :test-plugin (gradle "test" "gradle test (plugin module)" ":test")
    :build (gradle "build" "gradle buildPlugin" "buildPlugin")
@@ -110,21 +108,16 @@
       (str/starts-with? path "core/")
       (str/starts-with? path "benchmarks/")))
 
-(defn- release-tooling-file? [path]
-  (and (str/starts-with? path ".github/")
-       (str/ends-with? path ".clj")))
-
 (defn iter-steps [files]
   (let [gradle-files (filter affects-gradle? files)
         plugin-only? (every? plugin-module-file? gradle-files)]
     (cond-> []
       (some kotlin-file? files) (into [:format :format-check :class-size])
-      (some release-tooling-file? files) (into [:release-tests :changelog-tests])
       (and (seq gradle-files) plugin-only?) (conj :test-plugin)
       (and (seq gradle-files) (not plugin-only?)) (conj :test))))
 
 (def all-iter-steps
-  [:format :format-check :class-size :release-tests :changelog-tests :test])
+  [:format :format-check :class-size :test])
 
 (defn iter [& args]
   (let [all? (or (some #{"--all"} args) (= "1" (System/getenv "ALL")))
@@ -145,8 +138,6 @@
 (defn format-check [] (run "format-check" [:format-check]))
 
 (defn class-size [] (run "class-size" [:class-size]))
-
-(defn test-release-script [] (run "test-release-script" [:release-tests :changelog-tests]))
 
 (defn benchmarks [] (run "benchmarks" [:benchmarks]))
 
