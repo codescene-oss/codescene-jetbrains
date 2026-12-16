@@ -7,7 +7,9 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import org.junit.Assert.fail
 
-class CwfSchemas private constructor(directory: Path) {
+class CwfSchemas private constructor(
+    directory: Path,
+) {
     val webview: JsonNode = read(directory, WEBVIEW_SCHEMA)
     val message: JsonNode = read(directory, MESSAGE_SCHEMA)
 
@@ -17,9 +19,11 @@ class CwfSchemas private constructor(directory: Path) {
     fun declaredFeatureFlags(): Set<String> = webview.at("/definitions/FeatureFlags/enum").map { it.asText() }.toSet()
 
     fun declaredViews(): Set<String> =
-        webview.get("anyOf").map {
-            viewSchema(it).at("/properties/view/const").asText()
-        }.toSet()
+        webview
+            .get("anyOf")
+            .map {
+                viewSchema(it).at("/properties/view/const").asText()
+            }.toSet()
 
     fun validateView(payload: JsonNode): List<ContractViolation> {
         val view = payload.get("view")?.asText()

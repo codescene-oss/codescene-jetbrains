@@ -2,10 +2,7 @@ package com.codescene.jetbrains.core.delta
 
 import com.codescene.data.delta.Delta
 import com.codescene.jetbrains.core.TestLogger
-import com.codescene.jetbrains.core.models.TelemetryInfo
 import com.codescene.jetbrains.core.testdoubles.InMemoryDeltaCacheService
-import com.codescene.jetbrains.core.testdoubles.RecordingTelemetryService
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,7 +12,6 @@ import org.junit.Test
 class DeltaAnalysisOrchestrationTest {
     @Test
     fun `completeDeltaAnalysis caches null delta and does not refresh ui for null delta`() {
-        val telemetry = RecordingTelemetryService()
         val cache = InMemoryDeltaCacheService()
         val warm = mockk<Delta>(relaxed = true)
         cache.put(DeltaCacheEntry("a.kt", "old", "new", warm))
@@ -26,9 +22,6 @@ class DeltaAnalysisOrchestrationTest {
                 oldCode = "old",
                 currentCode = "new",
                 delta = null,
-                telemetryInfo = TelemetryInfo(loc = 12, language = "kt"),
-                elapsedMs = 100,
-                telemetryService = telemetry,
                 deltaCacheService = cache,
                 logger = TestLogger,
                 serviceName = "svc",
@@ -39,12 +32,10 @@ class DeltaAnalysisOrchestrationTest {
         val cached = cache.get(DeltaCacheQuery("a.kt", "old", "new"))
         assertEquals(true, cached.first)
         assertNull(cached.second)
-        assertEquals(TelemetryEvents.ANALYSIS_PERFORMANCE, telemetry.events.single().name)
     }
 
     @Test
     fun `completeDeltaAnalysis caches delta and refreshes ui for non null delta`() {
-        val telemetry = RecordingTelemetryService()
         val cache = InMemoryDeltaCacheService()
         val delta = mockk<Delta>(relaxed = true)
 
@@ -54,9 +45,6 @@ class DeltaAnalysisOrchestrationTest {
                 oldCode = "old",
                 currentCode = "new",
                 delta = delta,
-                telemetryInfo = TelemetryInfo(loc = 12, language = "kt"),
-                elapsedMs = 100,
-                telemetryService = telemetry,
                 deltaCacheService = cache,
                 logger = TestLogger,
                 serviceName = "svc",

@@ -1,34 +1,26 @@
 package com.codescene.jetbrains.platform.telemetry
 
-import com.codescene.jetbrains.core.telemetry.isOriginatingFromCodescene
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.util.Key
+import com.codescene.jetbrains.core.telemetry.UncaughtErrorHandler
 
-private val UNCAUGHT_TELEMETRY_INSTALLED = Key.create<Boolean>("codescene.uncaught.error.telemetry")
-private val PREVIOUS_UNCAUGHT_EXCEPTION_HANDLER =
-    Key.create<Thread.UncaughtExceptionHandler>("codescene.previous.uncaught.exception.handler")
+private val lock = Any()
+private var installed: UncaughtErrorHandler? = null
 
-fun installGlobalUncaughtErrorTelemetry() {
-    val app = ApplicationManager.getApplication()
-    if (app.getUserData(UNCAUGHT_TELEMETRY_INSTALLED) == true) return
-    val previous = Thread.getDefaultUncaughtExceptionHandler()
-    app.putUserData(PREVIOUS_UNCAUGHT_EXCEPTION_HANDLER, previous)
-    app.putUserData(UNCAUGHT_TELEMETRY_INSTALLED, true)
-    Thread.setDefaultUncaughtExceptionHandler { thread, exception ->
-        try {
-            if (isOriginatingFromCodescene(exception)) {
-                TelemetryService.getInstance().logUnhandledError(exception, emptyMap())
+fun installGlobalUncaughtErrorTelemetry() =
+    synchronized(lock) {
+        if (installed != null) return
+        val handler =
+            UncaughtErrorHandler(Thread.getDefaultUncaughtExceptionHandler()) { exception, context ->
+                TelemetryService.getInstance().logUnhandledError(exception, context)
             }
-        } catch (_: Throwable) {
-        }
-        previous?.uncaughtException(thread, exception)
+        installed = handler
+        Thread.setDefaultUncaughtExceptionHandler(handler)
     }
-}
 
-fun uninstallGlobalUncaughtErrorTelemetry() {
-    val app = ApplicationManager.getApplication()
-    val previous = app.getUserData(PREVIOUS_UNCAUGHT_EXCEPTION_HANDLER)
-    Thread.setDefaultUncaughtExceptionHandler(previous)
-    app.putUserData(PREVIOUS_UNCAUGHT_EXCEPTION_HANDLER, null)
-    app.putUserData(UNCAUGHT_TELEMETRY_INSTALLED, null)
-}
+fun uninstallGlobalUncaughtErrorTelemetry() =
+    synchronized(lock) {
+        val handler = installed ?: return
+        installed = null
+        if (Thread.getDefaultUncaughtExceptionHandler() === handler) {
+            Thread.setDefaultUncaughtExceptionHandler(handler.previous)
+        }
+    }

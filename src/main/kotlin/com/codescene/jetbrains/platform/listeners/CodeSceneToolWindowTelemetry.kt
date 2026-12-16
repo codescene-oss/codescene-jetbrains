@@ -1,5 +1,7 @@
 package com.codescene.jetbrains.platform.listeners
 
+import com.codescene.jetbrains.core.telemetry.initialMonitorVisibilityTelemetryData
+import com.codescene.jetbrains.core.telemetry.monitorVisibilityTelemetryData
 import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.telemetry.CodeHealthMonitorTelemetryState
@@ -21,7 +23,14 @@ fun registerCodeSceneToolWindowTelemetry(
     )
     val tw = ToolWindowManager.getInstance(project).getToolWindow("CodeScene")
     if (tw != null) {
-        CodeHealthMonitorTelemetryState.getInstance(project).toolWindowVisible = tw.isVisible
+        val visible = tw.isVisible
+        CodeHealthMonitorTelemetryState.getInstance(project).toolWindowVisible = visible
+        initialMonitorVisibilityTelemetryData(visible)?.let {
+            CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(
+                TelemetryEvents.MONITOR_VISIBILITY,
+                it,
+            )
+        }
     }
 }
 
@@ -36,7 +45,7 @@ private fun syncCodeSceneToolWindowTelemetry(
         state.toolWindowVisible = visible
         CodeSceneProjectServiceProvider.getInstance(project).telemetryService.logUsage(
             TelemetryEvents.MONITOR_VISIBILITY,
-            mapOf("visible" to visible),
+            monitorVisibilityTelemetryData(visible),
         )
     }
 }

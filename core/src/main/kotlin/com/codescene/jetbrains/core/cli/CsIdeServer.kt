@@ -2,18 +2,16 @@ package com.codescene.jetbrains.core.cli
 
 import com.codescene.jetbrains.core.contracts.ILogger
 import com.fasterxml.jackson.databind.JsonNode
-import java.nio.charset.StandardCharsets
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 
-data class CsIdeServerMetadata(
-    val sha: String,
-    val version: String,
+private data class LiveConnection(
+    val rpc: JsonRpcConnection,
+    val session: Long,
 )
-
-private data class LiveConnection(val rpc: JsonRpcConnection, val session: Long)
 
 private data class RunningServer(
     val connection: JsonRpcConnection?,
@@ -41,8 +39,9 @@ class CsIdeServer(
 
     @Volatile
     private var metadata: CsIdeServerMetadata? = null
-    private val stderrTail = StringBuilder()
+    private val stderrTail = CsIdeStderrTail(logger)
     private val hub = CsIdeNotificationHub(logger)
+    private val startHooks = CopyOnWriteArrayList<(CsIdeTransport) -> Unit>()
 
     fun request(
         method: String,
@@ -93,6 +92,18 @@ class CsIdeServer(
         return runCatching { rpc.notify(method, params) }.isSuccess
     }
 
+    fun requestIfRunning(
+        method: String,
+        params: JsonNode,
+    ): CompletableFuture<JsonNode>? =
+        synchronized(lock) { connection?.takeIf { !closed.get() && process?.isAlive() == true } }
+            ?.request(method, params)
+
+    fun addStartHook(hook: (CsIdeTransport) -> Unit): AutoCloseable {
+        startHooks.add(hook)
+        return AutoCloseable { startHooks.remove(hook) }
+    }
+
     fun liveSession(): Long =
         synchronized(lock) {
             if (connection != null && process?.isAlive() == true) liveSessionId else 0
@@ -108,7 +119,24 @@ class CsIdeServer(
 
     fun metadata(): CsIdeServerMetadata? = metadata
 
-    fun stderrTail(): String = synchronized(lock) { stderrTail.toString() }
+    fun stderrTail(): String = stderrTail.tail()
+
+    fun restart(): Boolean {
+        val detached =
+            synchronized(lock) {
+                if (closed.get() || process == null) return false
+                connection?.failPending(CsIdeUnavailableException("cs-ide server restarted"))
+                detach()
+            }
+        shutDown(detached, graceful = true)
+        hub.sessionLost()
+        return true
+    }
+
+    fun ensureSession(): Long {
+        ensureAvailable()
+        return ensureStarted().session
+    }
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
@@ -140,8 +168,8 @@ class CsIdeServer(
     private fun startProcess(): LiveConnection {
         val sessionId = synchronized(lock) { nextSessionId++ }
         val started = processFactory.start()
-        synchronized(lock) { stderrTail.clear() }
-        startStderrReader(started)
+        stderrTail.clear()
+        stderrTail.startReader(started)
         val startSignal = CompletableFuture<Unit>()
         pendingStart = startSignal
         val rpc =
@@ -163,6 +191,7 @@ class CsIdeServer(
                 connection = rpc
                 liveSessionId = sessionId
             }
+            runStartHooks(rpc)
             return LiveConnection(rpc, sessionId)
         } catch (e: CsIdeUnavailableException) {
             shutDown(RunningServer(rpc, started), graceful = false)
@@ -195,6 +224,14 @@ class CsIdeServer(
         }
     }
 
+    private fun runStartHooks(rpc: JsonRpcConnection) {
+        val transport = CsIdeTransport(rpc::request)
+        startHooks.forEach { hook ->
+            runCatching { hook(transport) }
+                .onFailure { logger.warn("cs-ide start hook failed: ${it.message}", SERVICE) }
+        }
+    }
+
     private fun onNotification(
         method: String,
         params: JsonNode,
@@ -209,12 +246,9 @@ class CsIdeServer(
     }
 
     private fun recordMetadata(params: JsonNode) {
-        metadata =
-            CsIdeServerMetadata(
-                sha = RpcJson.text(params, "sha").orEmpty(),
-                version = RpcJson.text(params, "version").orEmpty(),
-            )
-        logger.info("cs-ide server started: ${metadata?.version} (${metadata?.sha})", SERVICE)
+        val started = CsIdeServerMetadata.fromStartParams(params)
+        metadata = started
+        logger.info("cs-ide server started: ${started.version} (${started.sha})", SERVICE)
     }
 
     private fun onTransportClosed(
@@ -271,42 +305,11 @@ class CsIdeServer(
         if (proc.isAlive()) proc.destroyTree()
     }
 
-    private fun startStderrReader(started: CsIdeProcess) {
-        Thread({
-            val buffer = ByteArray(4096)
-            val stream = started.stderr
-            while (true) {
-                val read =
-                    try {
-                        stream.read(buffer)
-                    } catch (_: Exception) {
-                        break
-                    }
-                if (read < 0) break
-                appendStderr(String(buffer, 0, read, StandardCharsets.UTF_8))
-            }
-        }, "cs-ide-stderr").apply {
-            isDaemon = true
-            start()
-        }
-    }
-
-    private fun appendStderr(chunk: String) {
-        logger.debug("cs-ide stderr: ${chunk.trimEnd()}", SERVICE)
-        synchronized(lock) {
-            stderrTail.append(chunk)
-            if (stderrTail.length > STDERR_TAIL_LIMIT) {
-                stderrTail.delete(0, stderrTail.length - STDERR_TAIL_LIMIT)
-            }
-        }
-    }
-
     private fun failed(error: CsIdeUnavailableException): CompletableFuture<JsonNode> =
         CompletableFuture<JsonNode>().also { it.completeExceptionally(error) }
 
     private companion object {
         private const val SERVICE = "CsIdeServer"
         private const val START_METHOD = "cs-ide/start"
-        private const val STDERR_TAIL_LIMIT = 4_000
     }
 }

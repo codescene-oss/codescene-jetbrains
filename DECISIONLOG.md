@@ -18,6 +18,7 @@ members, ensuring transparency and consistency throughout the project lifecycle.
 7. [DEC-2026-10-13-001: Run analysis through cs-ide JSON-RPC child process](#dec-2026-10-13-001-run-analysis-through-cs-ide-json-rpc-child-process)
 8. [DEC-2026-10-14-001: Let cs-ide own git watching and baselines](#dec-2026-10-14-001-let-cs-ide-own-git-watching-and-baselines)
 9. [DEC-2026-10-14-002: Hash saved open files from disk for watch matching](#dec-2026-10-14-002-hash-saved-open-files-from-disk-for-watch-matching)
+10. [DEC-2026-12-15-001: Target JDK 21 and Kotlin 2.2](#dec-2026-12-15-001-target-jdk-21-and-kotlin-22)
 
 ---
 
@@ -115,7 +116,7 @@ None
 
 **Decision Maker(s)**: Dzenan Granulo, Selma Copra
 
-**Status**: Accepted
+**Status**: Superseded by [DEC-2026-12-15-001](#dec-2026-12-15-001-target-jdk-21-and-kotlin-22)
 
 **Decision**:
 The project will use JDK 17 for developing the plugin. The plugin will support IntelliJ IDEA versions from
@@ -407,3 +408,41 @@ edits to a file that stays open without dirty state are visible to matching as s
 
 **Related Decisions**:
 `DEC-2026-10-13-001`, `DEC-2026-10-14-001`.
+
+## DEC-2026-12-15-001: Target JDK 21 and Kotlin 2.2
+
+[Back to Top](#table-of-contents)
+
+**Date**: 2026-12-15
+
+**Decision Maker(s)**: Martin Säfsten
+
+**Status**: Accepted
+
+**Decision**:
+Compile with `jvmToolchain(21)` and Kotlin 2.2, with the Kotlin API version capped at 2.0. Build with Gradle 9 and the
+IntelliJ Platform Gradle Plugin 2.20.
+
+**Context**:
+`pluginSinceBuild` is 243. JetBrains requires Java 21 for 2024.2 through 2026.1 and asks plugins to build against the
+lowest supported platform. Kotlin 2.x is required for plugins supporting 2025.1 or later. The version catalog still
+declared Kotlin 1.9.25 while the serialization plugin silently pulled the build up to 2.2.0. The IntelliJ Platform Gradle
+Plugin requires Gradle 9 since its later 2.x releases.
+
+**Rationale**:
+Java 21 is the highest level every supported IDE runs; Java 25 would require dropping everything before 2026.2.
+Declaring a single Kotlin version in the catalog removes the hidden override. 2024.3 bundles Kotlin stdlib 2.0.21, so the
+API version is capped at 2.0 to avoid calling newer stdlib functions.
+
+**Consequences**:
+CI and local builds compile with JDK 21. Gradle itself still runs on JDK 17 or newer, and the foojay toolchain resolver
+provisions JDK 21 when it is missing.
+
+**Alternatives Considered**:
+
+- **Stay on JDK 17**: Rejected; below the platform requirement for the lowest supported build.
+- **JDK 25**: Rejected; only supported from 2026.2.
+
+**Related Decisions**:
+
+- [DEC-2024-09-12-003: Choose JDK 17 for Plugin Development](#dec-2024-09-12-003-choose-jdk-17-for-plugin-development)

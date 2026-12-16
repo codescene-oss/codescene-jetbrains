@@ -9,7 +9,8 @@ fun getCodeSmellsByCategory(
     categoryToFilter: String,
 ): List<CodeVisionCodeSmell> {
     val fileLevelSmells =
-        codeAnalysisResult?.fileLevelCodeSmells
+        codeAnalysisResult
+            ?.fileLevelCodeSmells
             ?.filterByCategory(categoryToFilter)
             ?.map { smell ->
                 CodeVisionCodeSmell(
@@ -20,7 +21,8 @@ fun getCodeSmellsByCategory(
             } ?: emptyList()
 
     val functionLevelSmells =
-        codeAnalysisResult?.functionLevelCodeSmells
+        codeAnalysisResult
+            ?.functionLevelCodeSmells
             ?.flatMap { function ->
                 function.codeSmells
                     .filterByCategory(categoryToFilter)
@@ -38,6 +40,7 @@ fun getCodeSmellsByCategory(
     return fileLevelSmells + functionLevelSmells
 }
 
-private fun List<CodeSmell>.filterByCategory(categoryToFilter: String): List<CodeSmell> {
-    return this.filter { it.category == categoryToFilter }
-}
+private fun List<CodeSmell>.filterByCategory(categoryToFilter: String): List<CodeSmell> =
+    this.filter {
+        it.category == categoryToFilter
+    }

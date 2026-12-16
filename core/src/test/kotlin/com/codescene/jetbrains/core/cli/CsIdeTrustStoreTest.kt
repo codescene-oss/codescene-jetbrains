@@ -26,8 +26,7 @@ class CsIdeTrustStoreTest {
             assertEquals(issuers.size, aliases.size)
             issuers.forEach { cert ->
                 assertTrue(
-                    aliases.any {
-                            alias ->
+                    aliases.any { alias ->
                         certificatesEqual(cert, store.getCertificate(alias) as X509Certificate)
                     },
                 )

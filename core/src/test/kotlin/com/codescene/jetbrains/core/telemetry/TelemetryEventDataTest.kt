@@ -5,7 +5,7 @@ import org.junit.Test
 
 class TelemetryEventDataTest {
     @Test
-    fun `buildTelemetryEventData prefixes event name with editor type`() {
+    fun `buildTelemetryEventData keeps the event name unchanged`() {
         val result =
             buildTelemetryEventData(
                 editorType = "JetBrains",
@@ -14,14 +14,13 @@ class TelemetryEventDataTest {
                 ideInfo = "idea",
                 editorVersion = "2023.3.8",
                 pluginVersion = "1.0.0",
-                deviceId = "device",
             )
 
-        assertEquals("JetBrains/open", result.eventName)
+        assertEquals("open", result.eventName)
+        assertEquals("JetBrains", result.editorType)
         assertEquals("idea", result.ideInfo)
         assertEquals("2023.3.8", result.editorVersion)
         assertEquals("1.0.0", result.pluginVersion)
-        assertEquals("device", result.deviceId)
         assertEquals(mapOf("k" to "v"), result.additionalProperties)
         assertEquals("", result.userId)
     }
@@ -41,7 +40,6 @@ class TelemetryEventDataTest {
                 ideInfo = "i",
                 editorVersion = "v",
                 pluginVersion = "p",
-                deviceId = "d",
                 isDevMode = true,
             )
 

@@ -12,7 +12,6 @@ data class ReviewFailureHandling(
     val progressSuffix: String,
     val logLevel: ReviewLogLevel,
     val logMessage: String,
-    val shouldLogTimeoutTelemetry: Boolean = false,
 )
 
 fun resolveProgressMessage(
@@ -32,23 +31,27 @@ fun resolveReviewFailureHandling(
     exceptionMessage: String?,
 ): ReviewFailureHandling =
     when (failureType) {
-        FailureType.CANCELLED ->
+        FailureType.CANCELLED -> {
             ReviewFailureHandling(
                 progressSuffix = failureType.value,
                 logLevel = ReviewLogLevel.INFO,
                 logMessage = "Review canceled for file $fileName.",
             )
-        FailureType.FAILED ->
+        }
+
+        FailureType.FAILED -> {
             ReviewFailureHandling(
                 progressSuffix = failureType.value,
                 logLevel = ReviewLogLevel.ERROR,
                 logMessage = "Error during review for file $fileName - $exceptionMessage",
             )
-        FailureType.TIMED_OUT ->
+        }
+
+        FailureType.TIMED_OUT -> {
             ReviewFailureHandling(
                 progressSuffix = failureType.value,
                 logLevel = ReviewLogLevel.WARN,
                 logMessage = "Review task timed out for file: $filePath",
-                shouldLogTimeoutTelemetry = true,
             )
+        }
     }

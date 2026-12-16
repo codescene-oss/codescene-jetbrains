@@ -37,7 +37,6 @@ class CachedReviewService(
             codeReviewer = codeReviewer,
             scope = scope,
             logger = Log,
-            telemetryService = serviceProvider.telemetryService,
             progressService = serviceProvider.progressService,
         )
     }
@@ -111,7 +110,9 @@ class CachedReviewService(
 
     private fun findEditorForPath(filePath: String): Editor? {
         val virtualFile = LocalFileSystem.getInstance().findFileByPath(filePath) ?: return null
-        return FileEditorManager.getInstance(project).getEditors(virtualFile)
+        return FileEditorManager
+            .getInstance(project)
+            .getEditors(virtualFile)
             .firstNotNullOfOrNull { (it as? TextEditor)?.editor }
     }
 }

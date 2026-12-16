@@ -44,11 +44,14 @@ object CsIdeLaunch {
 
     fun extensionApiJar(): Path {
         val fromCodeSource =
-            ExtensionAPI::class.java.protectionDomain?.codeSource?.location
+            ExtensionAPI::class.java.protectionDomain
+                ?.codeSource
+                ?.location
                 ?.let { runCatching { Path.of(it.toURI()) }.getOrNull() }
         val jar =
             fromCodeSource?.takeIf { Files.isRegularFile(it) }
-                ?: ExtensionAPI::class.java.getResource("/${ExtensionAPI::class.java.name.replace('.', '/')}.class")
+                ?: ExtensionAPI::class.java
+                    .getResource("/${ExtensionAPI::class.java.name.replace('.', '/')}.class")
                     ?.let(::jarFromResourceUrl)
                 ?: throw IllegalStateException("Extension API jar location unavailable")
         if (!Files.isRegularFile(jar)) {
@@ -137,7 +140,11 @@ object CsIdeLaunch {
     ): String {
         val unquoted = entry.trim().removeSurrounding("\"")
         if (!windows) return unquoted.trimEnd('/').ifEmpty { unquoted }
-        return unquoted.replace('/', '\\').trimEnd('\\').ifEmpty { unquoted }.lowercase()
+        return unquoted
+            .replace('/', '\\')
+            .trimEnd('\\')
+            .ifEmpty { unquoted }
+            .lowercase()
     }
 
     private fun applyProxy(

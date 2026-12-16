@@ -1,7 +1,6 @@
 package com.codescene.jetbrains.core.settings
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
-import com.codescene.jetbrains.core.models.settings.AceStatus
 import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 
 class SettingsStateManager {
@@ -39,21 +38,15 @@ class SettingsStateManager {
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
-    fun updateAceStatus(status: AceStatus) {
+    fun updateAuthTokenConfigured(configured: Boolean) {
         val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceStatus = status
+        extensionSettingsState.authTokenConfigured = configured
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
-    fun updateAceAcknowledged(acknowledged: Boolean) {
+    fun updateSignInNudgeDismissed(dismissed: Boolean) {
         val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceAcknowledged = acknowledged
-        notifyListeners(oldState, extensionSettingsState.copy())
-    }
-
-    fun updateAceTokenConfigured(configured: Boolean) {
-        val oldState = extensionSettingsState.copy()
-        extensionSettingsState.aceTokenConfigured = configured
+        extensionSettingsState.signInNudgeDismissed = dismissed
         notifyListeners(oldState, extensionSettingsState.copy())
     }
 
@@ -67,19 +60,19 @@ class SettingsStateManager {
 
     fun notifyIfStateChanged(
         oldState: CodeSceneGlobalSettings,
-        aceAuthTokenChanged: Boolean = false,
+        authTokenChanged: Boolean = false,
     ) {
         val newState = extensionSettingsState.copy()
-        if (oldState != newState || aceAuthTokenChanged) {
-            notifyListeners(oldState, newState, aceAuthTokenChanged)
+        if (oldState != newState || authTokenChanged) {
+            notifyListeners(oldState, newState, authTokenChanged)
         }
     }
 
     private fun notifyListeners(
         oldState: CodeSceneGlobalSettings,
         newState: CodeSceneGlobalSettings,
-        aceAuthTokenChanged: Boolean = false,
+        authTokenChanged: Boolean = false,
     ) {
-        listeners.forEach { it.onSettingsChanged(oldState, newState, aceAuthTokenChanged) }
+        listeners.forEach { it.onSettingsChanged(oldState, newState, authTokenChanged) }
     }
 }

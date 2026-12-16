@@ -6,9 +6,6 @@ import com.codescene.data.delta.FunctionFinding as DeltaFunctionFinding
 import com.codescene.jetbrains.core.cli.ReviewProgressNotice
 import com.codescene.jetbrains.core.delta.DeltaCacheItem
 import com.codescene.jetbrains.core.models.View
-import com.codescene.jetbrains.core.models.shared.AutoRefactorConfig
-import com.codescene.jetbrains.core.models.view.FunctionToRefactor
-import com.codescene.jetbrains.core.models.view.RefactoringTarget
 import com.codescene.jetbrains.core.util.Constants.DELTA_ANALYSIS_JOB
 import com.codescene.jetbrains.core.util.Constants.JOB_STATE_RUNNING
 import com.codescene.jetbrains.core.util.resolveFeatureFlags
@@ -16,16 +13,13 @@ import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CodeHealthMonitorMapperTest {
     private val mapper = CodeHealthMonitorMapper()
-    private val autoRefactorConfig = AutoRefactorConfig()
-    private val defaultFeatureFlags = listOf("ace-status-indicator")
-    private val noRefactorResolver: (String, String, DeltaFunctionFinding) -> FunctionToRefactor? = { _, _, _ -> null }
+    private val defaultFeatureFlags = emptyList<String>()
     private val emptyDeltaResults = emptyList<Pair<String, DeltaCacheItem>>()
     private val idleAnalysis = MonitorAnalysis(emptyList(), "idle", null, 0)
     private val repoRoot = "/repo"
@@ -58,8 +52,6 @@ class CodeHealthMonitorMapperTest {
     ) = mapper.toCwfData(
         deltaResults,
         monitorAnalysis,
-        noRefactorResolver,
-        autoRefactorConfig,
         featureFlags,
         pro,
         devmode,
@@ -172,48 +164,6 @@ class CodeHealthMonitorMapperTest {
     }
 
     @Test
-    fun `toCwfData maps refactorable-fn when resolver returns match`() {
-        val range = mockk<com.codescene.data.delta.Range>(relaxed = true)
-        every { range.startLine } returns 1
-        every { range.endLine } returns 10
-
-        val function = mockk<com.codescene.data.delta.Function>(relaxed = true)
-        every { function.name } returns "myFn"
-        every { function.range } returns Optional.of(range)
-
-        val fnFinding = mockk<DeltaFunctionFinding>(relaxed = true)
-        every { fnFinding.function } returns function
-        every { fnFinding.changeDetails } returns emptyList()
-
-        val delta = createDelta(scoreChange = 1.0, functionLevelFindings = listOf(fnFinding))
-        val refactorable =
-            FunctionToRefactor(
-                body = "fun myFn() {}",
-                name = "myFn",
-                fileType = "kotlin",
-                functionType = "function",
-                refactoringTargets = listOf(RefactoringTarget(line = 1, category = "Complex Method")),
-            )
-        val resolver: (String, String, DeltaFunctionFinding) -> FunctionToRefactor? = { _, _, _ -> refactorable }
-
-        val fileDelta =
-            mapper
-                .toCwfData(
-                    deltaResults = listOf("file.kt" to createCacheItem(delta)),
-                    monitorAnalysis = idleAnalysis,
-                    functionToRefactorResolver = resolver,
-                    autoRefactorConfig = autoRefactorConfig,
-                    featureFlags = defaultFeatureFlags,
-                    devmode = false,
-                )
-                .data!!
-                .fileDeltaData[0]
-
-        assertNotNull(fileDelta.delta.functionLevelFindings[0].functionToRefactor)
-        assertEquals("myFn", fileDelta.delta.functionLevelFindings[0].functionToRefactor!!.name)
-    }
-
-    @Test
     fun `toCwfData maps function level findings with range`() {
         val range = mockk<com.codescene.data.delta.Range>(relaxed = true)
         every { range.startLine } returns 1
@@ -241,21 +191,6 @@ class CodeHealthMonitorMapperTest {
     fun `toCwfData maps null function level findings to empty list`() {
         val delta = createDelta(functionLevelFindings = null)
         assertTrue(singleFileDelta(delta).delta.functionLevelFindings.isEmpty())
-    }
-
-    @Test
-    fun `toCwfData passes autoRefactorConfig through`() {
-        val config = AutoRefactorConfig(activated = true, visible = true, disabled = false)
-        val result =
-            mapper.toCwfData(
-                emptyDeltaResults,
-                idleAnalysis,
-                noRefactorResolver,
-                config,
-                defaultFeatureFlags,
-                devmode = false,
-            )
-        assertEquals(config, result.data!!.autoRefactor)
     }
 
     @Test

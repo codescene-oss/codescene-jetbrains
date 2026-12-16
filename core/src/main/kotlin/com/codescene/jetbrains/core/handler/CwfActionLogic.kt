@@ -3,7 +3,6 @@ package com.codescene.jetbrains.core.handler
 import com.codescene.jetbrains.core.git.isPathUnderRoot
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.shared.FileMetaType
-import com.codescene.jetbrains.core.models.view.AceData
 import com.codescene.jetbrains.core.models.view.DocsData
 import com.codescene.jetbrains.core.util.AllowedUrlRule
 import com.codescene.jetbrains.core.util.Constants.ALLOWED_URL_RULES
@@ -14,48 +13,6 @@ import java.net.URISyntaxException
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import java.nio.file.Paths
-
-data class ApplyAction(
-    val filePath: String,
-    val startLine: Int,
-    val endLine: Int,
-    val newContent: String,
-    val traceId: String,
-)
-
-data class CopyAction(
-    val code: String,
-    val traceId: String,
-)
-
-fun resolveApplyAction(aceData: AceData?): ApplyAction? {
-    aceData ?: return null
-    val range = aceData.fileData.fn?.range ?: return null
-    val code = aceData.aceResultData?.code
-    if (code.isNullOrEmpty()) return null
-
-    return ApplyAction(
-        filePath = aceData.fileData.fileName,
-        startLine = range.startLine,
-        endLine = range.endLine,
-        newContent = code,
-        traceId = aceData.aceResultData.traceId,
-    )
-}
-
-fun resolveCopyAction(
-    aceData: AceData?,
-    codeFromPayload: String? = null,
-    clientTraceId: String? = null,
-): CopyAction? {
-    val resultData = aceData?.aceResultData
-    val code =
-        codeFromPayload?.takeIf { it.isNotBlank() }
-            ?: resultData?.code?.takeIf { it.isNotEmpty() }
-            ?: return null
-    val traceId = resultData?.traceId ?: clientTraceId.orEmpty()
-    return CopyAction(code = code, traceId = traceId)
-}
 
 fun isUrlAllowed(url: String): Boolean {
     if (url.isBlank()) return false
@@ -117,9 +74,7 @@ internal fun parseCwfPath(trimmed: String): Path? =
 private fun isAbsoluteCwfPathAllowed(
     path: Path,
     allowedRoots: Collection<String>,
-): Boolean {
-    return allowedRoots.any { root -> isRealPathUnderAllowedRoot(path.toAbsolutePath(), root) }
-}
+): Boolean = allowedRoots.any { root -> isRealPathUnderAllowedRoot(path.toAbsolutePath(), root) }
 
 private fun isRelativeCwfPathAllowed(
     trimmed: String,
@@ -165,85 +120,14 @@ data class CwfTelemetryEvent(
     val data: Map<String, Any> = emptyMap(),
 )
 
-private fun effectiveRefactorTraceId(
-    aceData: AceData?,
-    clientTraceId: String?,
-): String =
-    when {
-        !clientTraceId.isNullOrBlank() -> clientTraceId
-        else -> aceData?.aceResultData?.traceId ?: ""
-    }
-
-private fun refactorTelemetryData(
-    traceId: String,
-    skipCache: Boolean,
-): MutableMap<String, Any> =
-    mutableMapOf(
-        "traceId" to traceId,
-        "skipCache" to skipCache,
-    )
-
-fun telemetryForApply(
-    aceData: AceData?,
-    clientTraceId: String?,
-    skipCache: Boolean,
-): CwfTelemetryEvent =
-    CwfTelemetryEvent(
-        TelemetryEvents.ACE_REFACTOR_APPLIED,
-        refactorTelemetryData(effectiveRefactorTraceId(aceData, clientTraceId), skipCache),
-    )
-
-fun telemetryForCopy(
-    action: CopyAction,
-    clientTraceId: String?,
-    skipCache: Boolean,
-): CwfTelemetryEvent {
-    val traceId =
-        when {
-            !clientTraceId.isNullOrBlank() -> clientTraceId
-            else -> action.traceId
-        }
-    return CwfTelemetryEvent(
-        TelemetryEvents.ACE_COPY_CODE,
-        refactorTelemetryData(traceId, skipCache),
-    )
-}
-
-fun telemetryForReject(
-    aceData: AceData?,
-    clientTraceId: String?,
-    skipCache: Boolean,
-): CwfTelemetryEvent =
-    CwfTelemetryEvent(
-        TelemetryEvents.ACE_REFACTOR_REJECTED,
-        refactorTelemetryData(effectiveRefactorTraceId(aceData, clientTraceId), skipCache),
-    )
-
-fun telemetryForShowDiff(
-    success: Boolean,
-    clientTraceId: String?,
-    skipCache: Boolean,
-): CwfTelemetryEvent? =
-    if (success) {
-        CwfTelemetryEvent(
-            TelemetryEvents.ACE_DIFF_SHOWN,
-            refactorTelemetryData(clientTraceId ?: "", skipCache),
-        )
-    } else {
-        null
-    }
-
 fun telemetryForOpenUrl(url: String): CwfTelemetryEvent =
-    CwfTelemetryEvent(TelemetryEvents.OPEN_LINK, mutableMapOf(Pair("url", sanitizedTelemetryUrl(url))))
+    CwfTelemetryEvent(TelemetryEvents.OPEN_LINK, mutableMapOf(Pair("host", telemetryHost(url))))
 
-private fun sanitizedTelemetryUrl(url: String): String {
-    return try {
-        val uri = URI(url)
-        if (uri.scheme.isNullOrBlank() || uri.host.isNullOrBlank()) return ""
-        URI(uri.scheme, null, uri.host, -1, uri.path, null, null).toString()
+private fun telemetryHost(url: String): String =
+    try {
+        URI(url).host?.lowercase() ?: ""
     } catch (_: URISyntaxException) {
         ""
     }
-}
 
 fun telemetryForOpenSettings(): CwfTelemetryEvent = CwfTelemetryEvent(TelemetryEvents.OPEN_SETTINGS)

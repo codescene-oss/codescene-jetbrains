@@ -8,7 +8,9 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 
 // The tool window shell is safe to create during indexing; index-dependent work should guard itself explicitly.
-internal class HomeToolWindowFactory : ToolWindowFactory, DumbAware {
+internal class HomeToolWindowFactory :
+    ToolWindowFactory,
+    DumbAware {
     /**
      * Creates and sets up the content for the *Home* ToolWindow in the JetBrains IDE.
      *

@@ -26,12 +26,16 @@ object RpcJson {
                 }
                 result
             }
+
             node.isArray -> {
                 val result = mapper.createArrayNode()
                 node.forEach { result.add(toKebabNode(it)) }
                 result
             }
-            else -> node
+
+            else -> {
+                node
+            }
         }
 
     fun <T> read(

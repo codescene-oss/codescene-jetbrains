@@ -50,17 +50,27 @@ class CsIdeWatchService : Disposable {
 
     private fun handleEvent(event: WatchServiceEvent) {
         when (event) {
-            is WatchServiceEvent.SetProject -> executeCommands(registry.setProject(event.project, event.scopes))
-            is WatchServiceEvent.RemoveProject -> executeCommands(registry.removeProject(event.project))
-            is WatchServiceEvent.SessionStarted ->
+            is WatchServiceEvent.SetProject -> {
+                executeCommands(registry.setProject(event.project, event.scopes))
+            }
+
+            is WatchServiceEvent.RemoveProject -> {
+                executeCommands(registry.removeProject(event.project))
+            }
+
+            is WatchServiceEvent.SessionStarted -> {
                 executeCommands(registry.sessionStarted(event.session))
+            }
+
             WatchServiceEvent.SessionLost -> {
                 if (registry.hasDesired()) scheduleTick(WatchRegistry.FIRST_RETRY_MS)
             }
+
             WatchServiceEvent.Tick -> {
                 tickScheduled = false
                 executeCommands(registry.pending(server.liveSession()))
             }
+
             is WatchServiceEvent.Lost -> {
                 val commands = registry.lost(event.repoRoot)
                 if (commands.isNotEmpty()) {

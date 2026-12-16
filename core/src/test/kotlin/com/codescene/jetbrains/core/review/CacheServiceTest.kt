@@ -69,11 +69,21 @@ class CacheServiceTest {
         assertTrue(all.any { it.first == "b.kt" })
     }
 
-    data class TestQuery(val filePath: String, val content: String)
+    data class TestQuery(
+        val filePath: String,
+        val content: String,
+    )
 
-    data class TestEntry(val filePath: String, val content: String, val result: String)
+    data class TestEntry(
+        val filePath: String,
+        val content: String,
+        val result: String,
+    )
 
-    data class TestItem(val contentHash: String, val result: String)
+    data class TestItem(
+        val contentHash: String,
+        val result: String,
+    )
 
     class TestCacheService : CacheService<TestQuery, TestEntry, TestItem, String>(TestLogger) {
         override fun get(query: TestQuery): String? {

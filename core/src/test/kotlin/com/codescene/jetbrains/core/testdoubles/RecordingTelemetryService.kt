@@ -1,11 +1,10 @@
 package com.codescene.jetbrains.core.testdoubles
 
 import com.codescene.jetbrains.core.contracts.ITelemetryService
-import com.codescene.jetbrains.core.telemetry.buildUnhandledErrorPayload
-import com.codescene.jetbrains.core.util.TelemetryEvents
 
 class RecordingTelemetryService : ITelemetryService {
     val events = mutableListOf<TelemetryEvent>()
+    val errors = mutableListOf<UnhandledError>()
 
     override fun logUsage(
         eventName: String,
@@ -16,13 +15,15 @@ class RecordingTelemetryService : ITelemetryService {
 
     override fun logUnhandledError(
         throwable: Throwable,
-        extraData: Map<String, Any>,
+        context: String?,
     ) {
-        logUsage(
-            TelemetryEvents.UNHANDLED_ERROR,
-            buildUnhandledErrorPayload(throwable, emptyList(), extraData),
-        )
+        errors.add(UnhandledError(throwable, context))
     }
+
+    data class UnhandledError(
+        val throwable: Throwable,
+        val context: String?,
+    )
 
     data class TelemetryEvent(
         val name: String,

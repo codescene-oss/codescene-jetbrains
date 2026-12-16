@@ -91,8 +91,14 @@ class WorkspaceReviewService(
                 pipeline.onNotification(event.method, event.params)
                 coordinator.onNotification(event.method, event.params)
             }
-            IncomingReviewEvent.SessionLost -> pipeline.sessionLost()
-            is IncomingReviewEvent.Watch -> coordinator.handle(event.event)
+
+            IncomingReviewEvent.SessionLost -> {
+                pipeline.sessionLost()
+            }
+
+            is IncomingReviewEvent.Watch -> {
+                coordinator.handle(event.event)
+            }
         }
     }
 

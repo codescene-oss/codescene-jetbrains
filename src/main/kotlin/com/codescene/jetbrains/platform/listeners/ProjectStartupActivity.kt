@@ -2,28 +2,22 @@ package com.codescene.jetbrains.platform.listeners
 
 import com.codescene.jetbrains.core.contracts.ISettingsChangeListener
 import com.codescene.jetbrains.core.util.SettingsChangeAction
-import com.codescene.jetbrains.core.util.TelemetryEvents
 import com.codescene.jetbrains.core.util.resolveSettingsChangeActions
-import com.codescene.jetbrains.platform.api.AceService
+import com.codescene.jetbrains.platform.auth.CodeSceneAuthService
+import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.editor.UIRefreshService
 import com.codescene.jetbrains.platform.editor.codeVision.CodeSceneCodeVisionProvider
 import com.codescene.jetbrains.platform.review.WorkspaceReviewService
 import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
-import com.codescene.jetbrains.platform.statusbar.AceStatusBarWidgetFactory
 import com.codescene.jetbrains.platform.telemetry.TelemetryService
 import com.codescene.jetbrains.platform.util.Log
-import com.codescene.jetbrains.platform.util.refreshAceUi
 import com.codescene.jetbrains.platform.util.showTelemetryNoticeNotification
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.EditorFactory
-import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.openapi.wm.impl.status.widget.StatusBarWidgetsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,22 +25,7 @@ import kotlinx.coroutines.launch
 class ProjectStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
         CodeScenePluginLifetime.getInstance()
-        try {
-            runStartup(project)
-        } catch (e: Exception) {
-            if (e is ProcessCanceledException) {
-                throw e
-            }
-            val errorMessage = e.message?.takeIf { it.isNotBlank() } ?: e::class.java.name.ifBlank { e.toString() }
-            try {
-                TelemetryService.getInstance().logUsage(
-                    TelemetryEvents.ON_ACTIVATE_EXTENSION_ERROR,
-                    mapOf("errorMessage" to errorMessage),
-                )
-            } catch (_: Exception) {
-            }
-            throw e
-        }
+        runStartup(project)
     }
 
     private suspend fun runStartup(project: Project) {
@@ -54,6 +33,7 @@ class ProjectStartupActivity : ProjectActivity {
         val settingsStore = CodeSceneGlobalSettingsStore.getInstance()
 
         logTelemetryStatus(project, settingsStore)
+        TelemetryService.getInstance().startSession()
         setupSettingsChangeListener(project, disposable, settingsStore)
 
         VirtualFileManager.getInstance().addAsyncFileListener(FileChangeListener(project), disposable)
@@ -62,7 +42,8 @@ class ProjectStartupActivity : ProjectActivity {
 
         registerCodeSceneToolWindowTelemetry(project, disposable)
 
-        runAcePreflightOutsideUnitTests()
+        CodeSceneAuthService.getInstance()
+        ProjectAuthService.getInstance(project)
     }
 
     private fun logTelemetryStatus(
@@ -89,45 +70,35 @@ class ProjectStartupActivity : ProjectActivity {
         settingsStore: CodeSceneGlobalSettingsStore,
     ) {
         val listener =
-            ISettingsChangeListener { oldState, newState, aceAuthTokenChanged ->
-                val actions = resolveSettingsChangeActions(oldState, newState, aceAuthTokenChanged)
+            ISettingsChangeListener { oldState, newState, _ ->
+                val actions = resolveSettingsChangeActions(oldState, newState)
                 actions.forEach { action ->
                     when (action) {
                         is SettingsChangeAction.RefreshCodeVision -> {
                             val editors =
-                                EditorFactory.getInstance().allEditors.filter { it.project == project }.toList()
+                                EditorFactory
+                                    .getInstance()
+                                    .allEditors
+                                    .filter { it.project == project }
+                                    .toList()
                             CoroutineScope(Dispatchers.Main).launch {
                                 editors.forEach {
-                                    UIRefreshService.getInstance(project)
+                                    UIRefreshService
+                                        .getInstance(project)
                                         .refreshCodeVision(it, CodeSceneCodeVisionProvider.getProviders())
                                 }
                             }
                         }
-                        is SettingsChangeAction.RefreshAceUI -> refreshAceUi(action.enabled)
-                        is SettingsChangeAction.PublishAceStatusChange ->
-                            ApplicationManager
-                                .getApplication()
-                                .messageBus
-                                .syncPublisher(AceStatusRefreshNotifier.TOPIC)
-                                .refresh()
-                        is SettingsChangeAction.UpdateStatusBarWidget ->
-                            ApplicationManager.getApplication().invokeLater {
-                                if (project.isDisposed) return@invokeLater
-                                project.service<StatusBarWidgetsManager>()
-                                    .updateWidget(AceStatusBarWidgetFactory::class.java)
-                            }
+
+                        is SettingsChangeAction.StartTelemetrySession -> {
+                            TelemetryService.getInstance().startSession()
+                        }
                     }
                 }
             }
         settingsStore.addSettingsChangeListener(listener)
         Disposer.register(disposable) {
             settingsStore.removeSettingsChangeListener(listener)
-        }
-    }
-
-    private suspend fun runAcePreflightOutsideUnitTests() {
-        if (!ApplicationManager.getApplication().isUnitTestMode) {
-            AceService.getInstance().runPreflight(true)
         }
     }
 }

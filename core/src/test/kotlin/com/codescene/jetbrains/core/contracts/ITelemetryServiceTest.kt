@@ -1,6 +1,8 @@
 package com.codescene.jetbrains.core.contracts
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ITelemetryServiceTest {
@@ -15,21 +17,32 @@ class ITelemetryServiceTest {
     }
 
     @Test
-    fun `logUnhandledError uses empty extra data by default`() {
+    fun `logUsageDelivered logs the event and is done straight away by default`() {
+        val service = RecordingTelemetryService()
+
+        val delivered = service.logUsageDelivered("signed-out", mapOf("k" to 1))
+
+        assertEquals("signed-out", service.loggedUsageEventName)
+        assertEquals(mapOf("k" to 1), service.loggedUsageEventData)
+        assertTrue(delivered.isDone)
+    }
+
+    @Test
+    fun `logUnhandledError has no context by default`() {
         val service = RecordingTelemetryService()
         val throwable = IllegalStateException("boom")
 
         service.logUnhandledError(throwable)
 
         assertEquals(throwable, service.loggedThrowable)
-        assertEquals(emptyMap<String, Any>(), service.loggedUnhandledErrorData)
+        assertNull(service.loggedContext)
     }
 
     private class RecordingTelemetryService : ITelemetryService {
         var loggedUsageEventName: String? = null
         var loggedUsageEventData: Map<String, Any>? = null
         var loggedThrowable: Throwable? = null
-        var loggedUnhandledErrorData: Map<String, Any>? = null
+        var loggedContext: String? = null
 
         override fun logUsage(
             eventName: String,
@@ -41,10 +54,10 @@ class ITelemetryServiceTest {
 
         override fun logUnhandledError(
             throwable: Throwable,
-            extraData: Map<String, Any>,
+            context: String?,
         ) {
             loggedThrowable = throwable
-            loggedUnhandledErrorData = extraData
+            loggedContext = context
         }
     }
 }

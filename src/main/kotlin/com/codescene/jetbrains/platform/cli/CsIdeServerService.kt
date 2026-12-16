@@ -1,11 +1,15 @@
 package com.codescene.jetbrains.platform.cli
 
+import com.codescene.jetbrains.core.cli.AuthClient
 import com.codescene.jetbrains.core.cli.CsIdeClient
 import com.codescene.jetbrains.core.cli.CsIdeLaunch
+import com.codescene.jetbrains.core.cli.CsIdeLiveTransport
 import com.codescene.jetbrains.core.cli.CsIdeServer
+import com.codescene.jetbrains.core.cli.CsIdeServerMetadata
 import com.codescene.jetbrains.core.cli.CsIdeTransport
 import com.codescene.jetbrains.core.cli.SystemCsIdeProcessFactory
 import com.codescene.jetbrains.core.cli.WatchClient
+import com.codescene.jetbrains.core.objectives.ObjectivesClient
 import com.codescene.jetbrains.platform.util.Log
 import com.fasterxml.jackson.databind.JsonNode
 import com.intellij.openapi.Disposable
@@ -28,12 +32,22 @@ class CsIdeServerService : Disposable {
             server::notifyIfRunning,
             CsIdeTransport(server::request),
         )
+    private val authClient = AuthClient(CsIdeTransport(server::request))
+    private val objectivesClient = ObjectivesClient(CsIdeTransport(server::request))
 
     fun client(): CsIdeClient = csIdeClient
 
     fun watchClient(): WatchClient = watchClient
 
+    fun authClient(): AuthClient = authClient
+
+    fun objectivesClient(): ObjectivesClient = objectivesClient
+
     fun addSessionStartListener(listener: (Long) -> Unit): AutoCloseable = server.addSessionStartListener(listener)
+
+    fun addStartHook(hook: (CsIdeTransport) -> Unit): AutoCloseable = server.addStartHook(hook)
+
+    fun liveTransport(): CsIdeLiveTransport = CsIdeLiveTransport(server::requestIfRunning)
 
     fun liveSession(): Long = server.liveSession()
 
@@ -50,6 +64,12 @@ class CsIdeServerService : Disposable {
         server.addNotificationHandler(handler)
 
     fun addSessionListener(listener: () -> Unit): AutoCloseable = server.addSessionListener(listener)
+
+    fun metadata(): CsIdeServerMetadata? = server.metadata()
+
+    fun restart(): Boolean = server.restart()
+
+    fun ensureSession(): Long = server.ensureSession()
 
     override fun dispose() {
         server.close()

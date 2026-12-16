@@ -40,30 +40,37 @@
               (as-> [_ major minor] (if (= major "1") minor major))
               parse-long))))
 
-(defn- jdk17-suggestion []
+(def ^:private min-gradle-jdk 17)
+(def ^:private max-gradle-jdk 25)
+
+(defn- supported-gradle-jdk? [version]
+  (and version (<= min-gradle-jdk version max-gradle-jdk)))
+
+(defn- jdk-suggestion []
   (when-let [home (not-empty (System/getenv "JAVA_HOME"))]
     (some->> (fs/parent home)
              fs/list-dir
-             (filter #(re-find #"(^|\D)17(\D|$)" (str (fs/file-name %))))
+             (filter #(when-let [[_ major] (re-find #"(?:^|\D)(\d{2})(?:\D|$)" (str (fs/file-name %)))]
+                        (supported-gradle-jdk? (parse-long major))))
              (filter #(fs/exists? (fs/path % "bin")))
              first
              str)))
 
-(defn- ensure-jdk17! []
+(defn- ensure-gradle-jdk! []
   (let [java (java-executable)
         version (try (java-major-version java) (catch Exception _ nil))]
-    (when-not (= 17 version)
-      (println (str "Gradle needs JDK 17, but " java " is "
+    (when-not (supported-gradle-jdk? version)
+      (println (str "Gradle needs JDK " min-gradle-jdk "-" max-gradle-jdk ", but " java " is "
                     (if version (str "JDK " version) "not runnable") "."))
-      (println "Set JAVA_HOME to a JDK 17 install, then re-run.")
-      (when-let [jdk17 (jdk17-suggestion)]
-        (println (str "For example: export JAVA_HOME=\"" jdk17 "\"")))
+      (println (str "Set JAVA_HOME to a JDK " min-gradle-jdk "-" max-gradle-jdk " install, then re-run."))
+      (when-let [jdk (jdk-suggestion)]
+        (println (str "For example: export JAVA_HOME=\"" jdk "\"")))
       (System/exit 1))))
 
 (defn- run [task-name step-keys]
   (let [selected (mapv steps step-keys)]
     (when (some #(= :gradle (:summary %)) selected)
-      (ensure-jdk17!))
+      (ensure-gradle-jdk!))
     (runner/run-steps task-name selected)))
 
 (defn kill-ide []
@@ -138,7 +145,7 @@
   (fs/glob "build/idea-sandbox" "*/log/idea.log"))
 
 (defn- run-interactive [& args]
-  (ensure-jdk17!)
+  (ensure-gradle-jdk!)
   (System/exit (:exit (apply p/shell {:continue true} gradlew args))))
 
 (defn run-ide []

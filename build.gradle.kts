@@ -27,7 +27,7 @@ plugins {
     alias(libs.plugins.intelliJPlatform) // IntelliJ Platform Gradle Plugin
     alias(libs.plugins.ktlint)
     jacoco
-    kotlin("plugin.serialization") version "2.2.0"
+    alias(libs.plugins.kotlinSerialization)
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -43,13 +43,15 @@ val slf4jNopVersion = providers.gradleProperty("slf4jNopVersion").get()
 val kotlinxCoroutinesVersion = providers.gradleProperty("kotlinxCoroutinesVersion").get()
 
 fun requiredEnv(name: String): String =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("Missing required environment variable: $name")
 
 fun optionalEnv(name: String): String? =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
@@ -129,8 +131,9 @@ requireGithubPackageCredentialsForDependencyResolution()
 
 // Set the JVM language level used to build the project.
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
     compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
         freeCompilerArgs.add("-Xjvm-default=all")
     }
 }
@@ -239,26 +242,19 @@ intellijPlatform {
             create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.7") { useInstaller = true }
             create(IntelliJPlatformType.IntellijIdea, "2025.3.2") { useInstaller = true }
             create(IntelliJPlatformType.IntellijIdea, "2026.2.1") { useInstaller = true }
-            ides(
-                ProductReleasesValueSource {
-                    // 2026.1 and later
-                    sinceBuild = "261"
-                    types = listOf(IntelliJPlatformType.IntellijIdea)
-                    channels = listOf(ProductRelease.Channel.EAP)
-                }.map { notations ->
-                    listOfNotNull(
-                        notations.maxByOrNull { notation ->
-                            notation.substringAfter('-').split('.').joinToString("") { it.padStart(8, '0') }
-                        },
-                    )
-                },
-            )
+            latest {
+                // 2026.1 and later
+                sinceBuild = "261"
+                types = listOf(IntelliJPlatformType.IntellijIdea)
+                channels = listOf(ProductRelease.Channel.EAP)
+            }
         }
     }
 }
 
 val ktlintFailOnError =
-    providers.gradleProperty("ktlintFailOnError")
+    providers
+        .gradleProperty("ktlintFailOnError")
         .map(String::toBoolean)
         .orElse(false)
 
@@ -266,7 +262,7 @@ ktlint {
     // Keep default warning-only behavior unless explicitly overridden via -PktlintFailOnError=true.
     ignoreFailures.set(ktlintFailOnError.map { failOnError -> !failOnError })
 
-    version.set("1.2.1")
+    version.set("1.8.0")
     android.set(false)
     outputToConsole.set(true)
     enableExperimentalRules.set(false)

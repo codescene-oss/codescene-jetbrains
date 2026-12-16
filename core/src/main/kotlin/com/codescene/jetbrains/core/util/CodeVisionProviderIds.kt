@@ -4,5 +4,4 @@ val defaultCodeVisionProviderIds =
     listOf(
         "AggregatedSmellCodeVisionProvider",
         "CodeHealthCodeVisionProvider",
-        "AceCodeVisionProvider",
     )

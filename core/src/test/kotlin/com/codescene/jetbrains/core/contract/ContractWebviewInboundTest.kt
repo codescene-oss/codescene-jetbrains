@@ -3,9 +3,12 @@ package com.codescene.jetbrains.core.contract
 import com.codescene.jetbrains.core.handler.ICwfActionHandler
 import com.codescene.jetbrains.core.handler.routeCwfMessage
 import com.codescene.jetbrains.core.models.CwfMessage
+import com.codescene.jetbrains.core.models.message.AuthMessage
+import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.LifecycleMessages
+import com.codescene.jetbrains.core.models.message.ObjectivesMessages
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.message.PanelMessages
 import com.codescene.jetbrains.core.models.message.UnsupportedMessages
@@ -27,7 +30,9 @@ import org.junit.runners.Parameterized
 @RunWith(Enclosed::class)
 class ContractWebviewInboundTest {
     @RunWith(Parameterized::class)
-    class Inbound(private val messageType: String) {
+    class Inbound(
+        private val messageType: String,
+    ) {
         private val cwf = CwfSchemas.default
         private val json = Json { ignoreUnknownKeys = true }
         private val handler = mockk<ICwfActionHandler>(relaxed = true)
@@ -66,8 +71,7 @@ class ContractWebviewInboundTest {
         companion object {
             @JvmStatic
             @Parameterized.Parameters(name = "{0}")
-            fun nonAceMessageTypes(): List<String> =
-                CwfSchemas.default.declaredMessageTypes().filterNot { it in aceMessages }
+            fun messageTypes(): List<String> = CwfSchemas.default.declaredMessageTypes()
         }
     }
 
@@ -77,15 +81,10 @@ class ContractWebviewInboundTest {
         private val handler = mockk<ICwfActionHandler>(relaxed = true)
 
         @Test
-        fun `the messages treated as ace are declared by the message schema`() {
-            assertEquals(emptySet<String>(), aceMessages - cwf.declaredMessageTypes().toSet())
-        }
-
-        @Test
-        fun `every declared message type is either ace or has a sample`() {
+        fun `every declared message type has a sample`() {
             val declared = cwf.declaredMessageTypes().toSet()
 
-            assertEquals(emptySet<String>(), declared - aceMessages - samples.keys)
+            assertEquals(emptySet<String>(), declared - samples.keys)
             assertEquals(emptySet<String>(), samples.keys - declared)
         }
 
@@ -95,6 +94,8 @@ class ContractWebviewInboundTest {
                 listOf(LifecycleMessages.INIT.value) +
                     EditorMessages.entries.map { it.value } +
                     PanelMessages.entries.map { it.value } +
+                    AuthMessages.entries.map { it.value } +
+                    ObjectivesMessages.entries.map { it.value } +
                     UnsupportedMessages.entries.map { it.value }
 
             val undeclared = dispatched.toSet() - cwf.declaredMessageTypes().toSet()
@@ -115,6 +116,18 @@ class ContractWebviewInboundTest {
                 assertFalse(type, routeCwfMessage(CwfMessage(type), handler, json))
             }
         }
+
+        @Test
+        fun `init auth is handled like init home`() {
+            val message =
+                json.decodeFromString(
+                    CwfMessage.serializer(),
+                    """{"messageType":"init","payload":"auth"}""",
+                )
+            val routed = routeCwfMessage(message, handler, json)
+            assertTrue(routed)
+            verify(exactly = 1) { handler.handleInit("auth") }
+        }
     }
 
     private class Sample(
@@ -123,18 +136,6 @@ class ContractWebviewInboundTest {
     )
 
     private companion object {
-        val aceMessages =
-            setOf(
-                "apply",
-                "acknowledged",
-                "reject",
-                "cancel",
-                "retry",
-                "copyCode",
-                "showDiff",
-                "request-and-present-refactoring",
-            )
-
         const val RANGE = """{"startLine":3,"startColumn":1,"endLine":9,"endColumn":2}"""
 
         val fakeFunction =
@@ -148,10 +149,24 @@ class ContractWebviewInboundTest {
             payload: String? = null,
         ) = Sample(payload) { verify(exactly = 1) { it.handleUnsupportedMessage(type) } }
 
+        fun authMessage(
+            payload: String? = null,
+            message: AuthMessage,
+        ) = Sample(payload) { verify(exactly = 1) { it.handleAuthMessage(message) } }
+
         val samples: Map<String, Sample> =
             mapOf(
                 "init" to Sample("\"home\"") { verify(exactly = 1) { it.handleInit("home") } },
-                "close" to Sample("""{"view":"docs"}""") { verify(exactly = 1) { it.handleClose() } },
+                "close" to unsupported("close", """{"view":"docs"}"""),
+                "apply" to unsupported("apply"),
+                "acknowledged" to unsupported("acknowledged"),
+                "reject" to unsupported("reject"),
+                "cancel" to unsupported("cancel"),
+                "retry" to unsupported("retry"),
+                "copyCode" to unsupported("copyCode"),
+                "showDiff" to unsupported("showDiff"),
+                "request-and-present-refactoring" to
+                    unsupported("request-and-present-refactoring", """{"fileName":"src/file0.js"}"""),
                 "goto-function-location" to
                     Sample("""{"fileName":"src/file0.js","fn":{"name":"fakeFunction","range":$RANGE}}""") {
                         verify(exactly = 1) {
@@ -189,22 +204,31 @@ class ContractWebviewInboundTest {
                 "show-onboarding" to unsupported("show-onboarding"),
                 "stop-analysis" to unsupported("stop-analysis"),
                 "start-analysis" to unsupported("start-analysis"),
-                "open-auth" to unsupported("open-auth"),
-                "auth-close" to unsupported("auth-close"),
-                "auth-skip-project" to unsupported("auth-skip-project"),
-                "hide-sign-in-banner" to unsupported("hide-sign-in-banner"),
-                "auth-sign-in" to unsupported("auth-sign-in"),
-                "auth-open-browser-again" to unsupported("auth-open-browser-again"),
-                "auth-sign-out" to unsupported("auth-sign-out"),
-                "auth-retry" to unsupported("auth-retry"),
-                "auth-select-account" to unsupported("auth-select-account", """{"accountId":"account-1"}"""),
-                "auth-link-project" to unsupported("auth-link-project", """{"projectId":null}"""),
-                "auth-set-access-token" to unsupported("auth-set-access-token", """{"token":"fake-token"}"""),
-                "auth-remove-access-token" to unsupported("auth-remove-access-token"),
-                "auth-open-server-setting" to unsupported("auth-open-server-setting"),
-                "auth-open-pat-page" to unsupported("auth-open-pat-page"),
-                "auth-reauthorize" to unsupported("auth-reauthorize"),
-                "goal-work-session-start" to unsupported("goal-work-session-start", """{"goalId":1}"""),
+                "open-auth" to authMessage("""{"screen":"project"}""", AuthMessage.OpenAuth("project")),
+                "auth-close" to authMessage(null, AuthMessage.AuthClose),
+                "auth-skip-project" to authMessage(null, AuthMessage.AuthSkipProject),
+                "hide-sign-in-banner" to authMessage(null, AuthMessage.HideSignInBanner),
+                "auth-sign-in" to authMessage(null, AuthMessage.AuthSignIn),
+                "auth-open-browser-again" to authMessage(null, AuthMessage.AuthOpenBrowserAgain),
+                "auth-sign-out" to authMessage(null, AuthMessage.AuthSignOut),
+                "auth-retry" to authMessage(null, AuthMessage.AuthRetry),
+                "auth-select-account" to
+                    authMessage(
+                        """{"accountId":"account-1"}""",
+                        AuthMessage.SelectAccount("account-1"),
+                    ),
+                "auth-link-project" to authMessage("""{"projectId":null}""", AuthMessage.LinkProject(null)),
+                "auth-set-access-token" to
+                    authMessage(
+                        """{"token":"fake-token"}""",
+                        AuthMessage.SetAccessToken("fake-token"),
+                    ),
+                "auth-remove-access-token" to authMessage(null, AuthMessage.AuthRemoveAccessToken),
+                "auth-open-server-setting" to authMessage(null, AuthMessage.AuthOpenServerSetting),
+                "auth-open-pat-page" to authMessage(null, AuthMessage.AuthOpenPatPage),
+                "auth-reauthorize" to authMessage(null, AuthMessage.AuthReauthorize),
+                "goal-work-session-start" to
+                    Sample("""{"goalId":1}""") { verify(exactly = 1) { it.handleGoalWorkSessionStart(1L) } },
                 "fix-goal" to unsupported("fix-goal", """{"goalId":1,"path":"src/file0.js"}"""),
             )
     }

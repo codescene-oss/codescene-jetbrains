@@ -10,7 +10,7 @@ group = rootProject.group
 version = rootProject.version
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 }
 
 val codeSceneExtensionAPIVersion = rootProject.providers.gradleProperty("codeSceneExtensionAPIVersion").get()
@@ -18,13 +18,15 @@ val codeSceneRepository = rootProject.providers.gradleProperty("codeSceneReposit
 val slf4jNopVersion = rootProject.providers.gradleProperty("slf4jNopVersion").get()
 
 fun requiredEnv(name: String): String =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("Missing required environment variable: $name")
 
 fun optionalEnv(name: String): String? =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
@@ -53,10 +55,11 @@ repositories {
     }
 }
 
-val extensionApiJar: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
+val extensionApiJar: Configuration =
+    configurations.create("extensionApiJar") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 
 dependencies {
     add("jmh", project(":core"))
@@ -85,13 +88,14 @@ jmh {
 }
 
 val ktlintFailOnError =
-    rootProject.providers.gradleProperty("ktlintFailOnError")
+    rootProject.providers
+        .gradleProperty("ktlintFailOnError")
         .map(String::toBoolean)
         .orElse(false)
 
 ktlint {
     ignoreFailures.set(ktlintFailOnError.map { failOnError -> !failOnError })
-    version.set("1.2.1")
+    version.set("1.8.0")
     android.set(false)
     outputToConsole.set(true)
     enableExperimentalRules.set(false)

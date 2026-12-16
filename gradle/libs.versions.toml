@@ -4,10 +4,10 @@ junit = "4.13.2"
 markdown = "0.7.3"
 
 # plugins
-ktlint = "14.0.1"
-intelliJPlatform = "2.11.0"
-kotlin = "1.9.25"
-jmh = "0.7.3"
+ktlint = "15.0.1"
+intelliJPlatform = "2.20.1"
+kotlin = "2.2.21"
+jmh = "0.7.4"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -16,5 +16,6 @@ markdown = { group = "org.jetbrains", name = "markdown", version.ref = "markdown
 [plugins]
 intelliJPlatform = { id = "org.jetbrains.intellij.platform", version.ref = "intelliJPlatform" }
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 jmh = { id = "me.champeau.jmh", version.ref = "jmh" }

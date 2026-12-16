@@ -36,7 +36,8 @@ fun showNotification(
     val (project, title, message, group, actions) = params
 
     val notification =
-        NotificationGroupManager.getInstance()
+        NotificationGroupManager
+            .getInstance()
             .getNotificationGroup(group)
             .createNotification(title, message, NotificationType.INFORMATION)
 
@@ -100,7 +101,8 @@ fun showErrorNotification(
     project: Project,
     message: String,
 ) {
-    NotificationGroupManager.getInstance()
+    NotificationGroupManager
+        .getInstance()
         .getNotificationGroup(ERROR_NOTIFICATION_GROUP)
         .createNotification(message, NotificationType.ERROR)
         .notify(project)

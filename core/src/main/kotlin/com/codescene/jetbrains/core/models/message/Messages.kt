@@ -1,38 +1,29 @@
 package com.codescene.jetbrains.core.models.message
 
-enum class LifecycleMessages(val value: String) {
+enum class LifecycleMessages(
+    val value: String,
+) {
     INIT("init"),
     UPDATE_RENDERER("update-renderer"),
 }
 
-enum class PanelMessages(val value: String) {
-    APPLY("apply"),
-    CANCEL("cancel"),
-    CLOSE("close"),
-    RETRY("retry"),
-    REJECT("reject"),
-    COPY_CODE("copyCode"),
-    ACKNOWLEDGED("acknowledged"),
+enum class PanelMessages(
+    val value: String,
+) {
     OPEN_DOCS_FOR_FUNCTION("open-docs-for-function"),
-    REQUEST_AND_PRESENT_REFACTORING("request-and-present-refactoring"),
 }
 
-enum class EditorMessages(val value: String) {
-    SHOW_DIFF("showDiff"),
+enum class EditorMessages(
+    val value: String,
+) {
     OPEN_LINK("open-link"), // Custom message appended on script initialization,
     OPEN_SETTINGS("open-settings"),
     GOTO_FUNCTION_LOCATION("goto-function-location"),
 }
 
-enum class UnsupportedMessages(val value: String) {
-    SHOW_LOGOUTPUT("showLogoutput"),
-    COMMIT_BASELINE("commitBaseline"),
-    OPEN_CODE_HEALTH_VIEW("open-code-health-view"),
-    CLOSE_ONBOARDING("close-onboarding"),
-    SHOW_ONBOARDING("show-onboarding"),
-    OPEN_HOME("open-home"),
-    STOP_ANALYSIS("stop-analysis"),
-    START_ANALYSIS("start-analysis"),
+enum class AuthMessages(
+    val value: String,
+) {
     OPEN_AUTH("open-auth"),
     AUTH_CLOSE("auth-close"),
     AUTH_SKIP_PROJECT("auth-skip-project"),
@@ -48,6 +39,33 @@ enum class UnsupportedMessages(val value: String) {
     AUTH_OPEN_SERVER_SETTING("auth-open-server-setting"),
     AUTH_OPEN_PAT_PAGE("auth-open-pat-page"),
     AUTH_REAUTHORIZE("auth-reauthorize"),
+}
+
+enum class ObjectivesMessages(
+    val value: String,
+) {
     GOAL_WORK_SESSION_START("goal-work-session-start"),
+}
+
+enum class UnsupportedMessages(
+    val value: String,
+) {
+    SHOW_LOGOUTPUT("showLogoutput"),
+    COMMIT_BASELINE("commitBaseline"),
+    OPEN_CODE_HEALTH_VIEW("open-code-health-view"),
+    CLOSE_ONBOARDING("close-onboarding"),
+    SHOW_ONBOARDING("show-onboarding"),
+    OPEN_HOME("open-home"),
+    STOP_ANALYSIS("stop-analysis"),
+    START_ANALYSIS("start-analysis"),
     FIX_GOAL("fix-goal"),
+    APPLY("apply"),
+    CANCEL("cancel"),
+    CLOSE("close"),
+    RETRY("retry"),
+    REJECT("reject"),
+    COPY_CODE("copyCode"),
+    ACKNOWLEDGED("acknowledged"),
+    REQUEST_AND_PRESENT_REFACTORING("request-and-present-refactoring"),
+    SHOW_DIFF("showDiff"),
 }

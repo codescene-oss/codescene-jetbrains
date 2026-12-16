@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin)
-    kotlin("plugin.serialization") version "2.2.0"
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ktlint)
     jacoco
 }
@@ -9,7 +9,10 @@ group = rootProject.group
 version = rootProject.version
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
+    compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    }
 }
 
 val codeSceneExtensionAPIVersion = rootProject.providers.gradleProperty("codeSceneExtensionAPIVersion").get()
@@ -21,13 +24,15 @@ val slf4jNopVersion = rootProject.providers.gradleProperty("slf4jNopVersion").ge
 val kotlinxCoroutinesVersion = rootProject.providers.gradleProperty("kotlinxCoroutinesVersion").get()
 
 fun requiredEnv(name: String): String =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("Missing required environment variable: $name")
 
 fun optionalEnv(name: String): String? =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
@@ -61,16 +66,18 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinxSerializationVersion")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinxCoroutinesVersion")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinxCoroutinesVersion")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$kotlinxCoroutinesVersion")
     testImplementation(libs.junit)
     testImplementation("io.mockk:mockk:$mockkVersion")
     testImplementation("com.networknt:json-schema-validator:$jsonSchemaValidatorVersion")
     testRuntimeOnly("org.slf4j:slf4j-nop:$slf4jNopVersion")
 }
 
-val cliContract by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
+val cliContract: Configuration =
+    configurations.create("cliContract") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
 
 dependencies {
     cliContract("codescene.extension:api:$codeSceneExtensionAPIVersion:contract@zip")
@@ -78,15 +85,16 @@ dependencies {
 
 val contractBundleOverride = optionalEnv("CS_IDE_CONTRACT_BUNDLE")
 
-val unpackCliContract by tasks.registering(Sync::class) {
-    if (contractBundleOverride == null) {
-        from(provider { zipTree(cliContract.singleFile) })
-    } else {
-        val override = file(contractBundleOverride)
-        if (override.isDirectory) from(override) else from(provider { zipTree(override) })
+val unpackCliContract =
+    tasks.register<Sync>("unpackCliContract") {
+        if (contractBundleOverride == null) {
+            from(provider { zipTree(cliContract.singleFile) })
+        } else {
+            val override = file(contractBundleOverride)
+            if (override.isDirectory) from(override) else from(provider { zipTree(override) })
+        }
+        into(layout.buildDirectory.dir("cs-ide-contract"))
     }
-    into(layout.buildDirectory.dir("cs-ide-contract"))
-}
 
 val cwfSchemaOverride = optionalEnv("CS_CWF_SCHEMA_DIR")
 val cwfSchemaDir = cwfSchemaOverride?.let { file(it) } ?: rootProject.file("src/main/resources/cs-cwf")
@@ -103,7 +111,8 @@ tasks.test {
 }
 
 val ktlintFailOnError =
-    rootProject.providers.gradleProperty("ktlintFailOnError")
+    rootProject.providers
+        .gradleProperty("ktlintFailOnError")
         .map(String::toBoolean)
         .orElse(false)
 
@@ -115,7 +124,7 @@ tasks.jacocoTestReport {
 
 ktlint {
     ignoreFailures.set(ktlintFailOnError.map { failOnError -> !failOnError })
-    version.set("1.2.1")
+    version.set("1.8.0")
     android.set(false)
     outputToConsole.set(true)
     enableExperimentalRules.set(false)

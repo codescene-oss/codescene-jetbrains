@@ -81,22 +81,25 @@ fun toDeleteChange(input: DeleteChangeInput): FileChange.Delete = FileChange.Del
 fun planFileReviewUpdates(changes: List<FileChange>): List<FileReviewUpdate> =
     changes.map { change ->
         when (change) {
-            is FileChange.Rename ->
+            is FileChange.Rename -> {
                 FileReviewUpdate(
                     cancelPendingPath = change.affectedPath,
                     cacheUpdate = FileCacheUpdate.Rename(change.oldPath, change.newPath),
                 )
+            }
 
-            is FileChange.Move ->
+            is FileChange.Move -> {
                 FileReviewUpdate(
                     cancelPendingPath = change.affectedPath,
                     cacheUpdate = FileCacheUpdate.Move(change.oldPath, change.newPath),
                 )
+            }
 
-            is FileChange.Delete ->
+            is FileChange.Delete -> {
                 FileReviewUpdate(
                     cancelPendingPath = change.affectedPath,
                     cacheUpdate = FileCacheUpdate.Delete(change.path),
                 )
+            }
         }
     }

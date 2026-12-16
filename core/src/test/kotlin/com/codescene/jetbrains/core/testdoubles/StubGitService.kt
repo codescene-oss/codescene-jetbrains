@@ -10,15 +10,10 @@ class StubGitService(
     private val defaultRepoRoot: String? = null,
     private val defaultIgnored: Boolean = false,
 ) : IGitService {
-    override fun getRepoRelativePath(filePath: String): String? {
-        return repoRelativePathByPath[filePath] ?: defaultRepoRelativePath
-    }
+    override fun getRepoRelativePath(filePath: String): String? =
+        repoRelativePathByPath[filePath] ?: defaultRepoRelativePath
 
-    override fun getRepoRoot(filePath: String): String? {
-        return repoRootByPath[filePath] ?: defaultRepoRoot
-    }
+    override fun getRepoRoot(filePath: String): String? = repoRootByPath[filePath] ?: defaultRepoRoot
 
-    override fun isIgnored(filePath: String): Boolean {
-        return ignoredByPath[filePath] ?: defaultIgnored
-    }
+    override fun isIgnored(filePath: String): Boolean = ignoredByPath[filePath] ?: defaultIgnored
 }

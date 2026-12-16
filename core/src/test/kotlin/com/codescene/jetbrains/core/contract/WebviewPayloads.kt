@@ -11,12 +11,10 @@ import com.codescene.jetbrains.core.mapper.MonitorPathScope
 import com.codescene.jetbrains.core.mapper.buildMonitorAnalysis
 import com.codescene.jetbrains.core.mapper.toCodeSmellDocsData
 import com.codescene.jetbrains.core.models.message.LifecycleMessages
-import com.codescene.jetbrains.core.models.settings.CodeSceneGlobalSettings
 import com.codescene.jetbrains.core.models.view.DocsData
 import com.codescene.jetbrains.core.util.Constants
 import com.codescene.jetbrains.core.util.nameDocMap
 import com.codescene.jetbrains.core.util.resolveFeatureFlags
-import com.codescene.jetbrains.core.util.toAutoRefactorConfig
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.junit.Assert.assertEquals
@@ -39,8 +37,6 @@ internal object WebviewPayloads {
     fun homePayload(
         deltas: List<Delta>,
         activeJobs: List<String> = emptyList(),
-        settings: CodeSceneGlobalSettings = CodeSceneGlobalSettings(),
-        aceEnabled: Boolean = true,
     ): ObjectNode =
         payloadOf(
             monitorMapper.toMessage(
@@ -55,11 +51,27 @@ internal object WebviewPayloads {
                         candidatePaths = activeJobs,
                         scope = MonitorPathScope(repoRoots = listOf("src"), windows = false),
                     ),
-                functionToRefactorResolver = { _, _, _ -> null },
-                autoRefactorConfig = toAutoRefactorConfig(settings, aceEnabled),
                 featureFlags = resolveFeatureFlags(),
                 devmode = RuntimeFlags.isDevMode,
             ),
+        )
+
+    fun homeMessage(
+        deltas: List<Delta> = emptyList(),
+        repoRoots: List<String> = emptyList(),
+        featureFlags: List<String> = emptyList(),
+    ): String =
+        monitorMapper.toMessage(
+            deltaResults = deltas.mapIndexed { index, d -> "file$index.js" to DeltaCacheItem("head", "current", d) },
+            monitorAnalysis =
+                buildMonitorAnalysis(
+                    runningPaths = emptyList(),
+                    progress = ReviewProgressNotice(0, 0, emptyList()),
+                    candidatePaths = emptyList(),
+                    scope = MonitorPathScope(repoRoots, false),
+                ),
+            featureFlags = featureFlags,
+            devmode = false,
         )
 
     fun docsPayload(
