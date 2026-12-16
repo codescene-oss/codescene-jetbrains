@@ -20,6 +20,8 @@ class CodeSceneGlobalSettingsPersisted {
     var signInEnabled: Boolean = false
     var signInServerUrl: String = ""
     var signInNudgeDismissed: Boolean = false
+    var aiPromptPersonalInstructions: String = ""
+    var aiPromptSendToChat: String = "auto"
     var version: Int? = null
 }
 
@@ -36,6 +38,8 @@ fun CodeSceneGlobalSettingsPersisted.toCore(): CodeSceneGlobalSettings =
         signInEnabled = signInEnabled,
         signInServerUrl = signInServerUrl,
         signInNudgeDismissed = signInNudgeDismissed,
+        aiPromptPersonalInstructions = aiPromptPersonalInstructions,
+        aiPromptSendToChat = aiPromptSendToChat,
         version = version,
     )
 
@@ -52,5 +56,7 @@ fun CodeSceneGlobalSettings.toPersisted(): CodeSceneGlobalSettingsPersisted =
         persisted.signInEnabled = signInEnabled
         persisted.signInServerUrl = signInServerUrl
         persisted.signInNudgeDismissed = signInNudgeDismissed
+        persisted.aiPromptPersonalInstructions = aiPromptPersonalInstructions
+        persisted.aiPromptSendToChat = aiPromptSendToChat
         persisted.version = version
     }
