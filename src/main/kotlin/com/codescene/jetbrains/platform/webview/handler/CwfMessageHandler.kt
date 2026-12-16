@@ -1,5 +1,7 @@
 package com.codescene.jetbrains.platform.webview.handler
 
+import com.codescene.jetbrains.core.aiprompt.AiPromptAction
+import com.codescene.jetbrains.core.aiprompt.AiPromptPayload
 import com.codescene.jetbrains.core.auth.postMessageScript
 import com.codescene.jetbrains.core.handler.ICwfActionHandler
 import com.codescene.jetbrains.core.handler.isUrlAllowed
@@ -175,6 +177,13 @@ class CwfMessageHandler(
 
     override fun handleGoalWorkSessionStart(goalId: Long) {
         ObjectivesProjectService.getInstance(project).startWorkSession(goalId)
+    }
+
+    override fun handleAiPrompt(
+        action: AiPromptAction,
+        payload: AiPromptPayload,
+    ) {
+        Log.debug("AI prompt '${action.name}' for '${payload.target.kind}' is not wired yet", serviceName)
     }
 
     override fun handleUnsupportedMessage(messageType: String) {

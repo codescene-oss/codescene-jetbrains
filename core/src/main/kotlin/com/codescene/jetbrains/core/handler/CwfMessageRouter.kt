@@ -1,6 +1,9 @@
 package com.codescene.jetbrains.core.handler
 
+import com.codescene.jetbrains.core.aiprompt.AiPromptAction
+import com.codescene.jetbrains.core.aiprompt.AiPromptPayload
 import com.codescene.jetbrains.core.models.CwfMessage
+import com.codescene.jetbrains.core.models.message.AiPromptMessages
 import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.message.GoalWorkSessionStart
@@ -75,6 +78,14 @@ private fun routeSupportedCwfMessage(
             handler.handleGoalWorkSessionStart(start.goalId)
         }
 
+        AiPromptMessages.OPEN_AI_CHAT.value -> {
+            handler.handleAiPrompt(AiPromptAction.OPEN_CHAT, decodeAiPrompt(message, json) ?: return false)
+        }
+
+        AiPromptMessages.COPY_AI_PROMPT.value -> {
+            handler.handleAiPrompt(AiPromptAction.COPY, decodeAiPrompt(message, json) ?: return false)
+        }
+
         in unsupportedMessageTypes -> {
             handler.handleUnsupportedMessage(message.messageType)
         }
@@ -86,3 +97,8 @@ private fun routeSupportedCwfMessage(
 
     return true
 }
+
+private fun decodeAiPrompt(
+    message: CwfMessage,
+    json: Json,
+): AiPromptPayload? = message.payload?.let { json.decodeFromJsonElement(AiPromptPayload.serializer(), it) }

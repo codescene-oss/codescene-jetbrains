@@ -1,8 +1,14 @@
 package com.codescene.jetbrains.core.contract
 
+import com.codescene.jetbrains.core.aiprompt.AiPromptAction
+import com.codescene.jetbrains.core.aiprompt.AiPromptPayload
+import com.codescene.jetbrains.core.aiprompt.AiPromptTarget
+import com.codescene.jetbrains.core.aiprompt.PayloadSmell
+import com.codescene.jetbrains.core.aiprompt.SmellGuidance
 import com.codescene.jetbrains.core.handler.ICwfActionHandler
 import com.codescene.jetbrains.core.handler.routeCwfMessage
 import com.codescene.jetbrains.core.models.CwfMessage
+import com.codescene.jetbrains.core.models.message.AiPromptMessages
 import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.message.AuthMessages
 import com.codescene.jetbrains.core.models.message.EditorMessages
@@ -96,6 +102,7 @@ class ContractWebviewInboundTest {
                     PanelMessages.entries.map { it.value } +
                     AuthMessages.entries.map { it.value } +
                     ObjectivesMessages.entries.map { it.value } +
+                    AiPromptMessages.entries.map { it.value } +
                     UnsupportedMessages.entries.map { it.value }
 
             val undeclared = dispatched.toSet() - cwf.declaredMessageTypes().toSet()
@@ -230,6 +237,37 @@ class ContractWebviewInboundTest {
                 "goal-work-session-start" to
                     Sample("""{"goalId":1}""") { verify(exactly = 1) { it.handleGoalWorkSessionStart(1L) } },
                 "fix-goal" to unsupported("fix-goal", """{"goalId":1,"path":"src/file0.js"}"""),
+                "open-ai-chat" to
+                    Sample(
+                        """{"target":{"kind":"function","fileName":"src/file0.js",""" +
+                            """"fn":{"name":"fakeFunction","range":$RANGE}},""" +
+                            """"smells":[{"category":"Complex Method","details":"cc = 14","line":3,"guidance":"Extract."}]}""",
+                    ) {
+                        verify(exactly = 1) {
+                            it.handleAiPrompt(
+                                AiPromptAction.OPEN_CHAT,
+                                AiPromptPayload(
+                                    AiPromptTarget.Function("src/file0.js", fn = fakeFunction),
+                                    smells = listOf(PayloadSmell("Complex Method", "cc = 14", 3, "Extract.")),
+                                ),
+                            )
+                        }
+                    },
+                "copy-ai-prompt" to
+                    Sample(
+                        """{"target":{"kind":"goal","goalId":1,"path":"src/file0.js"},""" +
+                            """"smellGuidance":[{"category":"Complex Method","guidance":"Extract."}]}""",
+                    ) {
+                        verify(exactly = 1) {
+                            it.handleAiPrompt(
+                                AiPromptAction.COPY,
+                                AiPromptPayload(
+                                    AiPromptTarget.Goal(1, "src/file0.js"),
+                                    smellGuidance = listOf(SmellGuidance("Complex Method", "Extract.")),
+                                ),
+                            )
+                        }
+                    },
             )
     }
 }
