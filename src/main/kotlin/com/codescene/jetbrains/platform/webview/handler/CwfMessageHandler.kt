@@ -2,6 +2,8 @@ package com.codescene.jetbrains.platform.webview.handler
 
 import com.codescene.jetbrains.core.aiprompt.AiPromptAction
 import com.codescene.jetbrains.core.aiprompt.AiPromptPayload
+import com.codescene.jetbrains.core.aiprompt.AiPromptTarget
+import com.codescene.jetbrains.core.aiprompt.handleAiPromptMessage
 import com.codescene.jetbrains.core.auth.postMessageScript
 import com.codescene.jetbrains.core.handler.ICwfActionHandler
 import com.codescene.jetbrains.core.handler.isUrlAllowed
@@ -15,6 +17,7 @@ import com.codescene.jetbrains.core.models.View
 import com.codescene.jetbrains.core.models.message.AuthMessage
 import com.codescene.jetbrains.core.models.message.GotoFunctionLocation
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
+import com.codescene.jetbrains.platform.aiprompt.PlatformAiPromptDeps
 import com.codescene.jetbrains.platform.auth.ProjectAuthService
 import com.codescene.jetbrains.platform.di.CodeSceneApplicationServiceProvider
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
@@ -183,7 +186,15 @@ class CwfMessageHandler(
         action: AiPromptAction,
         payload: AiPromptPayload,
     ) {
-        Log.debug("AI prompt '${action.name}' for '${payload.target.kind}' is not wired yet", serviceName)
+        val fileName =
+            (payload.target as? AiPromptTarget.Function)?.fileName ?: (payload.target as? AiPromptTarget.File)?.fileName
+        if (fileName != null && !isCwfLocalFilePathAllowedForProject(project, fileName)) {
+            Log.warn("Rejected CWF AI prompt for path outside project roots", serviceName)
+            return
+        }
+        ApplicationManager.getApplication().executeOnPooledThread {
+            handleAiPromptMessage(action, payload, PlatformAiPromptDeps(project))
+        }
     }
 
     override fun handleUnsupportedMessage(messageType: String) {

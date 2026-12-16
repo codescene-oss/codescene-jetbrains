@@ -14,6 +14,7 @@ import com.codescene.jetbrains.platform.cli.CsIdeServerService
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.PlatformConstants.INFO_NOTIFICATION_GROUP
 import com.codescene.jetbrains.platform.webview.util.updateMonitor
+import com.fasterxml.jackson.databind.JsonNode
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
@@ -60,6 +61,8 @@ class ObjectivesProjectService internal constructor(
     }
 
     fun view(): CwfObjectives = core.view()
+
+    fun findSnapshotWithGoal(goalId: Long): JsonNode? = core.findSnapshotWithGoal(goalId)
 
     fun startWorkSession(goalId: Long) {
         executor.execute {
