@@ -28,6 +28,14 @@ class AiChatWindowTest {
     }
 
     @Test
+    fun `an unavailable AI Assistant falls back to Copilot`() {
+        assertEquals(
+            AiChatWindow("GitHub Copilot Chat", "GitHub Copilot Chat"),
+            pickAiChatWindow(listOf("AIAssistant", "GitHub Copilot Chat")) { it != "AIAssistant" },
+        )
+    }
+
+    @Test
     fun `no AI chat tool window gives none`() {
         assertNull(pickAiChatWindow(listOf("Project", "Terminal", "CodeScene")))
     }

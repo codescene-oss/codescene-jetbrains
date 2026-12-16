@@ -4,6 +4,7 @@ import com.codescene.data.review.Review
 import com.codescene.jetbrains.core.aiprompt.AiPromptDeps
 import com.codescene.jetbrains.core.aiprompt.SendToChat
 import com.codescene.jetbrains.core.aiprompt.pickAiChatWindow
+import com.codescene.jetbrains.core.aiprompt.promptPath
 import com.codescene.jetbrains.platform.di.CodeSceneProjectServiceProvider
 import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.util.Log
@@ -15,7 +16,6 @@ import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.wm.ToolWindowManager
 import java.awt.datatransfer.StringSelection
 import java.io.File
@@ -31,11 +31,8 @@ class PlatformAiPromptDeps(
     override fun goalSnapshot(goalId: Long): JsonNode? =
         ObjectivesProjectService.getInstance(project).findSnapshotWithGoal(goalId)
 
-    override fun relativePath(fsPath: String): String {
-        val root = contentRoot(fsPath) ?: return fsPath
-        val file = LocalFileSystem.getInstance().findFileByPath(fsPath) ?: return fsPath
-        return VfsUtilCore.getRelativePath(file, root, '/') ?: fsPath
-    }
+    override fun relativePath(fsPath: String): String =
+        promptPath(fsPath, listOf(services.gitService.getRepoRoot(fsPath), project.basePath, contentRoot(fsPath)?.path))
 
     override fun repoInstructions(fsPath: String): Pair<String, String>? {
         val root = services.gitService.getRepoRoot(fsPath) ?: contentRoot(fsPath)?.path ?: return null
@@ -58,9 +55,10 @@ class PlatformAiPromptDeps(
         ApplicationManager.getApplication().invokeAndWait {
             if (project.isDisposed) return@invokeAndWait
             val manager = ToolWindowManager.getInstance(project)
-            val chat = pickAiChatWindow(manager.toolWindowIds.toList()) ?: return@invokeAndWait
-            val toolWindow = manager.getToolWindow(chat.id)?.takeIf { it.isAvailable } ?: return@invokeAndWait
-            toolWindow.activate(null)
+            val chat =
+                pickAiChatWindow(manager.toolWindowIds.toList()) { manager.getToolWindow(it)?.isAvailable == true }
+                    ?: return@invokeAndWait
+            manager.getToolWindow(chat.id)?.activate(null) ?: return@invokeAndWait
             opened = chat.name
         }
         return opened

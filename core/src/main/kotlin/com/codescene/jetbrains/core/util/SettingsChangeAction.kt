@@ -7,6 +7,8 @@ sealed class SettingsChangeAction {
     object RefreshCodeVision : SettingsChangeAction()
 
     object StartTelemetrySession : SettingsChangeAction()
+
+    object RefreshWebviews : SettingsChangeAction()
 }
 
 fun resolveSettingsChangeActions(
@@ -17,6 +19,10 @@ fun resolveSettingsChangeActions(
 
     if (oldState.enableCodeLenses != newState.enableCodeLenses) {
         actions.add(SettingsChangeAction.RefreshCodeVision)
+    }
+
+    if (oldState.authTokenConfigured != newState.authTokenConfigured) {
+        actions.add(SettingsChangeAction.RefreshWebviews)
     }
 
     if (!telemetryAllowed(oldState) && telemetryAllowed(newState)) {

@@ -16,9 +16,12 @@ private val KNOWN_CHATS =
         KnownChat("GitHub Copilot Chat", "copilot"),
     )
 
-fun pickAiChatWindow(toolWindowIds: List<String>): AiChatWindow? =
+fun pickAiChatWindow(
+    toolWindowIds: List<String>,
+    isAvailable: (String) -> Boolean = { true },
+): AiChatWindow? =
     KNOWN_CHATS.firstNotNullOfOrNull { chat ->
-        toolWindowIds.firstOrNull { chat.key in normalize(it) }?.let { AiChatWindow(it, chat.name) }
+        toolWindowIds.firstOrNull { chat.key in normalize(it) && isAvailable(it) }?.let { AiChatWindow(it, chat.name) }
     }
 
 private fun normalize(id: String): String = id.lowercase().replace(Regex("[^a-z0-9]"), "")
