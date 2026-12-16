@@ -20,4 +20,8 @@ object TelemetryEvents {
     const val AUTH_SIGN_OUT = "auth-sign-out"
     const val AUTH_PAT_SET = "auth-pat-set"
     const val AUTH_PAT_REMOVED = "auth-pat-removed"
+
+    const val AI_PROMPT_SENT_TO_CHAT = "ai-prompt-sent-to-chat"
+    const val AI_PROMPT_COPIED = "ai-prompt-copied"
+    const val AI_PROMPT_FAILED = "ai-prompt-failed"
 }

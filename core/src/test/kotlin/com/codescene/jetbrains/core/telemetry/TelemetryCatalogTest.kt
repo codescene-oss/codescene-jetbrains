@@ -1,5 +1,10 @@
 package com.codescene.jetbrains.core.telemetry
 
+import com.codescene.jetbrains.core.aiprompt.AiPromptStats
+import com.codescene.jetbrains.core.aiprompt.CopyReason
+import com.codescene.jetbrains.core.aiprompt.copiedData
+import com.codescene.jetbrains.core.aiprompt.failedData
+import com.codescene.jetbrains.core.aiprompt.sentToChatData
 import com.codescene.jetbrains.core.auth.reauthorizeFailed
 import com.codescene.jetbrains.core.auth.signInFailed
 import com.codescene.jetbrains.core.auth.signInOutcome
@@ -65,7 +70,12 @@ class TelemetryCatalogTest {
                 TelemetryEvents.AUTH_PAT_SET,
                 TelemetryEvents.AUTH_PAT_REMOVED,
             ).map { it to emptyMap<String, Any>() }
-        return authEvents + cwfEvents + docsEvents + visibilityEvents + withoutProperties
+        val stats = AiPromptStats("function", 2, hasRepoInstructions = true, hasPersonalInstructions = false)
+        val aiPromptEvents =
+            listOf(TelemetryEvents.AI_PROMPT_SENT_TO_CHAT to sentToChatData(stats)) +
+                CopyReason.entries.map { TelemetryEvents.AI_PROMPT_COPIED to copiedData(stats, it) } +
+                listOf(TelemetryEvents.AI_PROMPT_FAILED to failedData("goal", "goal-not-found"))
+        return authEvents + cwfEvents + docsEvents + visibilityEvents + withoutProperties + aiPromptEvents
     }
 
     private fun ownProperties(

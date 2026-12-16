@@ -81,6 +81,13 @@ class TelemetryWireNameTest {
                     "code-health-monitor-visibility",
                     "ide-jetbrains-code-health-monitor-visibility",
                 ),
+                Rename(
+                    "jetbrains/ai-prompt/sent-to-chat",
+                    "ai-prompt-sent-to-chat",
+                    "ide-jetbrains-ai-prompt-sent-to-chat",
+                ),
+                Rename("jetbrains/ai-prompt/copied", "ai-prompt-copied", "ide-jetbrains-ai-prompt-copied"),
+                Rename("jetbrains/ai-prompt/failed", "ai-prompt-failed", "ide-jetbrains-ai-prompt-failed"),
             )
     }
 
