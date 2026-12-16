@@ -34,7 +34,8 @@ private fun withFlags(
     wanted: List<String>,
 ): JsonArray {
     val flags = (existing as? JsonArray)?.toMutableList() ?: mutableListOf()
-    wanted.filterNot { flag -> flags.any { it is JsonPrimitive && it.content == flag } }
+    wanted
+        .filterNot { flag -> flags.any { it is JsonPrimitive && it.content == flag } }
         .forEach { flags.add(JsonPrimitive(it)) }
     return JsonArray(flags)
 }

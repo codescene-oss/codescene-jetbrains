@@ -42,7 +42,8 @@ import org.cef.handler.CefMessageRouterHandlerAdapter
 @Service(Service.Level.PROJECT)
 class CwfMessageHandler(
     private val project: Project,
-) : CefMessageRouterHandlerAdapter(), ICwfActionHandler {
+) : CefMessageRouterHandlerAdapter(),
+    ICwfActionHandler {
     private val serviceName = this::class::simpleName.toString()
     private val services by lazy { CodeSceneProjectServiceProvider.getInstance(project) }
     private val appServices by lazy { CodeSceneApplicationServiceProvider.getInstance() }
@@ -140,6 +141,7 @@ class CwfMessageHandler(
                 updateMonitor(project)
                 markCwfInitializedForUiTests(project, View.HOME)
             }
+
             View.DOCS.value -> {
                 lifecycle.setInitialized(View.DOCS, true)
                 val stalePending = lifecycle.takePendingDocs()
@@ -150,7 +152,10 @@ class CwfMessageHandler(
                 }
                 markCwfInitializedForUiTests(project, View.DOCS)
             }
-            else -> Unit
+
+            else -> {
+                Unit
+            }
         }
     }
 

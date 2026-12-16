@@ -48,8 +48,8 @@ class StyleHelper {
      * Note:
      * - The set of available theme keys is documented in:
      * [JDK.themeMetadata.json](https://github.com/JetBrains/intellij-community/blob/3e25b084a86c126b02041b11f1757e83edef5f19/platform/platform-resources/src/themes/metadata/JDK.themeMetadata.json).     */
-    fun generateCssVariablesFromTheme(): String {
-        return try {
+    fun generateCssVariablesFromTheme(): String =
+        try {
             val scheme = EditorColorsManager.getInstance().globalScheme
 
             val editorFontSize = scheme.editorFontSize
@@ -101,7 +101,6 @@ class StyleHelper {
         } catch (e: Exception) {
             ""
         }
-    }
 
     private fun getScrollbarHex(): String = parseScrollbarHex(JBCefScrollbarsHelper.buildScrollbarsStyle())
 }

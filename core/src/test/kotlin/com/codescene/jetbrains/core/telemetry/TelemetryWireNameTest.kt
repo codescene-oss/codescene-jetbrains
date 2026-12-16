@@ -26,7 +26,11 @@ class TelemetryWireNameTest {
 
         private fun wire(name: String): Any = wireNameFn.invoke(TELEMETRY_EDITOR_TYPE, name)
 
-        private data class Rename(val old: String, val catalog: String, val stored: String)
+        private data class Rename(
+            val old: String,
+            val catalog: String,
+            val stored: String,
+        )
 
         private val renames =
             listOf(

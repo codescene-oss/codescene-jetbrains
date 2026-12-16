@@ -3,7 +3,9 @@ package com.codescene.jetbrains.core.models.message
 sealed class AuthMessage {
     abstract val messageType: String
 
-    data class OpenAuth(val screen: String?) : AuthMessage() {
+    data class OpenAuth(
+        val screen: String?,
+    ) : AuthMessage() {
         override val messageType: String = AuthMessages.OPEN_AUTH.value
     }
 
@@ -35,15 +37,21 @@ sealed class AuthMessage {
         override val messageType: String = AuthMessages.AUTH_RETRY.value
     }
 
-    data class SelectAccount(val accountId: String) : AuthMessage() {
+    data class SelectAccount(
+        val accountId: String,
+    ) : AuthMessage() {
         override val messageType: String = AuthMessages.AUTH_SELECT_ACCOUNT.value
     }
 
-    data class LinkProject(val projectId: String?) : AuthMessage() {
+    data class LinkProject(
+        val projectId: String?,
+    ) : AuthMessage() {
         override val messageType: String = AuthMessages.AUTH_LINK_PROJECT.value
     }
 
-    data class SetAccessToken(val token: String) : AuthMessage() {
+    data class SetAccessToken(
+        val token: String,
+    ) : AuthMessage() {
         override val messageType: String = AuthMessages.AUTH_SET_ACCESS_TOKEN.value
     }
 

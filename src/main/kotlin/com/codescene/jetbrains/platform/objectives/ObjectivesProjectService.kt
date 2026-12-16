@@ -89,7 +89,8 @@ private fun showWorkSessionNotice(
     notice: WorkSessionNotice,
 ) {
     val notification =
-        NotificationGroupManager.getInstance()
+        NotificationGroupManager
+            .getInstance()
             .getNotificationGroup(INFO_NOTIFICATION_GROUP)
             .createNotification(CODESCENE, notice.message, NotificationType.WARNING)
     notice.action?.let { action ->

@@ -92,7 +92,12 @@ class WorkspaceReviewPipeline(
     }
 
     fun activePaths(): Set<String> =
-        synchronized(lock) { states.values.filter { it.inFlight }.map { it.current.absolutePath }.toSet() }
+        synchronized(lock) {
+            states.values
+                .filter { it.inFlight }
+                .map { it.current.absolutePath }
+                .toSet()
+        }
 
     fun onNotification(
         method: String,

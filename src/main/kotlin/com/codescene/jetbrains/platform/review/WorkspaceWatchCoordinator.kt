@@ -130,6 +130,7 @@ class WorkspaceWatchCoordinator(
                 Log.info("cs-ide inventory for ${inventory.repoRoot}: ${inventory.files.size} files (push)")
                 executeEffects(watch.inventoryPushed(inventory))
             }
+
             "cs-ide/reviewProgress" -> {
                 if (WorkspaceReviewNotices.reviewProgress(params)?.count == 0) {
                     executeEffects(watch.progressIdle())
@@ -155,7 +156,9 @@ class WorkspaceWatchCoordinator(
                 val repos = GitRepositoryManager.getInstance(project).repositories
                 val repositoryRoots = repos.map { it.root.path }
                 val mappingRoots =
-                    ProjectLevelVcsManager.getInstance(project).allVcsRoots
+                    ProjectLevelVcsManager
+                        .getInstance(project)
+                        .allVcsRoots
                         .mapNotNull { vcsRoot ->
                             if (vcsRoot.vcs?.name == GitVcs.NAME) vcsRoot.path.path else null
                         }
@@ -204,21 +207,33 @@ class WorkspaceWatchCoordinator(
     private fun executeEffects(effects: List<WatchEffect>) {
         for (effect in effects) {
             when (effect) {
-                is WatchEffect.FetchInventory -> fetchInventory(effect)
-                is WatchEffect.ScheduleConfirm ->
+                is WatchEffect.FetchInventory -> {
+                    fetchInventory(effect)
+                }
+
+                is WatchEffect.ScheduleConfirm -> {
                     scope.launch {
                         delay(effect.delayMs)
                         enqueue(WatchEvent.ConfirmDue(effect.repoRoot, effect.token))
                     }
-                is WatchEffect.ReportLost -> CsIdeWatchService.getInstance().reportLost(effect.repoRoot)
-                is WatchEffect.SyncMonitor ->
+                }
+
+                is WatchEffect.ReportLost -> {
+                    CsIdeWatchService.getInstance().reportLost(effect.repoRoot)
+                }
+
+                is WatchEffect.SyncMonitor -> {
                     sync.sync(
                         effect.repoRoot,
                         effect.absolutePaths,
                         unsavedDocumentPaths(),
                         effect.excludedRoots,
                     )
-                is WatchEffect.Reseed -> reseed(effect.repoRoot)
+                }
+
+                is WatchEffect.Reseed -> {
+                    reseed(effect.repoRoot)
+                }
             }
         }
     }
@@ -262,14 +277,29 @@ class WorkspaceWatchCoordinator(
     sealed interface WatchEvent {
         data object RootsChanged : WatchEvent
 
-        data class HeadChanged(val repoRoot: String, val branch: String?, val revision: String?) : WatchEvent
+        data class HeadChanged(
+            val repoRoot: String,
+            val branch: String?,
+            val revision: String?,
+        ) : WatchEvent
 
-        data class WatchSent(val repoRoot: String) : WatchEvent
+        data class WatchSent(
+            val repoRoot: String,
+        ) : WatchEvent
 
-        data class ConfirmDue(val repoRoot: String, val token: Long) : WatchEvent
+        data class ConfirmDue(
+            val repoRoot: String,
+            val token: Long,
+        ) : WatchEvent
 
-        data class InventoryFetched(val inventory: WatchInventory, val generation: Long) : WatchEvent
+        data class InventoryFetched(
+            val inventory: WatchInventory,
+            val generation: Long,
+        ) : WatchEvent
 
-        data class InventoryFetchFailed(val repoRoot: String, val notWatched: Boolean) : WatchEvent
+        data class InventoryFetchFailed(
+            val repoRoot: String,
+            val notWatched: Boolean,
+        ) : WatchEvent
     }
 }

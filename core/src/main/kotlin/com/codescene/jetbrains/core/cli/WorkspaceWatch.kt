@@ -158,10 +158,12 @@ class WorkspaceWatch(
     ): WatchEffect.SyncMonitor = WatchEffect.SyncMonitor(repoRoot, absolutePaths, nestedWatchedRoots(repoRoot))
 
     private fun nestedWatchedRoots(repoRoot: String): Set<String> =
-        roots.values.map { it.localRoot }.filter { other ->
-            val relative = WorkspacePaths.relativeTo(repoRoot, other, windows)
-            relative != null && relative != "."
-        }.toSet()
+        roots.values
+            .map { it.localRoot }
+            .filter { other ->
+                val relative = WorkspacePaths.relativeTo(repoRoot, other, windows)
+                relative != null && relative != "."
+            }.toSet()
 
     private fun absolutePaths(state: RootState): Set<String> {
         val base = state.localRoot.trimEnd('/', '\\')

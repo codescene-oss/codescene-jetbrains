@@ -21,9 +21,10 @@ class TelemetryEventInventoryTest {
     fun `no main source logs a telemetry event by string literal`() =
         assertEquals(
             emptyList<String>(),
-            mainKotlinSources().filter {
-                Regex("""logUsage\(\s*"""").containsMatchIn(it.readText())
-            }.map { it.name },
+            mainKotlinSources()
+                .filter {
+                    Regex("""logUsage\(\s*"""").containsMatchIn(it.readText())
+                }.map { it.name },
         )
 
     @Test

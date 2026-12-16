@@ -31,8 +31,20 @@ class ProjectAuthStateSignInFlowTest {
 
     private fun twoAccounts(): JsonNode =
         RpcJson.mapper.createArrayNode().apply {
-            add(RpcJson.objectNode().put("id", "42").put("name", "A").put("signed-in-locally", true))
-            add(RpcJson.objectNode().put("id", "43").put("name", "B").put("signed-in-locally", true))
+            add(
+                RpcJson
+                    .objectNode()
+                    .put("id", "42")
+                    .put("name", "A")
+                    .put("signed-in-locally", true),
+            )
+            add(
+                RpcJson
+                    .objectNode()
+                    .put("id", "43")
+                    .put("name", "B")
+                    .put("signed-in-locally", true),
+            )
         }
 
     private fun signedOutClient(accounts: JsonNode): AuthClient {

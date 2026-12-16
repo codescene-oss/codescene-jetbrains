@@ -46,10 +46,11 @@ class CsIdeLiveContractTest {
         val context = TelemetryContext("jetbrains", "2024.3", "0.7.0", "intellij_idea", "session-1", true, false)
 
         val response =
-            server.request(
-                TelemetryContextSync.METHOD,
-                telemetryContextParams(context),
-            ).get(30, TimeUnit.SECONDS)
+            server
+                .request(
+                    TelemetryContextSync.METHOD,
+                    telemetryContextParams(context),
+                ).get(30, TimeUnit.SECONDS)
 
         ContractBundle.default.assertValidEntity("telemetry-context-response", response)
         assertTrue(response.get("accepted").asBoolean())

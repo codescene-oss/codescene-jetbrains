@@ -26,6 +26,7 @@ fun encodeInitialContext(
             val cwfData = buildCwfData(typed, view, pro, devmode)
             json.encodeToString(CwfData.serializer(HomeData.serializer()), cwfData)
         }
+
         View.DOCS -> {
             val typed = data as? DocsData ?: return "{}"
             val cwfData = buildCwfData(typed, view, pro, devmode)

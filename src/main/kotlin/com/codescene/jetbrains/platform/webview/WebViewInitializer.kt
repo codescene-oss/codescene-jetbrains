@@ -23,7 +23,8 @@ import kotlinx.serialization.builtins.serializer
 @Service(Service.Level.PROJECT)
 class WebViewInitializer(
     private val project: Project,
-) : LafManagerListener, Disposable {
+) : LafManagerListener,
+    Disposable {
     private val browsers = mutableMapOf<View, JBCefBrowser>()
 
     companion object {
@@ -31,7 +32,11 @@ class WebViewInitializer(
     }
 
     init {
-        ApplicationManager.getApplication().messageBus.connect(this).subscribe(LafManagerListener.TOPIC, this)
+        ApplicationManager
+            .getApplication()
+            .messageBus
+            .connect(this)
+            .subscribe(LafManagerListener.TOPIC, this)
     }
 
     override fun dispose() = Unit
@@ -170,5 +175,9 @@ class WebViewInitializer(
         """.trimIndent()
 
     private fun getFileContent(resource: String) =
-        this@WebViewInitializer.javaClass.classLoader.getResourceAsStream(resource)?.bufferedReader()?.readText() ?: ""
+        this@WebViewInitializer
+            .javaClass.classLoader
+            .getResourceAsStream(resource)
+            ?.bufferedReader()
+            ?.readText() ?: ""
 }

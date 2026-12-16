@@ -88,7 +88,9 @@ class AuthActionDefaultsTest {
         every { showNotification(capture(params), any()) } just runs
 
         SignInNudge().onSnapshot(project, activeSnapshot(signedOut))
-        params.captured.actions.first().second(mockk(relaxed = true), mockk<Notification>(relaxed = true))
+        params.captured.actions
+            .first()
+            .second(mockk(relaxed = true), mockk<Notification>(relaxed = true))
 
         assertEquals(SIGN_IN_NUDGE, params.captured.message)
         verify { projectService.handle(AuthMessage.OpenAuth(null)) }

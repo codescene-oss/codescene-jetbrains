@@ -58,7 +58,9 @@ abstract class AuthAction internal constructor(
     )
 }
 
-class SignInAction internal constructor(deps: AuthActionDeps) : AuthAction(deps) {
+class SignInAction internal constructor(
+    deps: AuthActionDeps,
+) : AuthAction(deps) {
     constructor() : this(AuthActionDeps())
 
     override fun isVisible(state: AppAuthState): Boolean = isSignInActionVisible(state.active)
@@ -69,7 +71,9 @@ class SignInAction internal constructor(deps: AuthActionDeps) : AuthAction(deps)
     ) = runSignIn(project, deps)
 }
 
-class SignOutAction internal constructor(deps: AuthActionDeps) : AuthAction(deps) {
+class SignOutAction internal constructor(
+    deps: AuthActionDeps,
+) : AuthAction(deps) {
     constructor() : this(AuthActionDeps())
 
     override fun isVisible(state: AppAuthState): Boolean = isSignInActionVisible(state.active)
@@ -85,7 +89,9 @@ class SignOutAction internal constructor(deps: AuthActionDeps) : AuthAction(deps
     }
 }
 
-class OpenAccountAction internal constructor(deps: AuthActionDeps) : AuthAction(deps) {
+class OpenAccountAction internal constructor(
+    deps: AuthActionDeps,
+) : AuthAction(deps) {
     constructor() : this(AuthActionDeps())
 
     override fun isVisible(state: AppAuthState): Boolean = isSignInActionVisible(state.active)
@@ -102,7 +108,9 @@ class OpenAccountAction internal constructor(deps: AuthActionDeps) : AuthAction(
     }
 }
 
-class ReauthorizeAction internal constructor(deps: AuthActionDeps) : AuthAction(deps) {
+class ReauthorizeAction internal constructor(
+    deps: AuthActionDeps,
+) : AuthAction(deps) {
     constructor() : this(AuthActionDeps())
 
     override fun isVisible(state: AppAuthState): Boolean = isReauthorizeVisible(state.active, state.status)

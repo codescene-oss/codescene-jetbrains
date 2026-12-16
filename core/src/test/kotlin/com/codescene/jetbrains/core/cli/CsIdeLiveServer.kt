@@ -71,7 +71,9 @@ object CsIdeLiveServer {
             WorkspacePaths.sameRoot(repoRoot, it.repoRoot, windows())
         }
 
-    private class NoticeAcceptTracker<T : Any>(private val predicate: (T) -> Boolean) {
+    private class NoticeAcceptTracker<T : Any>(
+        private val predicate: (T) -> Boolean,
+    ) {
         var lastRejected: T? = null
 
         fun accept(candidate: T): Boolean {

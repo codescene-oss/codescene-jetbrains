@@ -62,9 +62,10 @@ class CsIdeLaunchTest {
         val home = Files.createTempDirectory("cs-ide-launch").also { it.toFile().deleteOnExit() }
         try {
             val ex =
-                kotlin.runCatching {
-                    CsIdeLaunch.javaExecutable(home, "Linux")
-                }.exceptionOrNull()
+                kotlin
+                    .runCatching {
+                        CsIdeLaunch.javaExecutable(home, "Linux")
+                    }.exceptionOrNull()
             assertTrue(ex is IllegalStateException)
             assertTrue(ex!!.message!!.contains(home.resolve("bin").resolve("java").toString()))
         } finally {
@@ -216,7 +217,11 @@ class CsIdeLaunchTest {
         val jar = CsIdeLaunch.extensionApiJar()
         assertTrue(jar.toString().endsWith(".jar", ignoreCase = true))
         assertTrue(Files.isRegularFile(jar))
-        val fromApi = Path.of(ExtensionAPI::class.java.protectionDomain.codeSource.location.toURI())
+        val fromApi =
+            Path.of(
+                ExtensionAPI::class.java.protectionDomain.codeSource.location
+                    .toURI(),
+            )
         assertEquals(fromApi.toAbsolutePath().normalize(), jar.toAbsolutePath().normalize())
     }
 

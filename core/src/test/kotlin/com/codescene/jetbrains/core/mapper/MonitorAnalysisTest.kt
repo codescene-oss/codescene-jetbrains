@@ -18,7 +18,10 @@ class MonitorAnalysisTest {
     private fun jobSummary(jobs: List<com.codescene.jetbrains.core.models.shared.AnalysisJob>) =
         jobs.map { JobSummary(it.file.fileName, it.state) }
 
-    private data class JobSummary(val fileName: String, val state: String)
+    private data class JobSummary(
+        val fileName: String,
+        val state: String,
+    )
 
     @Test
     fun `monitorJobCounts zero when nothing is running or queued`() {

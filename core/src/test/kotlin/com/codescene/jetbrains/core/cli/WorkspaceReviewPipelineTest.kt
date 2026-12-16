@@ -86,7 +86,10 @@ class WorkspaceReviewPipelineTest {
     ): JsonNode = params(id, path, "/repo").put("message", "boom").apply { if (id == null) putNull("id") }
 
     private fun reviewProgress(count: Int): JsonNode =
-        RpcJson.mapper.createObjectNode().put("count", count).put("done", 0)
+        RpcJson.mapper
+            .createObjectNode()
+            .put("count", count)
+            .put("done", 0)
 
     private fun WorkspaceReviewPipeline.notify(
         method: String,

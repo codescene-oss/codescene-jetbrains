@@ -26,7 +26,15 @@ class RpcJsonTest {
 
         val result = RpcJson.toKebabNode(node)
 
-        assertEquals(1, result.path("outer-key").path(0).path("inner-key").path("deep-key").asInt())
+        assertEquals(
+            1,
+            result
+                .path("outer-key")
+                .path(0)
+                .path("inner-key")
+                .path("deep-key")
+                .asInt(),
+        )
     }
 
     @Test
@@ -52,7 +60,12 @@ class RpcJsonTest {
         assertEquals(8.5, review.score.get(), 0.0)
         assertEquals("raw-b64", review.rawScore)
         assertEquals("Lines of Code", review.fileLevelCodeSmells.single().category)
-        assertEquals(1, review.fileLevelCodeSmells.single().highlightRange.startLine)
+        assertEquals(
+            1,
+            review.fileLevelCodeSmells
+                .single()
+                .highlightRange.startLine,
+        )
     }
 
     @Test

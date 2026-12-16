@@ -141,8 +141,18 @@ class ContractInboundTest {
         val mapped = mappedDelta(delta(fixture("delta", "minimal")))
 
         assertNull(mapped.fileLevelFindings.single().line)
-        assertNull(mapped.functionLevelFindings.single().function.range)
-        assertNull(mapped.functionLevelFindings.single().changeDetails.single().line)
+        assertNull(
+            mapped.functionLevelFindings
+                .single()
+                .function.range,
+        )
+        assertNull(
+            mapped.functionLevelFindings
+                .single()
+                .changeDetails
+                .single()
+                .line,
+        )
     }
 
     @Test
@@ -207,10 +217,11 @@ class ContractInboundTest {
     fun `kotlinx Fn keeps the function of the wire fixtures and tolerates absent optional fields`() {
         listOf("minimal", "full").forEach { variant ->
             val function =
-                bundle.wireFixture(
-                    "delta-review-notification",
-                    variant,
-                ).at("/result/functionLevelFindings/0/function")
+                bundle
+                    .wireFixture(
+                        "delta-review-notification",
+                        variant,
+                    ).at("/result/functionLevelFindings/0/function")
 
             val decoded = decoder.decodeFromString(Fn.serializer(), function.toString())
 

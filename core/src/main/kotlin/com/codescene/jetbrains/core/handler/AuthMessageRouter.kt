@@ -17,22 +17,65 @@ fun decodeAuthMessage(
             ?: return null
 
     return when (authType) {
-        AuthMessages.OPEN_AUTH -> AuthMessage.OpenAuth(payloadText(message, "screen"))
-        AuthMessages.AUTH_SELECT_ACCOUNT -> payloadText(message, "accountId")?.let(AuthMessage::SelectAccount)
-        AuthMessages.AUTH_LINK_PROJECT ->
+        AuthMessages.OPEN_AUTH -> {
+            AuthMessage.OpenAuth(payloadText(message, "screen"))
+        }
+
+        AuthMessages.AUTH_SELECT_ACCOUNT -> {
+            payloadText(message, "accountId")?.let(AuthMessage::SelectAccount)
+        }
+
+        AuthMessages.AUTH_LINK_PROJECT -> {
             (message.payload as? JsonObject)?.let { AuthMessage.LinkProject(text(it, "projectId")) }
-        AuthMessages.AUTH_SET_ACCESS_TOKEN -> payloadText(message, "token")?.let(AuthMessage::SetAccessToken)
-        AuthMessages.AUTH_CLOSE -> AuthMessage.AuthClose
-        AuthMessages.AUTH_SKIP_PROJECT -> AuthMessage.AuthSkipProject
-        AuthMessages.HIDE_SIGN_IN_BANNER -> AuthMessage.HideSignInBanner
-        AuthMessages.AUTH_SIGN_IN -> AuthMessage.AuthSignIn
-        AuthMessages.AUTH_OPEN_BROWSER_AGAIN -> AuthMessage.AuthOpenBrowserAgain
-        AuthMessages.AUTH_SIGN_OUT -> AuthMessage.AuthSignOut
-        AuthMessages.AUTH_RETRY -> AuthMessage.AuthRetry
-        AuthMessages.AUTH_REMOVE_ACCESS_TOKEN -> AuthMessage.AuthRemoveAccessToken
-        AuthMessages.AUTH_OPEN_SERVER_SETTING -> AuthMessage.AuthOpenServerSetting
-        AuthMessages.AUTH_OPEN_PAT_PAGE -> AuthMessage.AuthOpenPatPage
-        AuthMessages.AUTH_REAUTHORIZE -> AuthMessage.AuthReauthorize
+        }
+
+        AuthMessages.AUTH_SET_ACCESS_TOKEN -> {
+            payloadText(message, "token")?.let(AuthMessage::SetAccessToken)
+        }
+
+        AuthMessages.AUTH_CLOSE -> {
+            AuthMessage.AuthClose
+        }
+
+        AuthMessages.AUTH_SKIP_PROJECT -> {
+            AuthMessage.AuthSkipProject
+        }
+
+        AuthMessages.HIDE_SIGN_IN_BANNER -> {
+            AuthMessage.HideSignInBanner
+        }
+
+        AuthMessages.AUTH_SIGN_IN -> {
+            AuthMessage.AuthSignIn
+        }
+
+        AuthMessages.AUTH_OPEN_BROWSER_AGAIN -> {
+            AuthMessage.AuthOpenBrowserAgain
+        }
+
+        AuthMessages.AUTH_SIGN_OUT -> {
+            AuthMessage.AuthSignOut
+        }
+
+        AuthMessages.AUTH_RETRY -> {
+            AuthMessage.AuthRetry
+        }
+
+        AuthMessages.AUTH_REMOVE_ACCESS_TOKEN -> {
+            AuthMessage.AuthRemoveAccessToken
+        }
+
+        AuthMessages.AUTH_OPEN_SERVER_SETTING -> {
+            AuthMessage.AuthOpenServerSetting
+        }
+
+        AuthMessages.AUTH_OPEN_PAT_PAGE -> {
+            AuthMessage.AuthOpenPatPage
+        }
+
+        AuthMessages.AUTH_REAUTHORIZE -> {
+            AuthMessage.AuthReauthorize
+        }
     }
 }
 

@@ -24,7 +24,12 @@ class WorkspaceReviewClientTest {
     fun `disk file without id or content carries only rel-path`() {
         client.reviewFiles("/repo", listOf(ReviewFileWire("src/Disk.kt")))
 
-        val file = sent.single().second.path("files").single()
+        val file =
+            sent
+                .single()
+                .second
+                .path("files")
+                .single()
         assertEquals(listOf("rel-path"), file.fieldNames().asSequence().toList())
         assertEquals("src/Disk.kt", file.path("rel-path").asText())
     }

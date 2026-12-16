@@ -65,8 +65,21 @@ class TelemetryContextSyncTest {
         sync.onStart(transport)
 
         assertEquals(listOf(TelemetryContextSync.METHOD), sent.map { it.first })
-        assertTrue(sent.single().second.get("telemetry-enabled").asBoolean())
-        assertEquals("session-1", sent.single().second.get("session-id").asText())
+        assertTrue(
+            sent
+                .single()
+                .second
+                .get("telemetry-enabled")
+                .asBoolean(),
+        )
+        assertEquals(
+            "session-1",
+            sent
+                .single()
+                .second
+                .get("session-id")
+                .asText(),
+        )
     }
 
     @Test

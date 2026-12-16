@@ -35,8 +35,7 @@ class CodeHealthMonitorMapperPathTest {
                     monitorAnalysis = idleAnalysis,
                     featureFlags = defaultFeatureFlags,
                     devmode = false,
-                )
-                .data!!
+                ).data!!
                 .fileDeltaData[0]
 
         assertEquals("C:\\repo\\src\\File.kt", fileDelta.file.fileName)
@@ -52,8 +51,7 @@ class CodeHealthMonitorMapperPathTest {
                     monitorAnalysis = idleAnalysis,
                     featureFlags = defaultFeatureFlags,
                     devmode = false,
-                )
-                .data!!
+                ).data!!
                 .fileDeltaData[0]
 
         assertEquals("/repo/src/File.kt", fileDelta.file.fileName)

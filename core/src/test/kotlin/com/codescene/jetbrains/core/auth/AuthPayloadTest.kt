@@ -262,17 +262,36 @@ class AuthPayloadTest {
         node: com.fasterxml.jackson.databind.JsonNode,
     ): kotlinx.serialization.json.JsonElement =
         when {
-            node.isNull -> kotlinx.serialization.json.JsonNull
-            node.isBoolean -> kotlinx.serialization.json.JsonPrimitive(node.asBoolean())
-            node.isTextual -> kotlinx.serialization.json.JsonPrimitive(node.asText())
-            node.isInt -> kotlinx.serialization.json.JsonPrimitive(node.asInt())
-            node.isLong -> kotlinx.serialization.json.JsonPrimitive(node.asLong())
-            node.isDouble -> kotlinx.serialization.json.JsonPrimitive(node.asDouble())
+            node.isNull -> {
+                kotlinx.serialization.json.JsonNull
+            }
+
+            node.isBoolean -> {
+                kotlinx.serialization.json.JsonPrimitive(node.asBoolean())
+            }
+
+            node.isTextual -> {
+                kotlinx.serialization.json.JsonPrimitive(node.asText())
+            }
+
+            node.isInt -> {
+                kotlinx.serialization.json.JsonPrimitive(node.asInt())
+            }
+
+            node.isLong -> {
+                kotlinx.serialization.json.JsonPrimitive(node.asLong())
+            }
+
+            node.isDouble -> {
+                kotlinx.serialization.json.JsonPrimitive(node.asDouble())
+            }
+
             node.isArray -> {
                 val elements = mutableListOf<kotlinx.serialization.json.JsonElement>()
                 node.forEach { elements.add(jacksonToKotlinxElement(it)) }
                 kotlinx.serialization.json.JsonArray(elements)
             }
+
             node.isObject -> {
                 val map = mutableMapOf<String, kotlinx.serialization.json.JsonElement>()
                 node.fields().forEachRemaining { (key, value) ->
@@ -280,6 +299,9 @@ class AuthPayloadTest {
                 }
                 kotlinx.serialization.json.JsonObject(map)
             }
-            else -> kotlinx.serialization.json.JsonNull
+
+            else -> {
+                kotlinx.serialization.json.JsonNull
+            }
         }
 }

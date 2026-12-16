@@ -1,21 +1,29 @@
 package com.codescene.jetbrains.core.models.message
 
-enum class LifecycleMessages(val value: String) {
+enum class LifecycleMessages(
+    val value: String,
+) {
     INIT("init"),
     UPDATE_RENDERER("update-renderer"),
 }
 
-enum class PanelMessages(val value: String) {
+enum class PanelMessages(
+    val value: String,
+) {
     OPEN_DOCS_FOR_FUNCTION("open-docs-for-function"),
 }
 
-enum class EditorMessages(val value: String) {
+enum class EditorMessages(
+    val value: String,
+) {
     OPEN_LINK("open-link"), // Custom message appended on script initialization,
     OPEN_SETTINGS("open-settings"),
     GOTO_FUNCTION_LOCATION("goto-function-location"),
 }
 
-enum class AuthMessages(val value: String) {
+enum class AuthMessages(
+    val value: String,
+) {
     OPEN_AUTH("open-auth"),
     AUTH_CLOSE("auth-close"),
     AUTH_SKIP_PROJECT("auth-skip-project"),
@@ -33,11 +41,15 @@ enum class AuthMessages(val value: String) {
     AUTH_REAUTHORIZE("auth-reauthorize"),
 }
 
-enum class ObjectivesMessages(val value: String) {
+enum class ObjectivesMessages(
+    val value: String,
+) {
     GOAL_WORK_SESSION_START("goal-work-session-start"),
 }
 
-enum class UnsupportedMessages(val value: String) {
+enum class UnsupportedMessages(
+    val value: String,
+) {
     SHOW_LOGOUTPUT("showLogoutput"),
     COMMIT_BASELINE("commitBaseline"),
     OPEN_CODE_HEALTH_VIEW("open-code-health-view"),

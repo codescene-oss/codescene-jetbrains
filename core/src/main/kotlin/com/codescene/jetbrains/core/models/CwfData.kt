@@ -4,7 +4,9 @@ import com.codescene.jetbrains.core.util.Constants.IDE_TYPE
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
-enum class View(val value: String) {
+enum class View(
+    val value: String,
+) {
     HOME("home"),
     DOCS("docs"),
 }

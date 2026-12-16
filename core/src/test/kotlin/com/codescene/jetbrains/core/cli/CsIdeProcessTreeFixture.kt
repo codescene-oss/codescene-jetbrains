@@ -21,7 +21,12 @@ object CsIdeProcessTreeFixture {
 
     private fun classpath(): String =
         listOf(CsIdeProcessTreeFixture::class.java, Unit::class.java)
-            .map { Path.of(it.protectionDomain.codeSource.location.toURI()).toString() }
-            .distinct()
+            .map {
+                Path
+                    .of(
+                        it.protectionDomain.codeSource.location
+                            .toURI(),
+                    ).toString()
+            }.distinct()
             .joinToString(File.pathSeparator)
 }

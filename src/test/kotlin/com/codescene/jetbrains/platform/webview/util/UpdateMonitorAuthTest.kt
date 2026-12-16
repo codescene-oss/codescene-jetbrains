@@ -104,7 +104,14 @@ class UpdateMonitorAuthTest {
 
         updateMonitorImpl(project)
 
-        assertEquals("home", RpcJson.mapper.readTree(postedMessage()).get("payload").get("view").asText())
+        assertEquals(
+            "home",
+            RpcJson.mapper
+                .readTree(postedMessage())
+                .get("payload")
+                .get("view")
+                .asText(),
+        )
         verify(exactly = 1) { updateToolWindowIcon(any()) }
     }
 

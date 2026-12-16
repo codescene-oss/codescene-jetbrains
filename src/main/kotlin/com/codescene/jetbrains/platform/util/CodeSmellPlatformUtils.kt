@@ -56,9 +56,7 @@ fun isPathSupportedForReview(
 fun getTextRange(
     range: Pair<Int, Int>,
     document: Document,
-): TextRange {
-    return getTextRangeOrNull(range, document)!!
-}
+): TextRange = getTextRangeOrNull(range, document)!!
 
 fun getTextRangeOrNull(
     range: Pair<Int, Int>,

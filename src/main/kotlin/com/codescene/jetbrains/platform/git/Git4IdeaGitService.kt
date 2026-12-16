@@ -13,7 +13,9 @@ import git4idea.repo.GitRepository
 import git4idea.repo.GitRepositoryManager
 
 @Service(Service.Level.PROJECT)
-class Git4IdeaGitService(val project: Project) : IGitService {
+class Git4IdeaGitService(
+    val project: Project,
+) : IGitService {
     private val service = "${this::class.java.simpleName} - ${project.name}"
 
     private data class RepositoryContext(
@@ -27,12 +29,14 @@ class Git4IdeaGitService(val project: Project) : IGitService {
     }
 
     override fun getRepoRelativePath(filePath: String): String? =
-        LocalFileSystem.getInstance()
+        LocalFileSystem
+            .getInstance()
             .findFileByPath(filePath)
             ?.let { file -> getRepositoryContext(file)?.relativePath }
 
     override fun getRepoRoot(filePath: String): String? =
-        LocalFileSystem.getInstance()
+        LocalFileSystem
+            .getInstance()
             .findFileByPath(filePath)
             ?.let { file -> getRepositoryContext(file)?.repository?.root?.path }
 
@@ -57,8 +61,7 @@ class Git4IdeaGitService(val project: Project) : IGitService {
             .filter { repo ->
                 val rootPath = repo.root.path
                 filePath == rootPath || filePath.startsWith("$rootPath/")
-            }
-            .maxByOrNull { it.root.path.length }
+            }.maxByOrNull { it.root.path.length }
 
     private fun getRepositoryContext(file: VirtualFile): RepositoryContext? {
         val repository =

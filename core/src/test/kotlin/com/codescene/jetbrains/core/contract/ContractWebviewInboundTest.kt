@@ -30,7 +30,9 @@ import org.junit.runners.Parameterized
 @RunWith(Enclosed::class)
 class ContractWebviewInboundTest {
     @RunWith(Parameterized::class)
-    class Inbound(private val messageType: String) {
+    class Inbound(
+        private val messageType: String,
+    ) {
         private val cwf = CwfSchemas.default
         private val json = Json { ignoreUnknownKeys = true }
         private val handler = mockk<ICwfActionHandler>(relaxed = true)

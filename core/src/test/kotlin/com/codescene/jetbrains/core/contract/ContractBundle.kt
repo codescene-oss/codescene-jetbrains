@@ -22,7 +22,9 @@ data class FixtureKind(
     val variants: List<String>,
 )
 
-class ContractBundle private constructor(private val root: Path) {
+class ContractBundle private constructor(
+    private val root: Path,
+) {
     private val schemaCache = HashMap<String, JsonNode>()
 
     fun schemaFile(file: String): JsonNode =
@@ -52,7 +54,12 @@ class ContractBundle private constructor(private val root: Path) {
         entity: String,
         variant: String,
     ): JsonNode {
-        val path = root.resolve("fixtures").resolve("entity").resolve(entity).resolve("$variant.json")
+        val path =
+            root
+                .resolve("fixtures")
+                .resolve("entity")
+                .resolve(entity)
+                .resolve("$variant.json")
         return readJson(path, "fixture $entity/$variant")
     }
 
@@ -60,7 +67,12 @@ class ContractBundle private constructor(private val root: Path) {
         entity: String,
         variant: String,
     ): JsonNode {
-        val path = root.resolve("fixtures").resolve("wire").resolve(entity).resolve("$variant.json")
+        val path =
+            root
+                .resolve("fixtures")
+                .resolve("wire")
+                .resolve(entity)
+                .resolve("$variant.json")
         return readJson(path, "wire fixture $entity/$variant")
     }
 
@@ -105,7 +117,12 @@ class ContractBundle private constructor(private val root: Path) {
         val definitions =
             schemaFile(file).get("definitions") ?: throw AssertionError("Schema file $file has no definitions")
         if (!definitions.has(definition)) {
-            val known = definitions.fieldNames().asSequence().sorted().toList()
+            val known =
+                definitions
+                    .fieldNames()
+                    .asSequence()
+                    .sorted()
+                    .toList()
             throw AssertionError("Unknown definition '$definition' in $file, known: $known")
         }
         return mapper.createObjectNode().apply {
@@ -144,7 +161,8 @@ class ContractBundle private constructor(private val root: Path) {
             schema: JsonNode,
             value: JsonNode,
         ): List<ContractViolation> =
-            registry.getSchema(schema)
+            registry
+                .getSchema(schema)
                 .validate(value)
                 .map { ContractViolation(path = errorPath(it), message = it.message) }
                 .sortedWith(compareBy({ it.path }, { it.message }))
@@ -188,14 +206,21 @@ class ContractBundle private constructor(private val root: Path) {
             value: JsonNode,
         ): List<String> =
             when {
-                value.isObject ->
+                value.isObject -> {
                     value.properties().flatMap { (name, child) ->
                         val childPath = "$path.$name"
                         val own = if (kebabKey.matches(name)) emptyList() else listOf(childPath)
                         own + kebabViolations(childPath, child)
                     }
-                value.isArray -> value.flatMapIndexed { index, child -> kebabViolations("$path[$index]", child) }
-                else -> emptyList()
+                }
+
+                value.isArray -> {
+                    value.flatMapIndexed { index, child -> kebabViolations("$path[$index]", child) }
+                }
+
+                else -> {
+                    emptyList()
+                }
             }
 
         private fun compare(

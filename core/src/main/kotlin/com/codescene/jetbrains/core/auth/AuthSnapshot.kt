@@ -29,7 +29,9 @@ val INACTIVE_SNAPSHOT =
         linkedProject = null,
         projectSource = null,
         projectReason = null,
-        projectCandidates = com.codescene.jetbrains.core.cli.RpcJson.mapper.createArrayNode(),
+        projectCandidates =
+            com.codescene.jetbrains.core.cli.RpcJson.mapper
+                .createArrayNode(),
         surface = AuthSurface.MONITOR,
         step = "summary",
         context = "manual",

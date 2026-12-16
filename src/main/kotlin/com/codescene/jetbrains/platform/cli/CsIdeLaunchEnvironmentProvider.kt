@@ -22,8 +22,7 @@ class CsIdeLaunchEnvironmentProvider {
                         "Failed to read shell environment: ${error.message}",
                         SERVICE,
                     )
-                }
-                .getOrDefault(emptyMap())
+                }.getOrDefault(emptyMap())
 
         val pathPrefix =
             runCatching {
@@ -33,14 +32,12 @@ class CsIdeLaunchEnvironmentProvider {
                 } else {
                     emptyList()
                 }
-            }
-                .onFailure { error ->
-                    Log.warn(
-                        "Failed to resolve git executable path: ${error.message}",
-                        SERVICE,
-                    )
-                }
-                .getOrDefault(emptyList())
+            }.onFailure { error ->
+                Log.warn(
+                    "Failed to resolve git executable path: ${error.message}",
+                    SERVICE,
+                )
+            }.getOrDefault(emptyList())
 
         val proxy =
             runCatching { resolveProxy() }
@@ -49,8 +46,7 @@ class CsIdeLaunchEnvironmentProvider {
                         "Failed to resolve HTTP proxy: ${error.message}",
                         SERVICE,
                     )
-                }
-                .getOrNull()
+                }.getOrNull()
 
         val extraJvmArgs = mutableListOf<String>()
         runCatching { writeTrustStoreJvmArgs(extraJvmArgs) }
@@ -93,7 +89,11 @@ class CsIdeLaunchEnvironmentProvider {
     }
 
     private fun trustStoreCertificates(): List<X509Certificate> {
-        val ideIssuers = CertificateManager.getInstance().trustManager.acceptedIssuers.toList()
+        val ideIssuers =
+            CertificateManager
+                .getInstance()
+                .trustManager.acceptedIssuers
+                .toList()
         return ideIssuers + CsIdeTrustStore.jdkDefaultIssuers()
     }
 

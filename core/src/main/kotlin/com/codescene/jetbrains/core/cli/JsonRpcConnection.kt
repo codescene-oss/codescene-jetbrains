@@ -151,7 +151,12 @@ class JsonRpcConnection(
         val error = node.get("error")?.takeUnless { it.isNull }
         if (error != null) {
             val code = error.get("code")?.takeIf { it.isNumber }?.asInt()
-            val dataCode = error.get("data")?.get("code")?.takeIf { it.isTextual }?.asText()
+            val dataCode =
+                error
+                    .get("data")
+                    ?.get("code")
+                    ?.takeIf { it.isTextual }
+                    ?.asText()
             future.completeExceptionally(
                 JsonRpcException(
                     code,

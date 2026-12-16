@@ -43,13 +43,15 @@ val slf4jNopVersion = providers.gradleProperty("slf4jNopVersion").get()
 val kotlinxCoroutinesVersion = providers.gradleProperty("kotlinxCoroutinesVersion").get()
 
 fun requiredEnv(name: String): String =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("Missing required environment variable: $name")
 
 fun optionalEnv(name: String): String? =
-    System.getenv(name)
+    System
+        .getenv(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
@@ -254,7 +256,8 @@ intellijPlatform {
 }
 
 val ktlintFailOnError =
-    providers.gradleProperty("ktlintFailOnError")
+    providers
+        .gradleProperty("ktlintFailOnError")
         .map(String::toBoolean)
         .orElse(false)
 
@@ -262,7 +265,7 @@ ktlint {
     // Keep default warning-only behavior unless explicitly overridden via -PktlintFailOnError=true.
     ignoreFailures.set(ktlintFailOnError.map { failOnError -> !failOnError })
 
-    version.set("1.2.1")
+    version.set("1.8.0")
     android.set(false)
     outputToConsole.set(true)
     enableExperimentalRules.set(false)

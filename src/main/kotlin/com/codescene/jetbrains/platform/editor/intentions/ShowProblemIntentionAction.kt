@@ -11,7 +11,10 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 
-class ShowProblemIntentionAction(private val codeSmell: CodeVisionCodeSmell) : IntentionAction, LowPriorityAction {
+class ShowProblemIntentionAction(
+    private val codeSmell: CodeVisionCodeSmell,
+) : IntentionAction,
+    LowPriorityAction {
     private val name = "$CODESCENE: ${codeSmell.category}"
 
     override fun getText(): String = name
