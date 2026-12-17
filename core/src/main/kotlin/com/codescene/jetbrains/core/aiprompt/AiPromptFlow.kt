@@ -13,6 +13,8 @@ enum class SendToChat(
     val value: String,
 ) {
     AUTO("auto"),
+    COPILOT("copilot"),
+    AI_ASSISTANT("ai-assistant"),
     CLIPBOARD("clipboard"),
     ;
 
@@ -42,7 +44,7 @@ interface AiPromptDeps {
 
     fun sendToChat(): SendToChat
 
-    fun openChat(): String?
+    fun openChat(setting: SendToChat): String?
 
     fun copy(text: String)
 
@@ -110,8 +112,9 @@ fun handleAiPromptMessage(
             }
         }
     deps.copy(built.text)
-    val useChat = action == AiPromptAction.OPEN_CHAT && deps.sendToChat() == SendToChat.AUTO
-    val chat = if (useChat) deps.openChat() else null
+    val setting = deps.sendToChat()
+    val useChat = action == AiPromptAction.OPEN_CHAT && setting != SendToChat.CLIPBOARD
+    val chat = if (useChat) deps.openChat(setting) else null
     if (chat != null) {
         deps.logUsage(TelemetryEvents.AI_PROMPT_SENT_TO_CHAT, sentToChatData(built.stats))
         deps.notify("CodeScene prompt copied. Paste it into $chat and send it.")

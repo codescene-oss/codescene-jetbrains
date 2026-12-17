@@ -24,6 +24,7 @@ class AiPromptFlowTest {
         val reviewed = mutableListOf<String>()
         val instructionsFor = mutableListOf<String>()
         val opened = mutableListOf<String>()
+        val chatSettings = mutableListOf<SendToChat>()
         val copies = mutableListOf<String>()
         val notices = mutableListOf<String>()
         val usage = mutableListOf<Pair<String, Map<String, Any>>>()
@@ -41,7 +42,10 @@ class AiPromptFlowTest {
 
         override fun sendToChat(): SendToChat = setting
 
-        override fun openChat(): String? = chat?.also { opened.add(it) }
+        override fun openChat(setting: SendToChat): String? {
+            chatSettings.add(setting)
+            return chat?.also { opened.add(it) }
+        }
 
         override fun copy(text: String) {
             copies.add(text)
@@ -139,6 +143,16 @@ class AiPromptFlowTest {
         assertEquals(emptyList<String>(), deps.opened)
         assertEquals(listOf("CodeScene prompt copied to the clipboard. Paste it into your AI assistant."), deps.notices)
         assertEquals(listOf("ai-prompt-copied" to sent + ("reason" to "setting")), deps.usage)
+    }
+
+    @Test
+    fun `send to chat set to a specific chat opens that chat`() {
+        deps.setting = SendToChat.COPILOT
+
+        run(AiPromptAction.OPEN_CHAT)
+
+        assertEquals(listOf(SendToChat.COPILOT), deps.chatSettings)
+        assertEquals(listOf("ai-prompt-sent-to-chat" to sent), deps.usage)
     }
 
     @Test
@@ -281,6 +295,8 @@ class AiPromptFlowTest {
     @Test
     fun `the send to chat setting falls back to auto`() {
         assertEquals(SendToChat.CLIPBOARD, SendToChat.fromValue("clipboard"))
+        assertEquals(SendToChat.COPILOT, SendToChat.fromValue("copilot"))
+        assertEquals(SendToChat.AI_ASSISTANT, SendToChat.fromValue("ai-assistant"))
         assertEquals(SendToChat.AUTO, SendToChat.fromValue("other"))
         assertEquals(SendToChat.AUTO, SendToChat.fromValue(null))
     }

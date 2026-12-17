@@ -5,23 +5,19 @@ data class AiChatWindow(
     val name: String,
 )
 
-private data class KnownChat(
-    val name: String,
-    val key: String,
-)
+private val COPILOT = AiChatWindow("GitHub Copilot Chat", "GitHub Copilot Chat")
+private val AI_ASSISTANT = AiChatWindow("AIAssistant", "JetBrains AI Assistant")
 
-private val KNOWN_CHATS =
-    listOf(
-        KnownChat("JetBrains AI Assistant", "aiassistant"),
-        KnownChat("GitHub Copilot Chat", "copilot"),
-    )
+private fun chatsFor(setting: SendToChat): List<AiChatWindow> =
+    when (setting) {
+        SendToChat.AUTO -> listOf(COPILOT, AI_ASSISTANT)
+        SendToChat.COPILOT -> listOf(COPILOT)
+        SendToChat.AI_ASSISTANT -> listOf(AI_ASSISTANT)
+        SendToChat.CLIPBOARD -> emptyList()
+    }
 
 fun pickAiChatWindow(
     toolWindowIds: List<String>,
+    setting: SendToChat,
     isAvailable: (String) -> Boolean = { true },
-): AiChatWindow? =
-    KNOWN_CHATS.firstNotNullOfOrNull { chat ->
-        toolWindowIds.firstOrNull { chat.key in normalize(it) && isAvailable(it) }?.let { AiChatWindow(it, chat.name) }
-    }
-
-private fun normalize(id: String): String = id.lowercase().replace(Regex("[^a-z0-9]"), "")
+): AiChatWindow? = chatsFor(setting).firstOrNull { it.id in toolWindowIds && isAvailable(it.id) }

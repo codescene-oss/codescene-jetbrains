@@ -50,13 +50,15 @@ class PlatformAiPromptDeps(
     override fun sendToChat(): SendToChat =
         SendToChat.fromValue(services.settingsProvider.currentState().aiPromptSendToChat)
 
-    override fun openChat(): String? {
+    override fun openChat(setting: SendToChat): String? {
         var opened: String? = null
         ApplicationManager.getApplication().invokeAndWait {
             if (project.isDisposed) return@invokeAndWait
             val manager = ToolWindowManager.getInstance(project)
             val chat =
-                pickAiChatWindow(manager.toolWindowIds.toList()) { manager.getToolWindow(it)?.isAvailable == true }
+                pickAiChatWindow(manager.toolWindowIds.toList(), setting) {
+                    manager.getToolWindow(it)?.isAvailable == true
+                }
                     ?: return@invokeAndWait
             manager.getToolWindow(chat.id)?.activate(null) ?: return@invokeAndWait
             opened = chat.name
