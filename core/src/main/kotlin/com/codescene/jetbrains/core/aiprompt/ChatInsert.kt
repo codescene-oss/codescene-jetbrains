@@ -21,3 +21,10 @@ fun insertWithRetry(
     }
     return false
 }
+
+fun holdsPrompt(
+    current: String,
+    prompt: String,
+): Boolean = current.isNotBlank() && lines(current) == lines(prompt)
+
+private fun lines(text: String): String = text.replace("\r\n", "\n").trim()

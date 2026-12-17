@@ -49,4 +49,11 @@ class ChatInsertTest {
         assertEquals(3, attempts)
         assertEquals(2, pauses)
     }
+
+    @Test
+    fun `an input holds the prompt regardless of line endings and outer whitespace`() {
+        assertTrue(holdsPrompt("Fix it\r\nnow\n", "Fix it\nnow"))
+        assertFalse(holdsPrompt("", "Fix it"))
+        assertFalse(holdsPrompt("Something else", "Fix it"))
+    }
 }

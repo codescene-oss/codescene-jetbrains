@@ -13,6 +13,7 @@ enum class SendToChat(
     val value: String,
 ) {
     AUTO("auto"),
+    AIR("air"),
     COPILOT("copilot"),
     AI_ASSISTANT("ai-assistant"),
     CLIPBOARD("clipboard"),

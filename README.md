@@ -67,17 +67,17 @@ Location: `Code Health Monitor` > `Extension Settings`
 | **Enable Review Code Vision** | Boolean | true | Enables/Disables showing Code Health Score and Code Smells in the active documents |
 | **Auth Token** | String | - | CodeScene PAT token for authentication. |
 | **AI Prompt: Personal Instructions** | String | - | Your own instructions, added to every prompt from **Send to chat** and **Copy prompt to clipboard**. See Fixing issues with your AI assistant. |
-| **AI Prompt: Send To Chat** | `auto`, `copilot`, `ai-assistant`, `clipboard` | `auto` | Where **Send to chat** sends the prompt: `auto` copies it and opens GitHub Copilot Chat, or JetBrains AI Assistant if Copilot is not installed. `copilot` and `ai-assistant` always open that chat. `clipboard` always only copies the prompt. |
+| **AI Prompt: Send To Chat** | `auto`, `air`, `copilot`, `ai-assistant`, `clipboard` | `auto` | Where **Send to chat** sends the prompt: `auto` opens the first one installed of Air, GitHub Copilot Chat and JetBrains AI Assistant. `air`, `copilot` and `ai-assistant` always open that chat. `clipboard` always only copies the prompt. |
 | **Statistics** | Boolean | true | Enable/Disable collecting anonymized telemetry for tracking usage and feature engagement. |
 
 ### Fixing issues with your AI assistant ###
 
 When you are signed in to CodeScene, or have set an **Auth Token**, two buttons appear next to code smells in the Code Health Monitor, in the code smell documentation and on Goals:
 
-- **Send to chat** opens GitHub Copilot Chat or JetBrains AI Assistant with a prompt that names the file, the function, the code smells and CodeScene's guidance for them. The prompt is typed into the chat's input but not sent, so you can edit it first. If the input already has text in it, or the prompt can't be typed in, paste it from the clipboard instead. If no AI chat is available, the prompt is only copied.
+- **Send to chat** opens Air, GitHub Copilot Chat or JetBrains AI Assistant with a prompt that names the file, the function, the code smells and CodeScene's guidance for them. The prompt is typed into the chat's input but not sent, so you can edit it first. If the input already has text in it, or the prompt can't be typed in, paste it from the clipboard instead. If no AI chat is available, the prompt is only copied.
 - **Copy prompt to clipboard** only copies the prompt, for use with any other AI assistant.
 
-If you have both chats and use JetBrains AI Assistant, set **AI Prompt: Send To Chat** to `ai-assistant`. If you use an AI assistant with its own chat, such as Claude Code, set it to `clipboard`.
+If you have more than one of them installed, choose the one you use with **AI Prompt: Send To Chat**. If you use an AI assistant with its own chat, such as Claude Code, set it to `clipboard`.
 
 To add your own instructions to every prompt, use **AI Prompt: Personal Instructions**. For instructions everyone working in a repository should share, commit them to `.codescene/ai-prompt.md`; they are added before your personal instructions. Each is limited to 4000 characters, and neither replaces CodeScene's own instructions.
 

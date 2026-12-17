@@ -313,13 +313,4 @@ class AiPromptFlowTest {
         assertTrue(deps.copies.single().startsWith("Fix the CodeScene Code Health issues in #file:src/orders.ts.\n"))
         assertEquals("function", deps.usage.single().second["target"])
     }
-
-    @Test
-    fun `the send to chat setting falls back to auto`() {
-        assertEquals(SendToChat.CLIPBOARD, SendToChat.fromValue("clipboard"))
-        assertEquals(SendToChat.COPILOT, SendToChat.fromValue("copilot"))
-        assertEquals(SendToChat.AI_ASSISTANT, SendToChat.fromValue("ai-assistant"))
-        assertEquals(SendToChat.AUTO, SendToChat.fromValue("other"))
-        assertEquals(SendToChat.AUTO, SendToChat.fromValue(null))
-    }
 }

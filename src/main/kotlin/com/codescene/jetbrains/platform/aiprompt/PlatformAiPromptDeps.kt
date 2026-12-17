@@ -3,6 +3,7 @@ package com.codescene.jetbrains.platform.aiprompt
 import com.codescene.data.review.Review
 import com.codescene.jetbrains.core.aiprompt.AiChatWindow
 import com.codescene.jetbrains.core.aiprompt.AiPromptDeps
+import com.codescene.jetbrains.core.aiprompt.ChatOpener
 import com.codescene.jetbrains.core.aiprompt.SendToChat
 import com.codescene.jetbrains.core.aiprompt.pickAiChatWindow
 import com.codescene.jetbrains.core.aiprompt.promptPath
@@ -11,6 +12,7 @@ import com.codescene.jetbrains.platform.objectives.ObjectivesProjectService
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.showInfoNotification
 import com.fasterxml.jackson.databind.JsonNode
+import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.ide.CopyPasteManager
@@ -55,13 +57,10 @@ class PlatformAiPromptDeps(
         var opened: AiChatWindow? = null
         ApplicationManager.getApplication().invokeAndWait {
             if (project.isDisposed) return@invokeAndWait
-            val manager = ToolWindowManager.getInstance(project)
-            val chat =
-                pickAiChatWindow(manager.toolWindowIds.toList(), setting) {
-                    manager.getToolWindow(it)?.isAvailable == true
-                }
-                    ?: return@invokeAndWait
-            manager.getToolWindow(chat.id)?.activate(null) ?: return@invokeAndWait
+            val chat = pickAiChatWindow(setting) { isInstalled(it) } ?: return@invokeAndWait
+            if (chat.opener == ChatOpener.TOOL_WINDOW) {
+                ToolWindowManager.getInstance(project).getToolWindow(chat.id)?.activate(null) ?: return@invokeAndWait
+            }
             opened = chat
         }
         return opened
@@ -70,7 +69,17 @@ class PlatformAiPromptDeps(
     override fun insertIntoChat(
         chat: AiChatWindow,
         text: String,
-    ): Boolean = ChatInputInserter(project).insert(chat, text)
+    ): Boolean =
+        when (chat.opener) {
+            ChatOpener.TOOL_WINDOW -> ChatInputInserter(project).insert(chat, text)
+            ChatOpener.ACTION -> ActionChatOpener(project).open(chat, text)
+        }
+
+    private fun isInstalled(chat: AiChatWindow): Boolean =
+        when (chat.opener) {
+            ChatOpener.TOOL_WINDOW -> ToolWindowManager.getInstance(project).getToolWindow(chat.id)?.isAvailable == true
+            ChatOpener.ACTION -> ActionManager.getInstance().getAction(chat.id) != null
+        }
 
     override fun copy(text: String) {
         ApplicationManager.getApplication().invokeAndWait {
