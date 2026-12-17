@@ -29,7 +29,7 @@ The **Code Health Monitor** flags for drops in code health in real time and offe
 | **Code Health Monitor*** | The Code Health Monitor continuously tracks changes in your code, highlighting any improvements or degradations you introduce. Each file displays both its previous and current Code Health score, along with a clear delta value showing the overall change. You can easily see the impact of your modifications at the file or function level, including the status of any associated Code Smells—whether you’ve introduced new ones or resolved existing issues. With this level of visibility, there’s no longer any excuse for allowing Code Health to decline in your codebase. |
 | **Inline Code Smell detection** | Code smells often lead to issues such as increased technical debt, more bugs, and reduced overall quality of the software. You can find detailed information for each code smell by either clicking the corresponding inline action notation in the editor, by examining the diagnostics (squigglies, Code Vision or in the Problems view).|
 | **Refactoring Guidance** | Our mission is to educate and raise awareness about Code Health and its impact on your efficiency as a developer. The CodeScene extension equips you with rich insights into Code Smells and provides clear, actionable guidance on how to address issues that may exist in your codebase. We include relevant examples that illustrate the essence of Code Smells, along with common patterns and practical solutions to help you write cleaner, more maintainable code. |
-| **Fix with your AI assistant** | Hand a code smell or a Goal to your own AI assistant. **Send to chat** copies a prompt that names the file, the function, the code smells and CodeScene's guidance for them, and opens your IDE's AI chat to paste it into. **Copy prompt to clipboard** copies the same prompt for any other assistant. See Fixing issues with your AI assistant. |
+| **Fix with your AI assistant** | Hand a code smell or a Goal to your own AI assistant. **Send to chat** copies a prompt that names the file, the function, the code smells and CodeScene's guidance for them, and opens it in Air, GitHub Copilot Chat or JetBrains AI Assistant, ready for you to send. **Copy prompt to clipboard** copies the same prompt for any other assistant. See Fixing issues with your AI assistant. |
 | **Problems View** | When a file is opened in the editor, it is instantly scanned for existing Code Health issues. All discovered issues are then listed as warnings in the IDE Problems View. This way you instantly get an overview of all opportunities a file has for improvements. |
 | **Custom Code Health rules** | To customize the code analysis you can either use local [Code Comment Directives](https://codescene.io/docs/guides/technical/code-health.html#disable-local-smells-via-code-comment-directives) or create a `code-health-rules.json` file which applies to the entire project. |
 
@@ -77,7 +77,15 @@ When you are signed in to CodeScene, or have set an **Auth Token**, two buttons 
 - **Send to chat** opens Air, GitHub Copilot Chat or JetBrains AI Assistant with a prompt that names the file, the function, the code smells and CodeScene's guidance for them. The prompt is typed into the chat's input but not sent, so you can edit it first. If the input already has text in it, or the prompt can't be typed in, paste it from the clipboard instead. If no AI chat is available, the prompt is only copied.
 - **Copy prompt to clipboard** only copies the prompt, for use with any other AI assistant.
 
-If you have more than one of them installed, choose the one you use with **AI Prompt: Send To Chat**. If you use an AI assistant with its own chat, such as Claude Code, set it to `clipboard`.
+**Send to chat** works with these AI chats in JetBrains IDEs:
+
+| AI chat | Plugin | Where the prompt goes |
+|---------|--------|-----------------------|
+| **Air** | [Air](https://plugins.jetbrains.com/search?search=Air) by JetBrains | Air's prompt window opens with the prompt in it. Air works with several AI agents, so pick the agent there before you send. |
+| **GitHub Copilot Chat** | [GitHub Copilot](https://plugins.jetbrains.com/plugin/17718-github-copilot) | The **GitHub Copilot Chat** tool window opens with the prompt in its input. |
+| **JetBrains AI Assistant** | [JetBrains AI Assistant](https://plugins.jetbrains.com/plugin/22282-jetbrains-ai-assistant) | The **AI Assistant** tool window opens with the prompt in its input. |
+
+With **AI Prompt: Send To Chat** set to `auto`, the first one installed is used, in the order of the table. If you have more than one installed, choose the one you use with `air`, `copilot` or `ai-assistant`. If you use an AI assistant with its own chat, such as Claude Code, set it to `clipboard`.
 
 To add your own instructions to every prompt, use **AI Prompt: Personal Instructions**. For instructions everyone working in a repository should share, commit them to `.codescene/ai-prompt.md`; they are added before your personal instructions. Each is limited to 4000 characters, and neither replaces CodeScene's own instructions.
 
