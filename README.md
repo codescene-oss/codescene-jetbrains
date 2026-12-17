@@ -74,7 +74,7 @@ Location: `Code Health Monitor` > `Extension Settings`
 
 When you are signed in to CodeScene, or have set an **Auth Token**, two buttons appear next to code smells in the Code Health Monitor, in the code smell documentation and on Goals:
 
-- **Send to chat** opens GitHub Copilot Chat or JetBrains AI Assistant with a prompt that names the file, the function, the code smells and CodeScene's guidance for them. The prompt is copied to the clipboard; paste it into the chat, edit it if you like, and send it. If no AI chat is available, the prompt is only copied.
+- **Send to chat** opens GitHub Copilot Chat or JetBrains AI Assistant with a prompt that names the file, the function, the code smells and CodeScene's guidance for them. The prompt is typed into the chat's input but not sent, so you can edit it first. If the input already has text in it, or the prompt can't be typed in, paste it from the clipboard instead. If no AI chat is available, the prompt is only copied.
 - **Copy prompt to clipboard** only copies the prompt, for use with any other AI assistant.
 
 If you have both chats and use JetBrains AI Assistant, set **AI Prompt: Send To Chat** to `ai-assistant`. If you use an AI assistant with its own chat, such as Claude Code, set it to `clipboard`.

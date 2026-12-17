@@ -1,6 +1,7 @@
 package com.codescene.jetbrains.platform.aiprompt
 
 import com.codescene.data.review.Review
+import com.codescene.jetbrains.core.aiprompt.AiChatWindow
 import com.codescene.jetbrains.core.aiprompt.AiPromptDeps
 import com.codescene.jetbrains.core.aiprompt.SendToChat
 import com.codescene.jetbrains.core.aiprompt.pickAiChatWindow
@@ -50,8 +51,8 @@ class PlatformAiPromptDeps(
     override fun sendToChat(): SendToChat =
         SendToChat.fromValue(services.settingsProvider.currentState().aiPromptSendToChat)
 
-    override fun openChat(setting: SendToChat): String? {
-        var opened: String? = null
+    override fun openChat(setting: SendToChat): AiChatWindow? {
+        var opened: AiChatWindow? = null
         ApplicationManager.getApplication().invokeAndWait {
             if (project.isDisposed) return@invokeAndWait
             val manager = ToolWindowManager.getInstance(project)
@@ -61,10 +62,15 @@ class PlatformAiPromptDeps(
                 }
                     ?: return@invokeAndWait
             manager.getToolWindow(chat.id)?.activate(null) ?: return@invokeAndWait
-            opened = chat.name
+            opened = chat
         }
         return opened
     }
+
+    override fun insertIntoChat(
+        chat: AiChatWindow,
+        text: String,
+    ): Boolean = ChatInputInserter(project).insert(chat, text)
 
     override fun copy(text: String) {
         ApplicationManager.getApplication().invokeAndWait {

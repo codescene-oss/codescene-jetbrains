@@ -44,7 +44,12 @@ interface AiPromptDeps {
 
     fun sendToChat(): SendToChat
 
-    fun openChat(setting: SendToChat): String?
+    fun openChat(setting: SendToChat): AiChatWindow?
+
+    fun insertIntoChat(
+        chat: AiChatWindow,
+        text: String,
+    ): Boolean
 
     fun copy(text: String)
 
@@ -116,8 +121,15 @@ fun handleAiPromptMessage(
     val useChat = action == AiPromptAction.OPEN_CHAT && setting != SendToChat.CLIPBOARD
     val chat = if (useChat) deps.openChat(setting) else null
     if (chat != null) {
+        val inserted = deps.insertIntoChat(chat, built.text)
         deps.logUsage(TelemetryEvents.AI_PROMPT_SENT_TO_CHAT, sentToChatData(built.stats))
-        deps.notify("CodeScene prompt copied. Paste it into $chat and send it.")
+        deps.notify(
+            if (inserted) {
+                "CodeScene prompt added to ${chat.name}. Review it and send it."
+            } else {
+                "CodeScene prompt copied. Paste it into ${chat.name} and send it."
+            },
+        )
         return
     }
     val reason =

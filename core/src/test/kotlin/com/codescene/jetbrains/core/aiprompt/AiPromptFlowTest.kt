@@ -20,7 +20,9 @@ class AiPromptFlowTest {
         var repo: Pair<String, String>? = "/repo/.codescene/ai-prompt.md" to "Follow CONTRIBUTING.md."
         var personal = "Explain each step."
         var setting = SendToChat.AUTO
-        var chat: String? = "AI Assistant"
+        var chat: AiChatWindow? = AiChatWindow("AIAssistant", "AI Assistant")
+        var insertWorks = false
+        val inserted = mutableListOf<Pair<String, String>>()
         val reviewed = mutableListOf<String>()
         val instructionsFor = mutableListOf<String>()
         val opened = mutableListOf<String>()
@@ -42,9 +44,17 @@ class AiPromptFlowTest {
 
         override fun sendToChat(): SendToChat = setting
 
-        override fun openChat(setting: SendToChat): String? {
+        override fun openChat(setting: SendToChat): AiChatWindow? {
             chatSettings.add(setting)
-            return chat?.also { opened.add(it) }
+            return chat?.also { opened.add(it.name) }
+        }
+
+        override fun insertIntoChat(
+            chat: AiChatWindow,
+            text: String,
+        ): Boolean {
+            inserted.add(chat.id to text)
+            return insertWorks
         }
 
         override fun copy(text: String) {
@@ -121,6 +131,17 @@ class AiPromptFlowTest {
     }
 
     @Test
+    fun `send to chat puts the prompt into the chat input when it can`() {
+        deps.insertWorks = true
+
+        run(AiPromptAction.OPEN_CHAT)
+
+        assertEquals(listOf("AIAssistant" to deps.copies.single()), deps.inserted)
+        assertEquals(listOf("CodeScene prompt added to AI Assistant. Review it and send it."), deps.notices)
+        assertEquals(listOf("ai-prompt-sent-to-chat" to sent), deps.usage)
+    }
+
+    @Test
     fun `send to chat without a chat copies the prompt and says so`() {
         deps.chat = null
 
@@ -160,6 +181,7 @@ class AiPromptFlowTest {
         run(AiPromptAction.COPY)
 
         assertEquals(emptyList<String>(), deps.opened)
+        assertEquals(emptyList<Pair<String, String>>(), deps.inserted)
         assertEquals(listOf("CodeScene prompt copied to the clipboard. Paste it into your AI assistant."), deps.notices)
         assertEquals(listOf("ai-prompt-copied" to sent + ("reason" to "requested")), deps.usage)
     }
