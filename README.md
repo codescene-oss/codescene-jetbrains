@@ -66,7 +66,7 @@ Location: `Code Health Monitor` > `Extension Settings`
 |----------|------|---------|-------------|
 | **Enable Review Code Vision** | Boolean | true | Enables/Disables showing Code Health Score and Code Smells in the active documents |
 | **Auth Token** | String | - | CodeScene PAT token for authentication. |
-| **AI Prompt: Show AI prompt buttons** | Boolean | true | Shows the **Send to chat** and **Copy prompt to clipboard** buttons. They need you to be signed in to CodeScene. |
+| **AI Prompt: Show AI prompt buttons** | Boolean | true | Shows the **Send to chat** and **Copy prompt to clipboard** buttons. They need you to be signed in to CodeScene, or to have set an **Auth Token**. |
 | **AI Prompt: Personal Instructions** | String | - | Your own instructions, added to every prompt from **Send to chat** and **Copy prompt to clipboard**. See Fixing issues with your AI assistant. |
 | **AI Prompt: Send To Chat** | `auto`, `air`, `copilot`, `ai-assistant`, `clipboard` | `auto` | Where **Send to chat** sends the prompt: `auto` opens the first one installed of Air, GitHub Copilot Chat and JetBrains AI Assistant. `air`, `copilot` and `ai-assistant` always open that chat. `clipboard` always only copies the prompt. |
 | **Statistics** | Boolean | true | Enable/Disable collecting anonymized telemetry for tracking usage and feature engagement. |
