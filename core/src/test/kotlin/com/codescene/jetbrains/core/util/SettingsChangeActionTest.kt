@@ -27,6 +27,15 @@ class SettingsChangeActionTest {
     }
 
     @Test
+    fun `turning the AI prompt setting on or off refreshes the webviews`() {
+        val oldState = CodeSceneGlobalSettings(aiPromptEnabled = true)
+        val newState = oldState.copy(aiPromptEnabled = false)
+
+        assertEquals(listOf(SettingsChangeAction.RefreshWebviews), resolveSettingsChangeActions(oldState, newState))
+        assertEquals(listOf(SettingsChangeAction.RefreshWebviews), resolveSettingsChangeActions(newState, oldState))
+    }
+
+    @Test
     fun `notice shown with consent starts the telemetry session`() {
         val oldState = CodeSceneGlobalSettings(telemetryConsentGiven = true, telemetryNoticeShown = false)
         val newState = CodeSceneGlobalSettings(telemetryConsentGiven = true, telemetryNoticeShown = true)

@@ -21,6 +21,7 @@ class SettingsLabelsTest {
     @Test
     fun `the AI prompt labels resolve`() {
         assertEquals("AI Prompt", UiLabelsBundle.message("aiPrompt"))
+        assertEquals("Show AI prompt buttons", UiLabelsBundle.message("aiPromptEnabled"))
         assertEquals("Personal Instructions", UiLabelsBundle.message("aiPromptPersonalInstructions"))
         assertEquals("Send To Chat", UiLabelsBundle.message("aiPromptSendToChat"))
     }

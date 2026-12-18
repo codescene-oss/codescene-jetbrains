@@ -13,6 +13,12 @@ fun isAiPromptAuthenticated(
     tokenConfigured: Boolean,
 ): Boolean = if (snapshot.active) isSignedIn(snapshot.status) else tokenConfigured
 
+fun isAiPromptEnabled(
+    settingEnabled: Boolean,
+    snapshot: AuthSnapshot,
+    tokenConfigured: Boolean,
+): Boolean = settingEnabled && isAiPromptAuthenticated(snapshot, tokenConfigured)
+
 fun withAiPrompt(
     payload: JsonObject,
     enabled: Boolean,

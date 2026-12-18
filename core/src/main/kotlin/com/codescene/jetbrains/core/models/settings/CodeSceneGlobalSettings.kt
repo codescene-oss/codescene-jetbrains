@@ -22,6 +22,7 @@ data class CodeSceneGlobalSettings(
     var signInEnabled: Boolean = false,
     var signInServerUrl: String = "",
     var signInNudgeDismissed: Boolean = false,
+    var aiPromptEnabled: Boolean = true,
     var aiPromptPersonalInstructions: String = "",
     var aiPromptSendToChat: String = "auto",
     var version: Int? = null,
