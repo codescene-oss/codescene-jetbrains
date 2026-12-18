@@ -5,6 +5,7 @@ import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.ui.ExperimentalUI
+import com.intellij.ui.components.JBScrollBar
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -13,6 +14,7 @@ import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import io.mockk.verifyOrder
+import javax.swing.plaf.basic.BasicScrollBarUI
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -31,9 +33,11 @@ class SettingsTabTest {
         mockApplication = mockk(relaxed = true)
 
         mockkStatic(ApplicationManager::class)
+        mockkStatic(JBScrollBar::class)
         mockkObject(CodeSceneGlobalSettingsStore)
 
         every { ApplicationManager.getApplication() } returns mockApplication
+        every { JBScrollBar.createUI(any(), any()) } answers { BasicScrollBarUI() }
         every { mockApplication.getService(ExperimentalUI::class.java) } returns mockk(relaxed = true)
         every { CodeSceneGlobalSettingsStore.getInstance() } returns settingsStore
         every { settingsStore.currentState() } returns settings
