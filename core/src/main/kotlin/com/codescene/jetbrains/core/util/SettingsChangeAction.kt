@@ -21,7 +21,9 @@ fun resolveSettingsChangeActions(
         actions.add(SettingsChangeAction.RefreshCodeVision)
     }
 
-    if (oldState.authTokenConfigured != newState.authTokenConfigured) {
+    if (oldState.authTokenConfigured != newState.authTokenConfigured ||
+        oldState.aiPromptEnabled != newState.aiPromptEnabled
+    ) {
         actions.add(SettingsChangeAction.RefreshWebviews)
     }
 

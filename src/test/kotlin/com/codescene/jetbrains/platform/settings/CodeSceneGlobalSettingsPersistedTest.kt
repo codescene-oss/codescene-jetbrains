@@ -27,12 +27,14 @@ class CodeSceneGlobalSettingsPersistedTest {
     fun `round trip toCore and toPersisted keeps the AI prompt settings`() {
         val original =
             CodeSceneGlobalSettings(
+                aiPromptEnabled = false,
                 aiPromptPersonalInstructions = "Explain each step.",
                 aiPromptSendToChat = "clipboard",
             )
 
         val restored = original.toPersisted().toCore()
 
+        assertEquals(false, restored.aiPromptEnabled)
         assertEquals("Explain each step.", restored.aiPromptPersonalInstructions)
         assertEquals("clipboard", restored.aiPromptSendToChat)
     }
@@ -41,6 +43,7 @@ class CodeSceneGlobalSettingsPersistedTest {
     fun `the AI prompt settings default to no instructions and auto`() {
         val core = CodeSceneGlobalSettingsPersisted().toCore()
 
+        assertEquals(true, core.aiPromptEnabled)
         assertEquals("", core.aiPromptPersonalInstructions)
         assertEquals("auto", core.aiPromptSendToChat)
     }

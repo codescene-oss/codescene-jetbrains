@@ -61,6 +61,12 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
             }
 
             groupRowsRange(UiLabelsBundle.message("aiPrompt")) {
+                row {
+                    checkBox(UiLabelsBundle.message("aiPromptEnabled"))
+                        .bindSelected(settings::aiPromptEnabled)
+                        .comment(UiLabelsBundle.message("aiPromptEnabledComment"))
+                }
+
                 row(UiLabelsBundle.message("aiPromptPersonalInstructions")) {
                     textArea()
                         .rows(4)

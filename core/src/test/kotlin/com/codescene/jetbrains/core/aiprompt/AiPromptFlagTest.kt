@@ -38,6 +38,19 @@ class AiPromptFlagTest {
     }
 
     @Test
+    fun `the setting turns the AI prompt off even for a signed in user`() {
+        assertTrue(isAiPromptEnabled(settingEnabled = true, snapshot("signed-in"), tokenConfigured = false))
+        assertFalse(isAiPromptEnabled(settingEnabled = false, snapshot("signed-in"), tokenConfigured = false))
+        assertFalse(isAiPromptEnabled(settingEnabled = false, INACTIVE_SNAPSHOT, tokenConfigured = true))
+    }
+
+    @Test
+    fun `with the setting on the AI prompt still needs authentication`() {
+        assertTrue(isAiPromptEnabled(settingEnabled = true, INACTIVE_SNAPSHOT, tokenConfigured = true))
+        assertFalse(isAiPromptEnabled(settingEnabled = true, snapshot("signed-out"), tokenConfigured = true))
+    }
+
+    @Test
     fun `the flag is added once after the existing flags`() {
         val payload = JsonObject(mapOf("featureFlags" to JsonArray(listOf(JsonPrimitive("ide-auth")))))
 
