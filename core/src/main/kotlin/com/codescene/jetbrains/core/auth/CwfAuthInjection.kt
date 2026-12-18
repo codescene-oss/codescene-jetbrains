@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.core.auth
 
+import com.codescene.jetbrains.core.aiprompt.withAiPrompt
 import com.codescene.jetbrains.core.cli.RpcJson
 import com.codescene.jetbrains.core.objectives.CwfObjectives
 import com.codescene.jetbrains.core.objectives.NO_OBJECTIVES
@@ -49,8 +50,9 @@ fun injectIntoMessage(
     message: String,
     snapshot: AuthSnapshot,
     objectives: CwfObjectives = NO_OBJECTIVES,
+    aiPrompt: Boolean = false,
 ): String {
-    val authPay = authPayload(snapshot) ?: return message
+    if (authPayload(snapshot) == null && !aiPrompt) return message
 
     val envelope = RpcJson.mapper.readTree(message)
     if (!envelope.isObject) return message
@@ -64,7 +66,7 @@ fun injectIntoMessage(
     val kotlinxPayload = jacksonToKotlinx(payloadField)
     if (kotlinxPayload !is JsonObject) return message
 
-    val updatedPayload = withObjectives(withAuth(kotlinxPayload, snapshot), objectives)
+    val updatedPayload = withObjectives(withAiPrompt(withAuth(kotlinxPayload, snapshot), aiPrompt), objectives)
 
     (envelope as ObjectNode).set<ObjectNode>("payload", kotlinxToJackson(updatedPayload))
 
@@ -89,16 +91,21 @@ fun postMessageScript(
     message: String,
     snapshot: AuthSnapshot,
     objectives: CwfObjectives = NO_OBJECTIVES,
-): String = "window.postMessage(JSON.parse(${Json.encodeToString(injectIntoMessage(message, snapshot, objectives))}));"
+    aiPrompt: Boolean = false,
+): String =
+    "window.postMessage(JSON.parse(${Json.encodeToString(
+        injectIntoMessage(message, snapshot, objectives, aiPrompt),
+    )}));"
 
 fun injectIntoContext(
     context: String,
     snapshot: AuthSnapshot,
     objectives: CwfObjectives = NO_OBJECTIVES,
+    aiPrompt: Boolean = false,
 ): String {
     if (context == "{}") return context
 
-    val authPay = authPayload(snapshot) ?: return context
+    if (authPayload(snapshot) == null && !aiPrompt) return context
 
     val contextObj = RpcJson.mapper.readTree(context)
     if (!contextObj.isObject) return context
@@ -106,7 +113,7 @@ fun injectIntoContext(
     val kotlinxContext = jacksonToKotlinx(contextObj)
     if (kotlinxContext !is JsonObject) return context
 
-    val updated = withObjectives(withAuth(kotlinxContext, snapshot), objectives)
+    val updated = withObjectives(withAiPrompt(withAuth(kotlinxContext, snapshot), aiPrompt), objectives)
 
     val json =
         Json {

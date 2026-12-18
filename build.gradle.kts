@@ -11,6 +11,7 @@ import org.intellij.markdown.parser.MarkdownParser
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.models.ProductRelease
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
 buildscript {
@@ -284,6 +285,14 @@ tasks {
         val devMode = project.properties["FEATURE_CWF_DEVMODE"]?.toString()?.toBoolean() ?: false
 
         systemProperty("FEATURE_CWF_DEVMODE", devMode)
+    }
+
+    withType<PrepareSandboxTask>().matching { !it.name.contains("Test") }.configureEach {
+        val ownPlugin = pluginName
+        preserve {
+            include("**")
+            exclude { it.relativePath.segments.firstOrNull() == ownPlugin.get() }
+        }
     }
 
     register<JavaExec>("run") {

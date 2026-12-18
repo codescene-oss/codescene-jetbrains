@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.platform.auth
 
+import com.codescene.jetbrains.core.aiprompt.isAiPromptAuthenticated
 import com.codescene.jetbrains.core.auth.AppAuthService
 import com.codescene.jetbrains.core.auth.AuthProjectHost
 import com.codescene.jetbrains.core.auth.AuthSnapshot
@@ -57,6 +58,9 @@ class ProjectAuthService internal constructor(
     }
 
     fun snapshot(): AuthSnapshot = snapshot
+
+    fun aiPromptEnabled(): Boolean =
+        isAiPromptAuthenticated(snapshot, CodeSceneGlobalSettingsStore.getInstance().currentState().authTokenConfigured)
 
     fun handle(message: AuthMessage) {
         actions.handle(message)

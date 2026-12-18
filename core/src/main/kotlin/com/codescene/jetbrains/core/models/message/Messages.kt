@@ -47,6 +47,13 @@ enum class ObjectivesMessages(
     GOAL_WORK_SESSION_START("goal-work-session-start"),
 }
 
+enum class AiPromptMessages(
+    val value: String,
+) {
+    OPEN_AI_CHAT("open-ai-chat"),
+    COPY_AI_PROMPT("copy-ai-prompt"),
+}
+
 enum class UnsupportedMessages(
     val value: String,
 ) {

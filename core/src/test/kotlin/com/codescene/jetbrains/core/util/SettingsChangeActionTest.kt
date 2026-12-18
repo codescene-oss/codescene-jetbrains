@@ -18,11 +18,12 @@ class SettingsChangeActionTest {
     }
 
     @Test
-    fun `a token change emits no action`() {
+    fun `setting or removing the token refreshes the webviews`() {
         val oldState = CodeSceneGlobalSettings(authTokenConfigured = false)
         val newState = oldState.copy(authTokenConfigured = true)
 
-        assertEquals(emptyList<SettingsChangeAction>(), resolveSettingsChangeActions(oldState, newState))
+        assertEquals(listOf(SettingsChangeAction.RefreshWebviews), resolveSettingsChangeActions(oldState, newState))
+        assertEquals(listOf(SettingsChangeAction.RefreshWebviews), resolveSettingsChangeActions(newState, oldState))
     }
 
     @Test

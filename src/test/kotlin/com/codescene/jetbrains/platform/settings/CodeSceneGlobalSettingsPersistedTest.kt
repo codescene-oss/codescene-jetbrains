@@ -24,6 +24,28 @@ class CodeSceneGlobalSettingsPersistedTest {
     }
 
     @Test
+    fun `round trip toCore and toPersisted keeps the AI prompt settings`() {
+        val original =
+            CodeSceneGlobalSettings(
+                aiPromptPersonalInstructions = "Explain each step.",
+                aiPromptSendToChat = "clipboard",
+            )
+
+        val restored = original.toPersisted().toCore()
+
+        assertEquals("Explain each step.", restored.aiPromptPersonalInstructions)
+        assertEquals("clipboard", restored.aiPromptSendToChat)
+    }
+
+    @Test
+    fun `the AI prompt settings default to no instructions and auto`() {
+        val core = CodeSceneGlobalSettingsPersisted().toCore()
+
+        assertEquals("", core.aiPromptPersonalInstructions)
+        assertEquals("auto", core.aiPromptSendToChat)
+    }
+
+    @Test
     fun `default persisted object maps to core defaults`() {
         val persisted = CodeSceneGlobalSettingsPersisted()
 

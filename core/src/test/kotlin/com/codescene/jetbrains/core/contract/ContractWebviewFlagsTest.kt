@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.core.contract
 
+import com.codescene.jetbrains.core.aiprompt.AI_PROMPT_FLAG
 import com.codescene.jetbrains.core.contract.WebviewPayloads.assertNoViolations
 import com.codescene.jetbrains.core.contract.WebviewPayloads.cwf
 import com.codescene.jetbrains.core.contract.WebviewPayloads.delta
@@ -39,6 +40,11 @@ class ContractWebviewFlagsTest {
         val declared = cwf.declaredFeatureFlags()
 
         assertEquals(emptyList<String>(), resolveFeatureFlags().filterNot { it in declared })
+    }
+
+    @Test
+    fun `the ai-prompt flag is declared by the webview schema`() {
+        assertTrue(AI_PROMPT_FLAG in cwf.declaredFeatureFlags())
     }
 
     @Test

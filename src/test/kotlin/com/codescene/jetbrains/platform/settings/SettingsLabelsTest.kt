@@ -19,6 +19,13 @@ class SettingsLabelsTest {
     }
 
     @Test
+    fun `the AI prompt labels resolve`() {
+        assertEquals("AI Prompt", UiLabelsBundle.message("aiPrompt"))
+        assertEquals("Personal Instructions", UiLabelsBundle.message("aiPromptPersonalInstructions"))
+        assertEquals("Send To Chat", UiLabelsBundle.message("aiPromptSendToChat"))
+    }
+
+    @Test
     fun `experimental resolves correctly`() {
         assertEquals("Experimental", UiLabelsBundle.message("experimental"))
     }

@@ -1,5 +1,10 @@
 package com.codescene.jetbrains.core.handler
 
+import com.codescene.jetbrains.core.aiprompt.AiPromptAction
+import com.codescene.jetbrains.core.aiprompt.AiPromptPayload
+import com.codescene.jetbrains.core.aiprompt.AiPromptTarget
+import com.codescene.jetbrains.core.aiprompt.FnToRefactor
+import com.codescene.jetbrains.core.aiprompt.FnToRefactorRange
 import com.codescene.jetbrains.core.models.CwfMessage
 import com.codescene.jetbrains.core.models.message.EditorMessages
 import com.codescene.jetbrains.core.models.message.LifecycleMessages
@@ -15,6 +20,43 @@ import org.junit.Test
 class CwfMessageRouterTest {
     private val json = Json { ignoreUnknownKeys = true }
     private val handler = mockk<ICwfActionHandler>(relaxed = true)
+
+    private fun decoded(payload: String) = json.parseToJsonElement(payload)
+
+    @Test
+    fun `routes copy-ai-prompt for a file`() {
+        val ok =
+            routeCwfMessage(
+                CwfMessage("copy-ai-prompt", decoded("""{"target":{"kind":"file","fileName":"a.kt"}}""")),
+                handler,
+                json,
+            )
+
+        assertEquals(true, ok)
+        verify(
+            exactly = 1,
+        ) { handler.handleAiPrompt(AiPromptAction.COPY, AiPromptPayload(AiPromptTarget.File("a.kt"))) }
+    }
+
+    @Test
+    fun `routes open-ai-chat with a function to refactor and unknown keys`() {
+        val payload =
+            """{"target":{"kind":"function","fileName":"a.kt","fnToRefactor":{"name":"f","body":"x","function-type":"t",
+               "file-type":"kt","range":{"start-line":4,"start-column":1,"end-line":8,"end-column":1},
+               "refactoring-targets":[]}},"extra":1}"""
+
+        val ok = routeCwfMessage(CwfMessage("open-ai-chat", decoded(payload)), handler, json)
+
+        assertEquals(true, ok)
+        val target = AiPromptTarget.Function("a.kt", fnToRefactor = FnToRefactor("f", FnToRefactorRange(4, 8)))
+        verify(exactly = 1) { handler.handleAiPrompt(AiPromptAction.OPEN_CHAT, AiPromptPayload(target)) }
+    }
+
+    @Test
+    fun `an ai prompt message without a payload is not processed`() {
+        assertEquals(false, routeCwfMessage(CwfMessage("open-ai-chat", null), handler, json))
+        assertEquals(false, routeCwfMessage(CwfMessage("copy-ai-prompt", null), handler, json))
+    }
 
     @Test
     fun `routes init message`() {

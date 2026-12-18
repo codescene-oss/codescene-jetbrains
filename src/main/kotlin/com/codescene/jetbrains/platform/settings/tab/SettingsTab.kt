@@ -1,5 +1,6 @@
 package com.codescene.jetbrains.platform.settings.tab
 
+import com.codescene.jetbrains.core.aiprompt.SendToChat
 import com.codescene.jetbrains.core.util.Constants.TELEMETRY_EVENTS_URL
 import com.codescene.jetbrains.core.util.Constants.TELEMETRY_SAMPLES_URL
 import com.codescene.jetbrains.platform.UiLabelsBundle
@@ -8,9 +9,11 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.dsl.builder.Align
+import com.intellij.ui.dsl.builder.bindItem
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
+import com.intellij.ui.dsl.builder.rows
 import javax.swing.JPasswordField
 import kotlin.properties.Delegates
 
@@ -55,6 +58,26 @@ class SettingsTab : BoundConfigurable(UiLabelsBundle.message("settingsTitle")) {
                         .resizableColumn()
                         .bindText(settings::serverUrl)
                 }.visible(false)
+            }
+
+            groupRowsRange(UiLabelsBundle.message("aiPrompt")) {
+                row(UiLabelsBundle.message("aiPromptPersonalInstructions")) {
+                    textArea()
+                        .rows(4)
+                        .align(Align.FILL)
+                        .resizableColumn()
+                        .comment(UiLabelsBundle.message("aiPromptPersonalInstructionsComment"))
+                        .bindText(settings::aiPromptPersonalInstructions)
+                }
+
+                row(UiLabelsBundle.message("aiPromptSendToChat")) {
+                    comboBox(SendToChat.entries.map { it.value })
+                        .comment(UiLabelsBundle.message("aiPromptSendToChatComment"))
+                        .bindItem(
+                            { SendToChat.fromValue(settings.aiPromptSendToChat).value },
+                            { settings.aiPromptSendToChat = SendToChat.fromValue(it).value },
+                        )
+                }
             }
 
             groupRowsRange(UiLabelsBundle.message("statistics")) {

@@ -12,6 +12,8 @@ import com.codescene.jetbrains.platform.settings.CodeSceneGlobalSettingsStore
 import com.codescene.jetbrains.platform.telemetry.TelemetryService
 import com.codescene.jetbrains.platform.util.Log
 import com.codescene.jetbrains.platform.util.showTelemetryNoticeNotification
+import com.codescene.jetbrains.platform.webview.util.updateDocs
+import com.codescene.jetbrains.platform.webview.util.updateMonitor
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.project.Project
@@ -92,6 +94,11 @@ class ProjectStartupActivity : ProjectActivity {
 
                         is SettingsChangeAction.StartTelemetrySession -> {
                             TelemetryService.getInstance().startSession()
+                        }
+
+                        is SettingsChangeAction.RefreshWebviews -> {
+                            updateMonitor(project)
+                            updateDocs(project)
                         }
                     }
                 }

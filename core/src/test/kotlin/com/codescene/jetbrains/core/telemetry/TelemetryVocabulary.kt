@@ -18,6 +18,9 @@ object TelemetryVocabulary {
             "code-health-monitor-open-settings",
             "code-health-monitor-open-link",
             "code-health-monitor-visibility",
+            "ai-prompt-sent-to-chat",
+            "ai-prompt-copied",
+            "ai-prompt-failed",
         )
 
     val ALL: Set<String> get() = SENDABLE
