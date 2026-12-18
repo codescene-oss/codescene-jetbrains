@@ -291,7 +291,7 @@ tasks {
         val ownPlugin = pluginName
         preserve {
             include("**")
-            exclude { it.relativePath.segments.firstOrNull() == ownPlugin.get() }
+            exclude("${ownPlugin.get()}/**")
         }
     }
 
