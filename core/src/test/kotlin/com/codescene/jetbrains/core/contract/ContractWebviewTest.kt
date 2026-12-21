@@ -11,11 +11,14 @@ import com.codescene.jetbrains.core.contract.WebviewPayloads.jackson
 import com.codescene.jetbrains.core.handler.toDocsData
 import com.codescene.jetbrains.core.mapper.resolveGeneralDocsData
 import com.codescene.jetbrains.core.mapper.toGeneralDocsData
+import com.codescene.jetbrains.core.models.View
 import com.codescene.jetbrains.core.models.message.OpenDocsForFunction
 import com.codescene.jetbrains.core.models.shared.Fn
 import com.codescene.jetbrains.core.models.shared.RangeCamelCase
+import com.codescene.jetbrains.core.models.view.HomeData
 import com.codescene.jetbrains.core.util.Constants
 import com.codescene.jetbrains.core.util.docNameMap
+import com.codescene.jetbrains.core.webview.encodeInitialContext
 import com.fasterxml.jackson.databind.node.ArrayNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.nio.file.Files
@@ -95,6 +98,31 @@ class ContractWebviewTest {
         assertFalse(fileDelta.has("new-score"))
         assertFalse(payload.at("/data").has("commitBaseline"))
         assertFalse(payload.at("/data").has("signedIn"))
+        assertFalse(payload.at("/data").has("reportBugLink"))
+    }
+
+    @Test
+    fun `initial home context with a report bug link validates`() {
+        val link = "https://github.com/codescene-oss/codescene-jetbrains/issues"
+        val context =
+            jackson.readTree(
+                encodeInitialContext(
+                    HomeData(
+                        analysisState = "idle",
+                        totalCount = 0,
+                        remainingCount = 0,
+                        commitBaseline = "default",
+                        reportBugLink = link,
+                    ),
+                    HomeData.serializer(),
+                    View.HOME,
+                    false,
+                    false,
+                ),
+            )
+
+        assertEquals(link, context.at("/data/reportBugLink").asText())
+        assertNoViolations("report bug link", context)
     }
 
     @Test
