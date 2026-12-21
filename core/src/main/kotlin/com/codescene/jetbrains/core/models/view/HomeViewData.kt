@@ -2,9 +2,12 @@ package com.codescene.jetbrains.core.models.view
 
 import com.codescene.jetbrains.core.models.shared.AnalysisJob
 import com.codescene.jetbrains.core.models.shared.Range
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class HomeData( // Code Health Monitor
     val user: User? = null,
@@ -15,6 +18,7 @@ data class HomeData( // Code Health Monitor
     val totalCount: Int? = null,
     val remainingCount: Int? = null,
     val fileDeltaData: List<FileDeltaData> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val reportBugLink: String? = null,
 )
 
 @Serializable

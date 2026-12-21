@@ -490,7 +490,7 @@ tasks.register("verifyCwfImportantLinks") {
                 "Help Center" to "https://helpcenter.codescene.com/",
                 "Report a Bug" to (
                     "https://forms.clickup.com/9015696197/f/" +
-                        "8cp16u5-7955/P24KVTPFDHW9G36D17"
+                        "8cp16u5-7375/DEBAGCB8K1LRKD0DB0"
                 ),
             )
 
@@ -498,7 +498,7 @@ tasks.register("verifyCwfImportantLinks") {
 
         expectedLinks.forEach { (label, url) ->
             val labelPattern = Regex("""label\s*:\s*["']${Regex.escape(label)}["']""")
-            val linkPattern = Regex("""link\s*:\s*["']${Regex.escape(url)}["']""")
+            val linkPattern = Regex("""link\s*:\s*(?:\w+\s*\|\|\s*)?["']${Regex.escape(url)}["']""")
             val hasMatchingObject =
                 objectPattern.findAll(bundle).any { match ->
                     val item = match.value
